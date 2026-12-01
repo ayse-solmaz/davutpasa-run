@@ -3,38 +3,31 @@
 Bu klasör, `assets/` altındaki tüm görsel ve ses varlıklarını tek paylaşılan yapılandırma üzerinden üreten, atomik olarak yerleştiren ve doğrulayan betikleri içerir.
 
 ## Ortam & Paylaşılan Yapılandırma
-- **Paylaşılan Render Ayarları:** [`tools/render_config.py`](render_config.py) — kamera açısı (`18.0°`), portre açısı (`8.0°`), ortografik ölçekler, sol-üst güneş/dolgu ışığı yönü ve gücü tek yerde tanımlıdır. Tüm Blender betikleri bu dosyayı okur.
+- **Paylaşılan Render Ayarları:** [`tools/render_config.py`](render_config.py)
+  - Karakter & çevre: `18°` ortografik kamera, sol-üst yumuşak güneş + dolgu.
+  - Araçlar (`VEHICLE_CAMERA`, `VEHICLE_LIGHTING`): `30°` FOV, `20°` yükseklik gerçek perspektif kamera, `±15°` yan şerit görünümleri, 3-nokta ışık + EEVEE GTAO + yumuşak temas gölgesi.
 - **Blender:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
-- **Python / FFmpeg:** Python 3.14+ (`Pillow`), `ffmpeg` & `ffprobe`
-- **Geçici Klasörler:** `tools/_downloads/` ve `tools/_build/` (`.gitignore` içinde; tüm render'lar önce `tools/_build/` altına yazılır, tamamlanınca `os.replace` ile `assets/` altına atomik taşınır).
+- **Python / FFmpeg / rembg:** Python 3.14+ (`Pillow`, `rembg`, `onnxruntime`), `ffmpeg` & `ffprobe`
+- **Geçici / Kaynak Klasörler (`.gitignore` içinde):** `tools/_downloads/`, `tools/_build/`, `tools/_brand_originals/`
 
 ## Hepsini Yeniden Üret (Tek Komut)
-`tools/render_config.py` içinde kamera açısı veya ışık ayarı değiştirildiğinde tüm Blender + Kenney varlıklarını, önizleme sheet'lerini ve doğrulamayı tek seferde yeniden çalıştırır:
 ```powershell
 python tools/rebuild_all.py
 ```
 
-## Tekil Betik Komutları
+## Marka Görselleri (`tools/process_brand.py`)
+`tools/_brand_originals/` içindeki orijinallere dokunmadan 6 marka anahtarını (`col_club_logo`, `col_binbin`, `col_21co`, `ui_icon_logo`, `ui_icon_binbin`, `ui_icon_21co`) 128×128 (8 px kenar boşluğu) olarak işler, `tools/preview/brand_sheet.png` üretir ve `--deploy` ile atomik taşır:
 ```powershell
-# 1. Tüm karakterler (char_01, char_02, char_03 — 48 PNG):
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_characters.py
-
-# 2. Tüm araçlar (41AT, Ring, M1A Metro — 3 PNG + label_slot JSON):
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_vehicles.py
-
-# 3. 4 özel çevre nesnesi (gazebo, cat, crowd, vending — 4 PNG):
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_env_custom.py
-
-# 4. 7 Kenney GLB çevre nesnesi:
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/render_kenney_env.py
-
-# 5. Faz 4 önizleme (full_sheet.png) + atomik dağıtım + manifest güncelleme:
-python tools/finalize_phase4.py --deploy
-
-# 6. Doğrulama (boyut, şeffaflık, KB/süre ve gerçek dosya koruması):
-python tools/verify_assets.py
+python tools/process_brand.py --deploy
 ```
 
+## Doğrulama Kuralları (`tools/verify_assets.py`)
+```powershell
+python tools/verify_assets.py
+```
+- Tüm 95 varlık için dosya varlığı, tuval boyutu, RGBA şeffaflık, boyut limiti (PNG ≤ 300 KB, OGG ≤ 100 KB, ses ≤ 1.0 sn) ve `generate_placeholders.py` gerçek dosya koruması (SHA-256) denetlenir.
+- **Alt boşluk ≤ 2 px kuralı:** Yalnızca zemine basan `characters` (`*_portrait` hariç), `vehicles` ve `environment` sprite'larına uygulanır. Zemine basan nesne olmayan `collectibles` (`col_club_logo`, `col_binbin`, `col_21co`) ve `ui` ikonları (`ui_icon_logo`, `ui_icon_binbin`, `ui_icon_21co` dahil) bu kontrolden **muaftır**.
+
 ## İETT 41AT Renk Referansı
-- **Araştırma sonucu:** İstanbul **41AT (Ayazağa – Davutpaşa Y.T.Ü.)** hattı İETT'nin tek tip **sarı** kurumsal otobüs filosu ve sarı Özel Halk Otobüsü (ÖHO) standart rengiyle hizmet vermektedir.
-- **Kaynaklar:** [iett.istanbul](https://iett.istanbul) (41AT hat bilgisi ve sefer türü tablosu), İETT tek tip sarı filo standardı. Mevcut sarı gövde (`RGB(238, 190, 38)`) gerçek 41AT rengiyle uyumlu olduğu için korundu.
+- **Araştırma sonucu:** İstanbul **41AT (Ayazağa – Davutpaşa Y.T.Ü.)** hattı İETT'nin ana filosundaki standart **sarı** şehir otobüsleri (ve dönemsel ÖHO araçları) ile çalışmaktadır. İETT'nin resmi hat sayfasında (`https://iett.istanbul/RouteDetail?hkod=41AT`) hat için ayrı bir mor/turkuaz otobüs rengi bulunmamakta; sefer tablosundaki siyah/kırmızı renkler yalnızca İETT / ÖHO işletmecisini ayırmaktadır.
+- **Karar:** Mevcut İETT sarı boya düzeni (`RGB(196, 146, 22)` → `RGB(248, 206, 58)`) gerçek 41AT filosuyla uyumlu olduğu için korundu.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "4 (Complete Blender Characters, Vehicles, Custom Env & Foot Alignment)",
+  "phase": "5 (Complete — Brand Assets Integrated, 0 Placeholders)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -1587,8 +1587,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "brand asset (kullanıcı sağladı: skylablogo.png)",
+      "placeholder": false
     },
     {
       "key": "col_binbin",
@@ -1606,8 +1606,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "brand asset (kullanıcı sağladı: binbinscooter.jpg)",
+      "placeholder": false
     },
     {
       "key": "col_21co",
@@ -1625,8 +1625,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "brand asset (kullanıcı sağladı: 21cobardakları.jpeg)",
+      "placeholder": false
     },
     {
       "key": "ui_btn_play",
@@ -1682,8 +1682,8 @@
         ]
       },
       "orientation": "ui",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "brand asset (kullanıcı sağladı: skylablogo.png)",
+      "placeholder": false
     },
     {
       "key": "ui_icon_binbin",
@@ -1701,8 +1701,8 @@
         ]
       },
       "orientation": "ui",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "brand asset (kullanıcı sağladı: binbinlogosu.jpeg)",
+      "placeholder": false
     },
     {
       "key": "ui_icon_21co",
@@ -1720,8 +1720,8 @@
         ]
       },
       "orientation": "ui",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "brand asset (kullanıcı sağladı: 21cobardakları.jpeg)",
+      "placeholder": false
     },
     {
       "key": "ui_icon_mission",

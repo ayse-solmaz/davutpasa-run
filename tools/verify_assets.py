@@ -99,7 +99,10 @@ def main() -> int:
                 if cat != "ground":
                     if im.getpixel((0, 0))[3] != 0:
                         errors.append(f"CORNER_NOT_TRANSPARENT: {rel}")
-                # Alt boşluk <= 2 px kontrolü (tüm zemine basan karakter/araç/çevre sprite'ları)
+                # Alt boşluk <= 2 px kontrolü:
+                # Yalnızca zemine basan karakter (portre hariç), araç ve çevre sprite'larına uygulanır.
+                # Toplanabilirler (col_club_logo, col_binbin, col_21co) ve UI ikonları (ui_icon_logo,
+                # ui_icon_binbin, ui_icon_21co dahil) zemine basan nesne olmadığından muaftır.
                 if cat in ("characters", "vehicles", "environment") and not item["key"].endswith("_portrait"):
                     bbox = im.getbbox()
                     bottom_gap = (im.height - bbox[3]) if bbox else im.height

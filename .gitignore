@@ -44,6 +44,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Asset raw downloads & staging build (not committed)
+# Asset raw downloads, staging build & brand originals (not committed)
 tools/_downloads/
 tools/_build/
+tools/_brand_originals/

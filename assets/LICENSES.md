@@ -1,17 +1,28 @@
 # Davutpaşa Run — Asset Lisansları
 
 Bu belge projedeki tüm görsel ve ses varlıklarının kaynağını ve lisans durumunu takip eder.
-Yalnızca **CC0 1.0 Universal** veya **orijinal üretim** varlıklar projeye eklenir.
+Harici varlıklar yalnızca **CC0 1.0 Universal** lisanslıdır; marka görselleri kullanıcı tarafından sağlanmıştır.
 
-## Durum Özeti (Faz 4 Tamamlandı + Hacimli Araçlar & Yan Şerit Varyantları)
-- **Toplam Varlık:** 95 (**89 gerçek**, **6 placeholder**)
-- **Gerçek (Orijinal Blender) Varlıklar (63 dosya):**
-  - 3 karakter (`char_01`, `char_02`, `char_03`, her biri 16 kare = 48 dosya)
-  - 3 araç × 3 şerit görünümü (`veh_bus_41at_front*`, `veh_bus_ring_front*`, `veh_metro_m1a_front*` = 9 dosya)
-  - 6 özel çevre nesnesi (`env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01`, `env_metro_exit`, `env_stone_arch` = 6 dosya)
-- **Gerçek (CC0 Kenney) Varlıklar (26 dosya):** 7 çevre nesnesi, 6 UI varlığı, 4 zemin dokusu, 9 ses efekti.
-- **Placeholder Kalanlar (6 dosya — yalnızca marka/kulüp ikonları, Faz 5):**
-  `col_club_logo`, `col_binbin`, `col_21co`, `ui_icon_logo`, `ui_icon_binbin`, `ui_icon_21co`.
+> **ÖNEMLİ HUKUKİ NOT:** Marka görselleri (SKY LAB, BinBin, 21co) sahiplerine aittir, mağaza yayınından önce ilgili marka/kurum sahiplerinden yazılı izin gerekir.
+
+## Durum Özeti (Faz 5 Tamamlandı — Tüm 95 Varlık Gerçek, 0 Placeholder)
+- **Toplam Varlık:** 95 (**95 gerçek**, **0 placeholder**)
+- **Orijinal Blender Varlıklar (63 dosya):** 3 karakter (48 kare), 3 araç × 3 şerit (9 dosya), 6 özel çevre nesnesi.
+- **CC0 Kenney Varlıklar (26 dosya):** 7 çevre nesnesi, 6 UI varlığı, 4 zemin dokusu, 9 ses efekti.
+- **Kullanıcı Marka Görselleri (6 dosya):** `col_club_logo`, `col_binbin`, `col_21co`, `ui_icon_logo`, `ui_icon_binbin`, `ui_icon_21co`.
+
+## Kullanıcı Marka Görselleri (`brand asset`)
+
+Orijinal kaynak dosyalar `tools/_brand_originals/` altında tutulur ve `.gitignore` ile repo dışında bırakılır.
+
+| Anahtar | Kaynak Dosya (Kullanıcı Sağladı) | Arka Plan İşlemi | Lisans / Hak Durumu | Tarih |
+|---|---|---|---|---|
+| `col_club_logo` | `skylablogo.png` (1275×1486, şeffaf PNG) | Şeffaf korundu + kontur/gölge | Marka görselleri sahiplerine aittir, mağaza yayınından önce izin gerekir | 2026-12-01 |
+| `ui_icon_logo` | `skylablogo.png` (1275×1486, şeffaf PNG) | Şeffaf korundu (sade HUD) | Marka görselleri sahiplerine aittir, mağaza yayınından önce izin gerekir | 2026-12-01 |
+| `col_binbin` | `binbinscooter.jpg` (1400×1400, JPEG) | Beyaz arka plan flood-fill + kontur/gölge | Marka görselleri sahiplerine aittir, mağaza yayınından önce izin gerekir | 2026-12-01 |
+| `ui_icon_binbin` | `binbinlogosu.jpeg` (340×340, JPEG) | Dış beyaz flood-fill (sade HUD) | Marka görselleri sahiplerine aittir, mağaza yayınından önce izin gerekir | 2026-12-01 |
+| `col_21co` | `21cobardakları.jpeg` (547×365, JPEG) | Kırpma + `rembg` (`bria-rmbg-2.0`) + kontur/gölge | Marka görselleri sahiplerine aittir, mağaza yayınından önce izin gerekir | 2026-12-01 |
+| `ui_icon_21co` | `21cobardakları.jpeg` (547×365, JPEG) | Kırpma + `rembg` (`bria-rmbg-2.0`) (sade HUD) | Marka görselleri sahiplerine aittir, mağaza yayınından önce izin gerekir | 2026-12-01 |
 
 ## Orijinal Blender Üretimleri (`original (Blender)`)
 
@@ -36,10 +47,3 @@ Tüm paketlerin hem web sayfasında hem de indirilen arşiv içindeki `License.t
 | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 Universal | 2026-12-01 | `sfx_collect_logo`, `sfx_zone`, `sfx_ui_click` |
 | Kenney Digital Audio | https://kenney.nl/assets/digital-audio | CC0 1.0 Universal | 2026-12-01 | `sfx_jump`, `sfx_slide`, `sfx_binbin_on`, `sfx_coffee` |
 | Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | CC0 1.0 Universal | 2026-12-01 | `sfx_hit`, `sfx_binbin_break` |
-
-## Placeholder Kalan Varlıklar (Faz 5 Marka Görselleri)
-
-| Kategori | Dosyalar | Kaynak | Lisans | Durum |
-|---|---|---|---|---|
-| Toplanabilirler | `col_club_logo.png`, `col_binbin.png`, `col_21co.png` | original (`tools/generate_placeholders.py`) | Original / Project Asset | Geometrik placeholder (Faz 5) |
-| Marka UI İkonları | `ui_icon_logo.png`, `ui_icon_binbin.png`, `ui_icon_21co.png` | original (`tools/generate_placeholders.py`) | Original / Project Asset | Geometrik placeholder (Faz 5) |
