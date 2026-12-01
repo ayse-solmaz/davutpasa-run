@@ -17,6 +17,7 @@ import '../entities/environment_prop.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
 import '../entities/powerup.dart';
+import '../systems/ambient_crowd_system.dart';
 import '../systems/audio_system.dart';
 import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
@@ -63,6 +64,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final PowerUpManager _powerUps = PowerUpManager();
   final MissionSystem _missions = MissionSystem();
   final ParticleSystem _particles = ParticleSystem();
+  final AmbientCrowdSystem _ambientCrowd = AmbientCrowdSystem();
   final SaveSystem _saveSystem;
   final AudioSystem _audio;
   final math.Random _propRandom = math.Random();
@@ -103,6 +105,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     );
     unawaited(_audio.initialize());
     _seedInitialSideProps();
+    _ambientCrowd.seedInitial(_zoneManager.currentZone);
 
     // Launch directly into the Main Menu unless a run was already started.
     if (gameState.isInMenu) {
@@ -311,6 +314,13 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       _spawnSidePropPairAt(GameConstants.sidePropSpawnZ);
       _distanceUntilNextSideProp += GameConstants.sidePropSpacingZ;
     }
+
+    _ambientCrowd.update(
+      dt: clampedDt,
+      worldSpeed: currentSpeed,
+      deltaDistance: deltaDistance,
+      zone: activeZone,
+    );
 
     for (final obstacle in _obstacles) {
       obstacle.update(clampedDt, currentSpeed);
@@ -815,7 +825,19 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
         z: _player.z,
         draw: () => _player.render(canvas, projector, assetRegistry),
       ),
-    ]..sort((a, b) => b.z.compareTo(a.z));
+    ];
+
+    _ambientCrowd.collectDrawEntries(
+      addItem: (z, draw) => drawItems.add(_DepthDrawItem(z: z, draw: draw)),
+      canvas: canvas,
+      projector: projector,
+      assets: assetRegistry,
+      opacityForZ: _spawnOpacityForZ,
+      fogColor: fogColor,
+      fogFactorForZ: _fogFactorForZ,
+    );
+
+    drawItems.sort((a, b) => b.z.compareTo(a.z));
 
     for (final item in drawItems) {
       item.draw();
@@ -926,6 +948,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _player.reset();
     _zoneManager.reset();
     _seedInitialSideProps();
+    _ambientCrowd.seedInitial(_zoneManager.currentZone);
     gameState.enterMenu();
     overlays.remove(pauseMenuOverlayId);
     overlays.remove(gameOverOverlayId);
@@ -986,6 +1009,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _collectibles.clear();
     _spawner.reset();
     _seedInitialSideProps();
+    _ambientCrowd.seedInitial(_zoneManager.currentZone);
 
     final activeZone = _zoneManager.currentZone;
     if (activeZone.id != _lastRecordedZoneId) {
@@ -1063,6 +1087,30 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _collectibles.clear();
   }
 
+  /// Debug-only obstacle showcase (KEYCODE_O): places HIGH_BLOCK barrier, LOW_JUMP
+  /// low barrier + cone row, large student crowd, and glowing collectibles in clear view.
+  void debugShowObstacleShowcase() {
+    if (!kDebugMode || !gameState.isPlaying) {
+      return;
+    }
+    _debugVehicleShowcaseIndex = 99;
+    _obstacles
+      ..clear()
+      ..addAll([
+        ObstacleEntity(def: ObstacleDefs.highBlockBarrier, lane: -1, z: 16.0),
+        ObstacleEntity(def: ObstacleDefs.lowBarrier, lane: 0, z: 18.0),
+        ObstacleEntity(def: ObstacleDefs.coneRow, lane: 1, z: 16.0),
+        ObstacleEntity(def: ObstacleDefs.studentCrowdLarge, lane: -1, z: 38.0),
+      ]);
+    _collectibles
+      ..clear()
+      ..addAll([
+        CollectibleEntity(type: CollectibleType.clubLogo, lane: 0, z: 12.0, jumpHeight: 35.0),
+        CollectibleEntity(type: CollectibleType.clubLogo, lane: 0, z: 18.0, jumpHeight: 92.0),
+        CollectibleEntity(type: CollectibleType.coffee21co, lane: 1, z: 32.0),
+      ]);
+  }
+
   /// Restarts directly into a fresh run (used by Tekrar Oyna and Play).
   void restartGame({bool playClickSfx = true}) {
     _debugVehicleShowcaseIndex = -1;
@@ -1085,6 +1133,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _missions.onRunStart();
     _lastRecordedZoneId = _zoneManager.currentZone.id;
     _seedInitialSideProps();
+    _ambientCrowd.seedInitial(_zoneManager.currentZone);
     gameState.resetRun(
       permanentMultiplier: _missions.permanentMultiplier,
       binbinInventory: _powerUps.binbinInventory,
@@ -1261,6 +1310,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
     if (kDebugMode && key == LogicalKeyboardKey.keyV) {
       debugCycleVehicleShowcase();
+      return KeyEventResult.handled;
+    }
+    if (kDebugMode && key == LogicalKeyboardKey.keyO) {
+      debugShowObstacleShowcase();
       return KeyEventResult.handled;
     }
 

@@ -106,6 +106,7 @@ class ZoneDef {
     required this.commonObstacles,
     required this.sideProps,
     required this.transitionGate,
+    this.crowdDensityMultiplier = 1.0,
   });
 
   final ZoneId id;
@@ -120,6 +121,9 @@ class ZoneDef {
   final List<ObstacleDef> commonObstacles;
   final List<EnvironmentPropDef> sideProps;
   final EnvironmentPropDef transitionGate;
+
+  /// Relative sidewalk student crowd density for this zone (densest in Zones 2 & 4).
+  final double crowdDensityMultiplier;
 }
 
 /// Ordered Davutpasa Campus zone definitions with dedicated `deco_*` roadside catalogs.
@@ -353,6 +357,7 @@ abstract final class ZoneDefs {
       borderColor: Color(0xFF86EFAC),
       isOverheadGate: true,
     ),
+    crowdDensityMultiplier: 1.45,
   );
 
   static const ZoneDef tasBina = ZoneDef(
@@ -475,6 +480,7 @@ abstract final class ZoneDefs {
       borderColor: Color(0xFFC7D2FE),
       isOverheadGate: true,
     ),
+    crowdDensityMultiplier: 1.35,
   );
 
   /// The 4 zones in progression order before looping back to index 0.

@@ -339,11 +339,11 @@ abstract final class ObstacleDefs {
     borderColor: Color(0xFFE0E7FF),
   );
 
-  // --- Common Crowd Obstacle ---
+  // --- Common Crowd Obstacles ---
   static const ObstacleDef studentCrowd = ObstacleDef(
     id: 'student_crowd',
     assetKey: 'env_crowd_01',
-    label: 'Öğrenci Kalabalığı',
+    label: 'Öğrenci Grubu',
     heightType: ObstacleHeightType.highBlock,
     width: 90.0,
     height: 172.0,
@@ -355,12 +355,29 @@ abstract final class ObstacleDefs {
     borderColor: Color(0xFFCCFBF1),
   );
 
-  /// Balanced common obstacle pool: HIGH_BLOCK barriers/crowd + LOW_JUMP lowBarrier/coneRow.
+  static const ObstacleDef studentCrowdLarge = ObstacleDef(
+    id: 'student_crowd_large',
+    assetKey: 'env_crowd_large_01',
+    label: 'Öğrenci Kalabalığı',
+    heightType: ObstacleHeightType.highBlock,
+    width: 96.0,
+    height: 178.0,
+    clearanceY: 0.0,
+    depth: 4.2,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: 182.0,
+    placeholderColor: Color(0xFF0D9488),
+    borderColor: Color(0xFF99F6E4),
+  );
+
+  /// Balanced common obstacle pool with higher weight for campus student crowds.
   static const List<ObstacleDef> commonObstacles = [
     highBlockBarrier,
     lowBarrier,
     coneRow,
     studentCrowd,
+    studentCrowdLarge,
+    studentCrowdLarge,
   ];
 
   /// Complete catalog of all obstacle definitions for contract verification tests.
@@ -382,5 +399,6 @@ abstract final class ObstacleDefs {
     studyDeskLow,
     studyDeskHigh,
     studentCrowd,
+    studentCrowdLarge,
   ];
 }

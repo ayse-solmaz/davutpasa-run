@@ -115,6 +115,14 @@ abstract final class GameConstants {
   static const double skylineHeightRatio = 0.14;
   static const double skylineParallaxFactor = 0.08;
 
+  // Ambient sidewalk student crowd constants (Stage 3, pooled & non-collidable)
+  static const double ambientCrowdDensity = 1.0;
+  static const int maxAmbientCrowdCount = 42;
+  static const double ambientCrowdAnimFps = 4.0;
+  static const double ambientCrowdBaseSpacingZ = 14.0;
+  static const double ambientCrowdSpriteWidth = 64.0;
+  static const double ambientCrowdSpriteHeight = 112.0;
+
   // Collectibles & Power-ups balance constants (Phase 3)
   static const int clubLogoBaseScore = 25;
   static const int clubLogoLineMinCount = 3;
