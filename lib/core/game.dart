@@ -382,17 +382,28 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _progression.persist();
   }
 
-  /// Returns to the Main Menu from Pause or Game Over.
-  void returnToMainMenu() {
-    unawaited(_audio.play(SfxType.uiClick));
+  /// Clears the road and puts every run system back at the start of the first
+  /// zone. Shared by [restartGame] and [returnToMainMenu] so the two can't
+  /// drift apart; progression (missions, wallet, inventory) is not touched.
+  void _resetWorld() {
+    _debugVehicleShowcaseIndex = -1;
     _obstacles.clear();
     _collectibles.clear();
     _particles.reset();
-    _powerUps.resetRunTimers();
+    _renderer.resetScroll();
     _player.reset();
+    _spawner.reset();
     _zoneManager.reset();
+    _powerUps.resetRunTimers();
+    _lastRecordedZoneId = _zoneManager.currentZone.id;
     _sideProps.seed(_zoneManager.currentZone);
     _ambientCrowd.seedInitial(_zoneManager.currentZone);
+  }
+
+  /// Returns to the Main Menu from Pause or Game Over.
+  void returnToMainMenu() {
+    unawaited(_audio.play(SfxType.uiClick));
+    _resetWorld();
     gameState.enterMenu();
     overlays.remove(pauseMenuOverlayId);
     overlays.remove(gameOverOverlayId);
@@ -443,26 +454,15 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
   /// Restarts directly into a fresh run (used by Tekrar Oyna and Play).
   void restartGame({bool playClickSfx = true}) {
-    _debugVehicleShowcaseIndex = -1;
     if (playClickSfx) {
       unawaited(_audio.play(SfxType.uiClick));
     }
-    _obstacles.clear();
-    _collectibles.clear();
-    _particles.reset();
-    _renderer.resetScroll();
-    _player.reset();
+    _resetWorld();
     _player.bindAnimations(
       assetRegistry,
       character: gameState.selectedCharacter,
     );
-    _spawner.reset();
-    _zoneManager.reset();
-    _powerUps.resetRunTimers();
     _missions.onRunStart();
-    _lastRecordedZoneId = _zoneManager.currentZone.id;
-    _sideProps.seed(_zoneManager.currentZone);
-    _ambientCrowd.seedInitial(_zoneManager.currentZone);
     gameState.resetRun(
       permanentMultiplier: _missions.permanentMultiplier,
       binbinInventory: _powerUps.binbinInventory,

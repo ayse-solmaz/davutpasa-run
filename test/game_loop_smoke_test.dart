@@ -84,5 +84,15 @@ void main() {
     game.returnToMainMenu();
     expect(game.gameState.isInMenu, isTrue);
     renderFrame();
+
+    // Menu -> new run starts from zero and the world moves again
+    // (showcase mode must not survive the round trip).
+    game.startNewRunFromMenu();
+    expect(game.gameState.distance, 0);
+    for (var frame = 0; frame < 30; frame++) {
+      game.update(1 / 60);
+    }
+    expect(game.gameState.distance, greaterThan(0));
+    renderFrame();
   });
 }
