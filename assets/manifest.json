@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "4-pilot (Blender char_01 + veh_bus_41at_front)",
+  "phase": "4 (Complete Blender Characters, Vehicles & Custom Env)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -635,8 +635,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_01",
@@ -654,8 +654,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_02",
@@ -673,8 +673,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_03",
@@ -692,8 +692,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_04",
@@ -711,8 +711,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_05",
@@ -730,8 +730,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_06",
@@ -749,8 +749,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_07",
@@ -768,8 +768,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_jump_00",
@@ -787,8 +787,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_jump_01",
@@ -806,8 +806,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_slide_00",
@@ -825,8 +825,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_hit_00",
@@ -844,8 +844,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_hit_01",
@@ -863,8 +863,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_binbin_00",
@@ -882,8 +882,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_binbin_01",
@@ -901,8 +901,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_portrait",
@@ -920,8 +920,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_00",
@@ -939,8 +939,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_01",
@@ -958,8 +958,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_02",
@@ -977,8 +977,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_03",
@@ -996,8 +996,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_04",
@@ -1015,8 +1015,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_05",
@@ -1034,8 +1034,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_06",
@@ -1053,8 +1053,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_run_07",
@@ -1072,8 +1072,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_jump_00",
@@ -1091,8 +1091,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_jump_01",
@@ -1110,8 +1110,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_slide_00",
@@ -1129,8 +1129,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_hit_00",
@@ -1148,8 +1148,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_hit_01",
@@ -1167,8 +1167,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_binbin_00",
@@ -1186,8 +1186,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_binbin_01",
@@ -1205,8 +1205,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_03_portrait",
@@ -1224,8 +1224,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "veh_bus_41at_front",
@@ -1269,14 +1269,15 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true,
+      "source": "original (Blender)",
+      "placeholder": false,
       "label_slot": {
         "x": 166,
-        "y": 122,
+        "y": 225,
         "w": 180,
-        "h": 42
-      }
+        "h": 34
+      },
+      "triangles": 1392
     },
     {
       "key": "veh_metro_m1a_front",
@@ -1294,14 +1295,15 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true,
+      "source": "original (Blender)",
+      "placeholder": false,
       "label_slot": {
-        "x": 166,
-        "y": 102,
-        "w": 180,
-        "h": 44
-      }
+        "x": 157,
+        "y": 256,
+        "w": 198,
+        "h": 30
+      },
+      "triangles": 1068
     },
     {
       "key": "env_tree_01",
@@ -1338,8 +1340,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "env_bench_01",
@@ -1376,8 +1378,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "env_crowd_01",
@@ -1395,8 +1397,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "env_barrier_01",
@@ -1433,8 +1435,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "env_railing_01",

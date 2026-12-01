@@ -10,12 +10,16 @@ Kullanım:
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render_config as rc
+
+ROOT = rc.ROOT
 DL_DIR = ROOT / "tools" / "_downloads"
 OUT_DIR = ROOT / "assets" / "images" / "environment"
 
@@ -32,57 +36,15 @@ MODELS = [
 
 
 def clear_scene() -> None:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    rc.clear_scene()
 
 
 def setup_render(width: int, height: int) -> None:
-    scene = bpy.context.scene
-    # EEVEE (Blender 5.x: BLENDER_EEVEE_NEXT veya BLENDER_EEVEE)
-    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "CYCLES"):
-        try:
-            scene.render.engine = engine
-            break
-        except Exception:
-            continue
-
-    scene.render.resolution_x = width
-    scene.render.resolution_y = height
-    scene.render.resolution_percentage = 100
-    scene.render.film_transparent = True
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.compression = 15
-
-    # Renk yönetimi (canlı, temiz flat/low-poly tonlar)
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.0
-
-    # Yumuşak ortam ışığı
-    world = bpy.data.worlds.new("World")
-    scene.world = world
-    world.use_nodes = True
-    bg = world.node_tree.nodes.get("Background")
-    if bg:
-        bg.inputs[0].default_value = (0.85, 0.88, 0.94, 1.0)
-        bg.inputs[1].default_value = 0.75
+    rc.setup_render(width, height)
 
 
 def setup_lights() -> None:
-    # Sol-üst yumuşak güneş ışığı (tüm nesnelerde tutarlı yön)
-    sun_data = bpy.data.lights.new(name="KeySun", type="SUN")
-    sun_data.energy = 2.6
-    sun_data.angle = math.radians(12.0)
-    sun_obj = bpy.data.objects.new(name="KeySun", object_data=sun_data)
-    bpy.context.collection.objects.link(sun_obj)
-    sun_obj.rotation_euler = (math.radians(42), math.radians(-18), math.radians(-35))
-
-    # Hafif dolgu ışığı (sağ alttan sert gölgeleri yumuşatır)
-    fill_data = bpy.data.lights.new(name="FillSun", type="SUN")
-    fill_data.energy = 0.85
-    fill_obj = bpy.data.objects.new(name="FillSun", object_data=fill_data)
-    bpy.context.collection.objects.link(fill_obj)
-    fill_obj.rotation_euler = (math.radians(55), math.radians(20), math.radians(140))
+    rc.setup_lights()
 
 
 def get_mesh_bounds(objs: list[bpy.types.Object]) -> tuple[Vector, Vector]:
@@ -150,7 +112,7 @@ def render_model(key: str, rel_glb: str, width: int, height: int, yaw_deg: float
     bpy.context.collection.objects.link(cam_obj)
     bpy.context.scene.camera = cam_obj
 
-    elev = math.radians(18.0)
+    elev = math.radians(rc.CAMERA_ELEVATION_DEG)
     dist = max(size.x, size.y, size.z) * 4.0 + 2.0
     # Kamera -Y yönünden +Y'ye bakar, 18° yukarıdan
     target_z = size.z * 0.5

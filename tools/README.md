@@ -1,39 +1,40 @@
 # Davutpaşa Run — Asset Üretim Araçları (`tools/`)
 
-Bu klasör, `assets/` altındaki görsel ve ses varlıklarını indiren, işleyen, Blender ile render eden ve doğrulayan betikleri içerir.
+Bu klasör, `assets/` altındaki tüm görsel ve ses varlıklarını tek paylaşılan yapılandırma üzerinden üreten, atomik olarak yerleştiren ve doğrulayan betikleri içerir.
 
-## Ortam Notları
-- **Python:** 3.14+ (`Pillow` kurulu)
-- **FFmpeg / FFprobe:** Sistem PATH üzerinde erişilebilir (mono OGG Vorbis kodlama ve süre kontrolü)
+## Ortam & Paylaşılan Yapılandırma
+- **Paylaşılan Render Ayarları:** [`tools/render_config.py`](render_config.py) — kamera açısı (`18.0°`), portre açısı (`8.0°`), ortografik ölçekler, sol-üst güneş/dolgu ışığı yönü ve gücü tek yerde tanımlıdır. Tüm Blender betikleri bu dosyayı okur.
 - **Blender:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
-- **Geçici / Ham Klasörler:** `tools/_downloads/` ve `tools/_build/` (`.gitignore` içinde, repoya girmez; render'lar önce `tools/_build/` içine yazılıp `assets/` altına atomik taşınır)
-- **Marka Görselleri:** Kullanıcı Masaüstü `logolar` klasörü (Faz 5'te işlenecek)
+- **Python / FFmpeg:** Python 3.14+ (`Pillow`), `ffmpeg` & `ffprobe`
+- **Geçici Klasörler:** `tools/_downloads/` ve `tools/_build/` (`.gitignore` içinde; tüm render'lar önce `tools/_build/` altına yazılır, tamamlanınca `os.replace` ile `assets/` altına atomik taşınır).
 
-## Faz 4 Pilot — Blender Yeniden Çalıştırma Komutları
-
-### 1. `char_01` (16 kare, kemik tabanlı, 256×256)
+## Hepsini Yeniden Üret (Tek Komut)
+`tools/render_config.py` içinde kamera açısı veya ışık ayarı değiştirildiğinde tüm Blender + Kenney varlıklarını, önizleme sheet'lerini ve doğrulamayı tek seferde yeniden çalıştırır:
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_char_01.py
+python tools/rebuild_all.py
 ```
 
-### 2. `veh_bus_41at_front` (1760 üçgen, 512×512 + `label_slot` hesabı)
+## Tekil Betik Komutları
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_veh_bus_41at.py
+# 1. Tüm karakterler (char_01, char_02, char_03 — 48 PNG):
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_characters.py
+
+# 2. Tüm araçlar (41AT, Ring, M1A Metro — 3 PNG + label_slot JSON):
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_vehicles.py
+
+# 3. 4 özel çevre nesnesi (gazebo, cat, crowd, vending — 4 PNG):
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender_env_custom.py
+
+# 4. 7 Kenney GLB çevre nesnesi:
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/render_kenney_env.py
+
+# 5. Faz 4 önizleme (full_sheet.png) + atomik dağıtım + manifest güncelleme:
+python tools/finalize_phase4.py --deploy
+
+# 6. Doğrulama (boyut, şeffaflık, KB/süre ve gerçek dosya koruması):
+python tools/verify_assets.py
 ```
 
-### 3. Pilot Önizleme (`pilot_sheet.png` + `char_01_run.gif`) ve Atomik Dağıtım
-```powershell
-# Sadece önizleme (assets/ altına dokunmaz):
-python tools/finalize_pilot.py
-
-# Önizleme + assets/ altına atomik taşıma + manifest.json güncelleme:
-python tools/finalize_pilot.py --deploy
-```
-
-## Diğer Betikler
-- `python tools/generate_placeholders.py` — Eksik placeholder PNG/OGG üretir (`placeholder: false` gerçek dosyaları korur, asla ezmez).
-- `python tools/fetch_kenney.py` — Kenney.nl CC0 paketlerini lisans doğrulamasıyla `tools/_downloads/` altına indirir.
-- `& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/render_kenney_env.py` — Kenney 3D `.glb` çevre modellerini 18° sabit kameradan render eder.
-- `python tools/import_kenney_assets.py` — Kenney UI, zemin ve ses varlıklarını işler ve `manifest.json` günceller.
-- `python tools/make_contact_sheet.py` — `tools/preview/contact_sheet.png` üretir.
-- `python tools/verify_assets.py` — Boyut, şeffaflık, KB/süre limitleri ve gerçek dosya korumasını (SHA-256) doğrular.
+## İETT 41AT Renk Referansı
+- **Araştırma sonucu:** İstanbul **41AT (Ayazağa – Davutpaşa Y.T.Ü.)** hattı İETT'nin tek tip **sarı** kurumsal otobüs filosu ve sarı Özel Halk Otobüsü (ÖHO) standart rengiyle hizmet vermektedir.
+- **Kaynaklar:** [iett.istanbul](https://iett.istanbul) (41AT hat bilgisi ve sefer türü tablosu), İETT tek tip sarı filo standardı. Mevcut sarı gövde (`RGB(238, 190, 38)`) gerçek 41AT rengiyle uyumlu olduğu için korundu.
