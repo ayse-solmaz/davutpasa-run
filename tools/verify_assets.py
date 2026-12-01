@@ -131,7 +131,7 @@ def main() -> int:
                             f"VISIBLE_BBOX_MISMATCH manifest=({item.get('visible_w')},{item.get('visible_h')}) "
                             f"actual=({vis_w},{vis_h}): {rel}"
                         )
-                    if hclass == "HIGH_BLOCK" and not item.get("height_exempt", False):
+                    if hclass == "HIGH_BLOCK":
                         if vis_h < high_min:
                             errors.append(
                                 f"HIGH_BLOCK_TOO_SHORT ({vis_h}px < 1.5H={high_min}px): {rel}"

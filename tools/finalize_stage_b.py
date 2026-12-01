@@ -66,10 +66,8 @@ def main() -> None:
             "source": "original (Blender)",
             "placeholder": False,
         }
-        if key == "env_crowd_01":
-            entry["height_exempt"] = True  # 3 kişilik küçük grup (şeridi genişlik olarak doldurur)
-
         if key in by_key:
+            by_key[key].pop("height_exempt", None)
             by_key[key].update(entry)
         else:
             manifest["assets"].append(entry)

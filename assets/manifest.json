@@ -1551,22 +1551,21 @@
       "type": "image",
       "category": "environment",
       "width": 256,
-      "height": 256,
+      "height": 512,
       "anchor": {
         "x": 0.5,
         "y": 1.0,
         "px": [
           128,
-          256
+          512
         ]
       },
       "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false,
-      "visible_w": 247,
-      "visible_h": 231,
-      "hazard_class": "HIGH_BLOCK",
-      "height_exempt": true
+      "visible_w": 256,
+      "visible_h": 373,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_barrier_01",
@@ -2724,7 +2723,7 @@
       "width": 256,
       "height": 512,
       "visible_w": 256,
-      "visible_h": 374,
+      "visible_h": 371,
       "hazard_class": "HIGH_BLOCK",
       "anchor": {
         "x": 0.5,

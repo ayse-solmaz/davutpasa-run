@@ -184,24 +184,31 @@ def render_hazard_crowds() -> None:
     bpy.ops.render.render(write_still=True)
     print("[RENDERED] env_crowd_large_01 (256x512, HIGH_BLOCK)")
 
-    # 2. env_crowd_01: 3 kişilik sıkışık küçük grup (256x256, şeridi doldurur, HIGH_BLOCK)
+    # 2. env_crowd_01: 8 kişilik sıkışık yoğun grup (256x512, visible_h >= 1.5H, HIGH_BLOCK)
     rc.clear_scene()
-    rc.setup_vehicle_render(256, 256)
+    rc.setup_vehicle_render(256, 512)
     rc.setup_vehicle_lights()
-    small_specs = [
-        ((-0.66, 0.08, 0.0), 1.06, (218, 64, 62), (44, 50, 62), (52, 38, 32), (236, 198, 170), (236, 240, 244), "bag", 14.0),
-        ((0.00, -0.08, 0.0), 1.12, (238, 174, 38), (42, 48, 60), (42, 34, 30), (226, 186, 156), (48, 52, 60), "coffee", 0.0),
-        ((0.66, 0.08, 0.0), 1.06, (42, 154, 132), (48, 54, 66), (132, 68, 40), (240, 204, 178), (236, 240, 244), "book", -14.0),
+    crowd01_specs = [
+        # Arka sıra (4 öğrenci, yükseltilmiş derinlik -> visible_h >= 340px)
+        ((-0.82, 0.56, 0.36), 1.48, (46, 134, 198), (44, 50, 62), (52, 38, 32), (236, 198, 170), (236, 240, 244), "none", 10.0),
+        ((-0.26, 0.62, 0.44), 1.56, (226, 78, 52), (42, 48, 60), (42, 34, 30), (228, 188, 158), (48, 52, 60), "none", 4.0),
+        ((0.28, 0.62, 0.44), 1.56, (238, 184, 38), (48, 54, 66), (132, 68, 40), (240, 204, 178), (236, 240, 244), "none", -4.0),
+        ((0.82, 0.56, 0.36), 1.48, (142, 66, 168), (46, 50, 60), (196, 158, 82), (232, 194, 166), (52, 56, 66), "none", -10.0),
+        # Ön sıra (4 öğrenci, şerit genişliğini tamamen kapatır)
+        ((-0.86, -0.10, 0.0), 1.36, (218, 54, 62), (44, 50, 62), (48, 36, 30), (234, 196, 168), (236, 240, 244), "bag", 12.0),
+        ((-0.28, -0.18, 0.0), 1.40, (44, 158, 118), (40, 46, 58), (118, 58, 34), (238, 202, 174), (52, 56, 66), "coffee", 5.0),
+        ((0.28, -0.18, 0.0), 1.40, (242, 148, 36), (48, 54, 66), (44, 38, 34), (224, 184, 154), (238, 242, 246), "laptop", -5.0),
+        ((0.86, -0.10, 0.0), 1.36, (54, 108, 186), (46, 50, 60), (206, 168, 88), (236, 198, 172), (222, 96, 52), "book", -12.0),
     ]
-    for i, (loc, sc, top, pants, hair, skin, shoe, prop, yaw) in enumerate(small_specs):
+    for i, (loc, sc, top, pants, hair, skin, shoe, prop, yaw) in enumerate(crowd01_specs):
         build_student(f"S{i}", loc, sc, top, pants, hair, skin, shoe, prop=prop, yaw_deg=yaw)
 
-    ortho_s = 2.18
+    ortho_s = 4.65
     rc.create_ortho_camera("Cam", ortho_scale=ortho_s, elev_deg=rc.CAMERA_ELEVATION_DEG, dist=10.0, target_z=rc.grounded_target_z(ortho_s))
     bpy.context.view_layer.update()
     bpy.context.scene.render.filepath = str(BUILD_DIR / "env_crowd_01.png")
     bpy.ops.render.render(write_still=True)
-    print("[RENDERED] env_crowd_01 (256x256, HIGH_BLOCK small)")
+    print("[RENDERED] env_crowd_01 (256x512, HIGH_BLOCK >=1.5H)")
 
 
 def main() -> None:
