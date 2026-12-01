@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "Stage A (High-Contrast Outlined Hazards + Outlined Vehicles)",
+  "phase": "Stage B (Ambient Student Crowds + Dense Crowd Hazards)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -1468,9 +1468,10 @@
       "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false,
-      "visible_w": 200,
-      "visible_h": 194,
-      "hazard_class": "HIGH_BLOCK"
+      "visible_w": 243,
+      "visible_h": 228,
+      "hazard_class": "HIGH_BLOCK",
+      "height_exempt": true
     },
     {
       "key": "env_barrier_01",
@@ -2350,6 +2351,292 @@
         "px": [
           128,
           256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_01_walk_00",
+      "path": "assets/images/environment/crowd_01_walk_00.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_01_walk_01",
+      "path": "assets/images/environment/crowd_01_walk_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_02_walk_00",
+      "path": "assets/images/environment/crowd_02_walk_00.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_02_walk_01",
+      "path": "assets/images/environment/crowd_02_walk_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_03_walk_00",
+      "path": "assets/images/environment/crowd_03_walk_00.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_03_walk_01",
+      "path": "assets/images/environment/crowd_03_walk_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_04_walk_00",
+      "path": "assets/images/environment/crowd_04_walk_00.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 83,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_04_walk_01",
+      "path": "assets/images/environment/crowd_04_walk_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 83,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_05_walk_00",
+      "path": "assets/images/environment/crowd_05_walk_00.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_05_walk_01",
+      "path": "assets/images/environment/crowd_05_walk_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 256,
+      "visible_w": 82,
+      "visible_h": 217,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_sit_01",
+      "path": "assets/images/environment/crowd_sit_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 192,
+      "visible_w": 76,
+      "visible_h": 163,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          192
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "crowd_sit_02",
+      "path": "assets/images/environment/crowd_sit_02.png",
+      "type": "image",
+      "category": "environment",
+      "width": 128,
+      "height": 192,
+      "visible_w": 76,
+      "visible_h": 163,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          192
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "env_crowd_large_01",
+      "path": "assets/images/environment/env_crowd_large_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 371,
+      "hazard_class": "HIGH_BLOCK",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
         ]
       },
       "orientation": "front",
