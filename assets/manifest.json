@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "3 (Kenney.nl CC0 Environment, UI, Ground & Audio)",
+  "phase": "4-pilot (Blender char_01 + veh_bus_41at_front)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -331,8 +331,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_01",
@@ -350,8 +350,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_02",
@@ -369,8 +369,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_03",
@@ -388,8 +388,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_04",
@@ -407,8 +407,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_05",
@@ -426,8 +426,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_06",
@@ -445,8 +445,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_run_07",
@@ -464,8 +464,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_jump_00",
@@ -483,8 +483,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_jump_01",
@@ -502,8 +502,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_slide_00",
@@ -521,8 +521,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_hit_00",
@@ -540,8 +540,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_hit_01",
@@ -559,8 +559,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_binbin_00",
@@ -578,8 +578,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_binbin_01",
@@ -597,8 +597,8 @@
         ]
       },
       "orientation": "back",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_01_portrait",
@@ -616,8 +616,8 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true
+      "source": "original (Blender)",
+      "placeholder": false
     },
     {
       "key": "char_02_run_00",
@@ -1243,14 +1243,15 @@
         ]
       },
       "orientation": "front",
-      "source": "original (placeholder)",
-      "placeholder": true,
+      "source": "original (Blender)",
+      "placeholder": false,
       "label_slot": {
-        "x": 156,
-        "y": 116,
-        "w": 200,
-        "h": 44
-      }
+        "x": 165,
+        "y": 232,
+        "w": 182,
+        "h": 36
+      },
+      "triangles": 1760
     },
     {
       "key": "veh_bus_ring_front",

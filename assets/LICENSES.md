@@ -3,10 +3,18 @@
 Bu belge projedeki tüm görsel ve ses varlıklarının kaynağını ve lisans durumunu takip eder.
 Yalnızca **CC0 1.0 Universal** veya **orijinal üretim** varlıklar projeye eklenir.
 
-## Durum Özeti (Faz 3: Kenney.nl CC0 Paketleri)
-- **Toplam Varlık:** 87 (26 gerçek CC0, 61 placeholder)
-- **Gerçek (CC0) Varlıklar:** 7 çevre nesnesi, 6 UI varlığı, 4 zemin dokusu, 9 ses efekti.
-- **Placeholder Kalanlar:** 48 karakter karesi (Faz 4 Blender), 3 araç (Faz 4 Blender), 4 çevre nesnesi (uygun CC0 sprite/model yok — aşağıda gerekçeli), 3 toplanabilir ve 3 marka UI ikonu (Faz 5 kullanıcı marka görselleri).
+## Durum Özeti (Faz 4 Pilot: Blender `char_01` + `veh_bus_41at_front`)
+- **Toplam Varlık:** 87 (**43 gerçek**, **44 placeholder**)
+- **Gerçek (Orijinal Blender) Varlıklar (17 dosya):** `char_01` (16 kare: `run` 8, `jump` 2, `slide` 1, `hit` 2, `binbin` 2, `portrait` 1) + `veh_bus_41at_front` (1760 üçgen, 512×512).
+- **Gerçek (CC0 Kenney) Varlıklar (26 dosya):** 7 çevre nesnesi, 6 UI varlığı, 4 zemin dokusu, 9 ses efekti.
+- **Placeholder Kalanlar (44 dosya):** `char_02` & `char_03` (32 kare), `veh_bus_ring_front` & `veh_metro_m1a_front` (2 araç), 4 çevre nesnesi (`env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01`), 3 toplanabilir ve 3 marka UI ikonu (Faz 5).
+
+## Orijinal Blender Üretimleri (`original (Blender)`)
+
+| Kategori | Dosyalar | Üretim Betiği | Lisans | Tarih |
+|---|---|---|---|---|
+| Karakter (Pilot) | `assets/images/characters/char_01_*.png` (16 dosya) | `tools/blender_char_01.py` (Blender 5.3, kemik tabanlı) | Original / Project Asset | 2026-12-01 |
+| Araç (Pilot) | `assets/images/vehicles/veh_bus_41at_front.png` (1 dosya, 1760 üçgen) | `tools/blender_veh_bus_41at.py` (Blender 5.3) | Original / Project Asset | 2026-12-01 |
 
 ## Harici CC0 Paketleri (Kenney.nl)
 
@@ -24,12 +32,12 @@ Tüm paketlerin hem web sayfasında hem de indirilen arşiv içindeki `License.t
 | Kenney Digital Audio | https://kenney.nl/assets/digital-audio | CC0 1.0 Universal | 2026-12-01 | `sfx_jump`, `sfx_slide`, `sfx_binbin_on`, `sfx_coffee` |
 | Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | CC0 1.0 Universal | 2026-12-01 | `sfx_hit`, `sfx_binbin_break` |
 
-## Orijinal / Placeholder Varlıklar
+## Placeholder Kalan Varlıklar
 
 | Kategori | Dosyalar | Kaynak | Lisans | Durum / Not |
 |---|---|---|---|---|
-| Karakterler | `char_01..03_*` (48 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Placeholder (Faz 4 Blender) |
-| Araçlar | `veh_*_front.png` (3 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Placeholder (Faz 4 Blender) |
-| Çevre (kalan) | `env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01` (4 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Placeholder (indirilen Kenney CC0 paketlerinde uygun perspektifli kamelya / arkadan kedi / öğrenci kalabalığı / otomat yok) |
+| Karakterler | `char_02_*`, `char_03_*` (32 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Placeholder (Pilot onayı sonrası Blender) |
+| Araçlar | `veh_bus_ring_front.png`, `veh_metro_m1a_front.png` (2 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Placeholder (Pilot onayı sonrası Blender) |
+| Çevre (kalan) | `env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01` (4 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Placeholder (Pilot onayı sonrası Blender) |
 | Toplanabilirler | `col_club_logo`, `col_binbin`, `col_21co` (3 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Geometrik placeholder (Faz 5 kullanıcı marka görselleri) |
 | Marka UI İkonları | `ui_icon_logo`, `ui_icon_binbin`, `ui_icon_21co` (3 dosya) | original (`tools/generate_placeholders.py`) | Original / Project Asset | Geometrik placeholder (Faz 5 kullanıcı marka görselleri) |
