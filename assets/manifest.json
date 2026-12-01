@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "Stage B (Ambient Student Crowds + Dense Crowd Hazards)",
+  "phase": "Stage C (Sky, Skyline, Ground, Sidewalk & 15 Roadside Decors)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -1849,7 +1849,7 @@
         ]
       },
       "orientation": "tile",
-      "source": "Kenney Prototype Textures (CC0)",
+      "source": "original (Python/Pillow)",
       "placeholder": false
     },
     {
@@ -1868,7 +1868,7 @@
         ]
       },
       "orientation": "tile",
-      "source": "Kenney Prototype Textures (CC0)",
+      "source": "original (Python/Pillow)",
       "placeholder": false
     },
     {
@@ -1887,7 +1887,7 @@
         ]
       },
       "orientation": "tile",
-      "source": "Kenney Prototype Textures (CC0)",
+      "source": "original (Python/Pillow)",
       "placeholder": false
     },
     {
@@ -1906,7 +1906,7 @@
         ]
       },
       "orientation": "tile",
-      "source": "Kenney Prototype Textures (CC0)",
+      "source": "original (Python/Pillow)",
       "placeholder": false
     },
     {
@@ -2637,6 +2637,564 @@
         "px": [
           128,
           512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "sidewalk_zone1",
+      "path": "assets/images/ground/sidewalk_zone1.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          64
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sidewalk_zone2",
+      "path": "assets/images/ground/sidewalk_zone2.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          64
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sidewalk_zone3",
+      "path": "assets/images/ground/sidewalk_zone3.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          64
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sidewalk_zone4",
+      "path": "assets/images/ground/sidewalk_zone4.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          64
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sky_zone1",
+      "path": "assets/images/ground/sky_zone1.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sky_zone2",
+      "path": "assets/images/ground/sky_zone2.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sky_zone3",
+      "path": "assets/images/ground/sky_zone3.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "sky_zone4",
+      "path": "assets/images/ground/sky_zone4.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "skyline_zone1",
+      "path": "assets/images/ground/skyline_zone1.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          128
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "skyline_zone2",
+      "path": "assets/images/ground/skyline_zone2.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          128
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "skyline_zone3",
+      "path": "assets/images/ground/skyline_zone3.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          128
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "skyline_zone4",
+      "path": "assets/images/ground/skyline_zone4.png",
+      "type": "image",
+      "category": "ground",
+      "width": 1024,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          512,
+          128
+        ]
+      },
+      "orientation": "tile",
+      "source": "original (Python/Pillow)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_bench_01",
+      "path": "assets/images/environment/deco_bench_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 212,
+      "visible_h": 108,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_column_01",
+      "path": "assets/images/environment/deco_column_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 100,
+      "visible_h": 428,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_faculty_01",
+      "path": "assets/images/environment/deco_faculty_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 439,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_fountain_01",
+      "path": "assets/images/environment/deco_fountain_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 228,
+      "visible_h": 164,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_lamp_warm_01",
+      "path": "assets/images/environment/deco_lamp_warm_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 60,
+      "visible_h": 431,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_library_facade_01",
+      "path": "assets/images/environment/deco_library_facade_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 443,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_metro_sign_01",
+      "path": "assets/images/environment/deco_metro_sign_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 94,
+      "visible_h": 423,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_pergola_01",
+      "path": "assets/images/environment/deco_pergola_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 402,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_stone_wall_01",
+      "path": "assets/images/environment/deco_stone_wall_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 238,
+      "visible_h": 159,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_streetlamp_01",
+      "path": "assets/images/environment/deco_streetlamp_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 135,
+      "visible_h": 426,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_tree_01",
+      "path": "assets/images/environment/deco_tree_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 247,
+      "visible_h": 394,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_tree_02",
+      "path": "assets/images/environment/deco_tree_02.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 202,
+      "visible_h": 415,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_tree_03",
+      "path": "assets/images/environment/deco_tree_03.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 236,
+      "visible_h": 378,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_tree_04",
+      "path": "assets/images/environment/deco_tree_04.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 400,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_turnstile_01",
+      "path": "assets/images/environment/deco_turnstile_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 200,
+      "visible_h": 136,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
         ]
       },
       "orientation": "front",
