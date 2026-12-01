@@ -14,6 +14,18 @@ abstract final class GameConstants {
   static const double envTallSpriteBaseWidth = 110.0;
   static const double envTallSpriteBaseHeight = 220.0;
   static const double collectibleSpriteBaseSize = 68.0;
+  static const double collectibleVisualScaleBoost = 1.3;
+  static const double manifestWorldScaleFactor = 0.45;
+  static const double highBlockMinVisualHeightRatio = 1.5;
+
+  // Telegraph & particle visual constants (Stage 1)
+  static const double telegraphLengthZ = 7.5;
+  static const double telegraphFadeStartZ = 115.0;
+  static const double telegraphFullVisibleZ = 30.0;
+  static const int maxPooledParticles = 64;
+  static const double playerLaneTiltMaxRadians = 0.16;
+  static const double playerJumpApexHeight =
+      (jumpVelocity * jumpVelocity) / (2.0 * gravity);
 
   // Player animation keys from assets/manifest.json
   static const String playerAnimRunKey = 'char_01_run';
@@ -77,7 +89,7 @@ abstract final class GameConstants {
   static const double zoneLengthMeters = 400.0;
   static const double zoneLoopSpeedMultiplierStep = 0.12;
   static const double zonePaletteTransitionDuration = 1.6;
-  static const double zoneBannerDuration = 2.6;
+  static const double zoneBannerDuration = 1.2;
   static const double debugZoneSkipMeters = 400.0;
 
   // Moving vehicle approach speed balance (Phase 2)

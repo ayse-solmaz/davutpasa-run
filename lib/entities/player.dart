@@ -190,7 +190,7 @@ class PlayerEntity {
     }
   }
 
-  /// Renders the player shadow, optional BinBin shield aura, and anchored sprite.
+  /// Renders soft contact blob shadow, optional BinBin aura, and lane-tilted sprite.
   void render(
     Canvas canvas,
     PerspectiveProjector projector,
@@ -207,20 +207,31 @@ class PlayerEntity {
       jumpHeight: _jumpHeight,
     );
 
-    // Draw ground shadow shrinking slightly as jump height increases.
-    final jumpRatio = (_jumpHeight / 140.0).clamp(0.0, 0.55);
+    // Soft contact blob shadow stays on the ground and shrinks/fades with jumpHeight.
+    final jumpRatio = (_jumpHeight / GameConstants.playerJumpApexHeight)
+        .clamp(0.0, 1.0);
     final shadowWidth =
-        GameConstants.playerWidth * groundPoint.scale * (1.0 - jumpRatio * 0.5);
-    final shadowHeight = 14.0 * groundPoint.scale * (1.0 - jumpRatio * 0.4);
-    final shadowRect = Rect.fromCenter(
+        GameConstants.playerWidth * 1.15 * groundPoint.scale * (1.0 - jumpRatio * 0.45);
+    final shadowHeight =
+        18.0 * groundPoint.scale * (1.0 - jumpRatio * 0.42);
+    AssetRegistry.drawBlobShadow(
+      canvas: canvas,
       center: Offset(groundPoint.screenX, groundPoint.screenY),
       width: shadowWidth,
       height: shadowHeight,
+      maxAlpha: 0.48 * (1.0 - jumpRatio * 0.55),
     );
-    canvas.drawOval(
-      shadowRect,
-      Paint()..color = const Color(0x66000000),
-    );
+
+    // Subtle banking tilt while switching lanes.
+    final laneDelta = (targetLane - lane).clamp(-1.0, 1.0);
+    final tiltRadians = laneDelta * GameConstants.playerLaneTiltMaxRadians;
+
+    canvas.save();
+    if (tiltRadians.abs() > 0.002) {
+      canvas.translate(bodyPoint.screenX, bodyPoint.screenY);
+      canvas.rotate(tiltRadians);
+      canvas.translate(-bodyPoint.screenX, -bodyPoint.screenY);
+    }
 
     // Subtle green shield ring while BinBin is active.
     if (_isBinbinActive) {
@@ -269,6 +280,7 @@ class PlayerEntity {
       cornerRadius: _isSliding ? 12.0 : 10.0,
       overrideSprite: activeSprite,
     );
+    canvas.restore();
   }
 
   /// Resets player position, motion states, and animation tickers.

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/game.dart';
 
-/// Non-interactive short banner displayed at run start and on zone transitions.
+/// Slim non-blocking strip displayed right below the top HUD bar for 1.2s
+/// on run start and zone transitions so the road ahead stays unobstructed.
 class ZoneBannerOverlay extends StatelessWidget {
   const ZoneBannerOverlay({
     super.key,
@@ -24,54 +25,51 @@ class ZoneBannerOverlay extends StatelessWidget {
             }
 
             return Align(
-              alignment: const Alignment(0, -0.58),
-              child: Opacity(
-                opacity: state.bannerOpacity,
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 24),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xCC0F172A),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: state.currentZoneAccent,
-                      width: 1.5,
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 56, left: 20, right: 20),
+                child: Opacity(
+                  opacity: state.bannerOpacity,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
                     ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x66000000),
-                        blurRadius: 16,
-                        offset: Offset(0, 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC0F172A),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: state.currentZoneAccent,
+                        width: 1.2,
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        state.bannerTitle,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFFFFFFFF),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: state.currentZoneAccent,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        state.bannerSubtitle,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: state.currentZoneAccent,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            '${state.bannerTitle} • ${state.bannerSubtitle}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFFFFFFF),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

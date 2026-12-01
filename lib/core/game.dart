@@ -21,6 +21,7 @@ import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
 import '../systems/lane_system.dart';
 import '../systems/mission_system.dart';
+import '../systems/particle_system.dart';
 import '../systems/save_system.dart';
 import '../systems/spawner.dart';
 import '../systems/zone_manager.dart';
@@ -60,6 +61,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final ZoneManager _zoneManager = ZoneManager();
   final PowerUpManager _powerUps = PowerUpManager();
   final MissionSystem _missions = MissionSystem();
+  final ParticleSystem _particles = ParticleSystem();
   final SaveSystem _saveSystem;
   final AudioSystem _audio;
   final math.Random _propRandom = math.Random();
@@ -222,6 +224,14 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
     if (kDebugMode && _debugVehicleShowcaseIndex >= 0) {
       _player.update(clampedDt);
+    _particles.emitFootDust(
+      dt: clampedDt,
+      lane: _player.lane,
+      z: _player.z,
+      isGrounded: _player.isGrounded,
+      isSliding: _player.isSliding,
+    );
+    _particles.update(clampedDt);
       return;
     }
 
@@ -274,6 +284,14 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
         GameConstants.groundTileDepthZ;
 
     _player.update(clampedDt);
+    _particles.emitFootDust(
+      dt: clampedDt,
+      lane: _player.lane,
+      z: _player.z,
+      isGrounded: _player.isGrounded,
+      isSliding: _player.isSliding,
+    );
+    _particles.update(clampedDt);
 
     for (final prop in _sideProps) {
       prop.update(clampedDt, currentSpeed);
@@ -324,6 +342,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     super.render(canvas);
     _renderBackdropAndRoad(canvas);
     _renderDepthSortedEntities(canvas);
+    _particles.render(canvas, projector);
   }
 
   void _renderBackdropAndRoad(Canvas canvas) {
@@ -530,6 +549,12 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   void _handleCollectiblePickup(CollectibleEntity item) {
+    _particles.emitPickupBurst(
+      lane: item.lane.toDouble(),
+      z: item.z,
+      jumpHeight: item.jumpHeight,
+      color: item.glowColor,
+    );
     switch (item.type) {
       case CollectibleType.clubLogo:
         unawaited(_audio.play(SfxType.collectLogo));
@@ -622,6 +647,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     unawaited(_audio.play(SfxType.uiClick));
     _obstacles.clear();
     _collectibles.clear();
+    _particles.reset();
     _powerUps.resetRunTimers();
     _player.reset();
     _zoneManager.reset();
@@ -764,6 +790,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
     _obstacles.clear();
     _collectibles.clear();
+    _particles.reset();
     _groundScrollOffset = 0.0;
     _groundTileScrollOffset = 0.0;
     _player.reset();

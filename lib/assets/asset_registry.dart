@@ -18,6 +18,9 @@ class ManifestAssetMeta {
     required this.category,
     required this.width,
     required this.height,
+    this.visibleWidth,
+    this.visibleHeight,
+    this.hazardClass,
     this.labelSlot,
     this.labelSlotCorners,
   });
@@ -28,6 +31,11 @@ class ManifestAssetMeta {
   final String category;
   final double width;
   final double height;
+  final double? visibleWidth;
+  final double? visibleHeight;
+
+  /// Optional contract classification (`HIGH_BLOCK`, `LOW_JUMP`, `DECOR`).
+  final String? hazardClass;
 
   /// Optional destination sign bounding rect in source image pixel coordinates.
   final Rect? labelSlot;
@@ -138,6 +146,9 @@ class AssetRegistry {
                 GameConstants.spriteRefCanvasSmall,
             height: (item['height'] as num?)?.toDouble() ??
                 GameConstants.spriteRefCanvasSmall,
+            visibleWidth: (item['visible_w'] as num?)?.toDouble(),
+            visibleHeight: (item['visible_h'] as num?)?.toDouble(),
+            hazardClass: item['hazard_class'] as String?,
             labelSlot: labelSlot,
             labelSlotCorners: labelSlotCorners,
           );
@@ -155,6 +166,72 @@ class AssetRegistry {
     } catch (_) {
       // Missing or malformed manifest falls back cleanly to primitive rendering.
     }
+  }
+
+  /// Draws a soft radial-gradient elliptical contact shadow ("blob shadow")
+  /// directly on the ground plane.
+  static void drawBlobShadow({
+    required Canvas canvas,
+    required Offset center,
+    required double width,
+    required double height,
+    double maxAlpha = 0.42,
+  }) {
+    if (width < 2.0 || height < 1.0 || maxAlpha <= 0.01) {
+      return;
+    }
+    final clampedAlpha = maxAlpha.clamp(0.0, 0.85);
+    final rect = Rect.fromCenter(center: center, width: width, height: height);
+    final paint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Color.fromRGBO(0, 0, 0, clampedAlpha),
+          Color.fromRGBO(0, 0, 0, clampedAlpha * 0.45),
+          const Color(0x00000000),
+        ],
+        stops: const [0.0, 0.58, 1.0],
+      ).createShader(rect);
+    canvas.drawOval(rect, paint);
+  }
+
+  /// Resolves world-space base draw dimensions from manifest `width`/`height`
+  /// (so 256x256, 256x512, 128x256, 512x512 canvases adapt automatically without
+  /// hardcoded assumptions), while honoring optional [minHeight] constraints.
+  Size resolveSpriteSize({
+    required String assetKey,
+    required double fallbackWidth,
+    required double fallbackHeight,
+    double? minHeight,
+    double? maxWidth,
+  }) {
+    final meta = _assetMeta[assetKey];
+    if (meta == null || meta.width <= 0 || meta.height <= 0) {
+      return Size(fallbackWidth, fallbackHeight);
+    }
+
+    // Vehicles (512x512) use their lane-fitted vehicle display size; other
+    // environment/decor/crowd sprites scale directly from manifest width/height.
+    double w;
+    double h;
+    if (meta.category == 'vehicles') {
+      w = fallbackWidth;
+      h = fallbackHeight;
+    } else {
+      w = meta.width * GameConstants.manifestWorldScaleFactor;
+      h = meta.height * GameConstants.manifestWorldScaleFactor;
+    }
+
+    if (minHeight != null && h < minHeight) {
+      final boost = minHeight / h;
+      w *= boost;
+      h = minHeight;
+    }
+    if (maxWidth != null && w > maxWidth) {
+      final shrink = maxWidth / w;
+      w = maxWidth;
+      h *= shrink;
+    }
+    return Size(w, h);
   }
 
   /// Parses `label_slot.corners` (`[[x0,y0], [x1,y1], [x2,y2], [x3,y3]]`) into
@@ -181,8 +258,6 @@ class AssetRegistry {
   /// Computes a column-major 4x4 projective homography matrix mapping the
   /// rectangle `(0, 0) -> (srcWidth, 0) -> (srcWidth, srcHeight) -> (0, srcHeight)`
   /// onto the 4 screen-space quad corners `[TL, TR, BR, BL]`.
-  ///
-  /// Returns null if the quad is degenerate.
   static Float64List? computeQuadHomography({
     required double srcWidth,
     required double srcHeight,
@@ -262,7 +337,6 @@ class AssetRegistry {
   bool hasSprite(String key) => _sprites.containsKey(key);
 
   /// Creates a [SpriteAnimation] from manifest frames, fps, and loop settings.
-  /// Returns null if the animation or any of its frame sprites are missing.
   SpriteAnimation? createAnimation(String animationKey) {
     final meta = _animationMeta[animationKey];
     if (meta == null) {
@@ -289,7 +363,8 @@ class AssetRegistry {
   /// Renders a loaded sprite with [Anchor.bottomCenter] at ([anchorX], [anchorY])
   /// scaled by perspective [scale], or falls back to a labeled colored primitive.
   ///
-  /// Returns the screen-space [Rect] where the sprite or placeholder was drawn.
+  /// Supports optional [opacity] (spawn fade-in), [fogColor]/[fogFactor] (depth fog),
+  /// and [horizontalScale] (spin illusion for collectibles).
   Rect renderAnchoredEntity({
     required Canvas canvas,
     required String assetKey,
@@ -305,16 +380,38 @@ class AssetRegistry {
     required double scale,
     double cornerRadius = 8.0,
     Sprite? overrideSprite,
+    double opacity = 1.0,
+    Color? fogColor,
+    double fogFactor = 0.0,
+    double horizontalScale = 1.0,
   }) {
+    final clampedOpacity = opacity.clamp(0.0, 1.0);
+    if (clampedOpacity <= 0.01) {
+      return Rect.fromLTWH(anchorX, anchorY, 0, 0);
+    }
+
     final sprite = overrideSprite ?? _sprites[assetKey];
     if (sprite != null) {
-      final drawW = spriteWidth * scale;
+      final drawW = spriteWidth * scale * horizontalScale;
       final drawH = spriteHeight * scale;
+      Paint? overridePaint;
+      if (clampedOpacity < 0.99 || (fogColor != null && fogFactor > 0.01)) {
+        overridePaint = Paint()
+          ..color = Color.fromRGBO(255, 255, 255, clampedOpacity);
+        if (fogColor != null && fogFactor > 0.01) {
+          overridePaint.colorFilter = ColorFilter.mode(
+            fogColor.withValues(alpha: fogFactor.clamp(0.0, 0.85)),
+            BlendMode.srcATop,
+          );
+        }
+      }
+
       sprite.render(
         canvas,
         position: Vector2(anchorX, anchorY),
         size: Vector2(drawW, drawH),
         anchor: Anchor.bottomCenter,
+        overridePaint: overridePaint,
       );
       return Rect.fromLTWH(
         anchorX - drawW * 0.5,
@@ -324,7 +421,7 @@ class AssetRegistry {
       );
     }
 
-    final drawW = placeholderWidth * scale;
+    final drawW = placeholderWidth * scale * horizontalScale;
     final drawH = placeholderHeight * scale;
     final bounds = Rect.fromLTWH(
       anchorX - drawW * 0.5,
@@ -332,14 +429,25 @@ class AssetRegistry {
       drawW,
       drawH,
     );
+
+    final blendedFill = (fogColor != null && fogFactor > 0.01)
+        ? (Color.lerp(placeholderColor, fogColor, fogFactor.clamp(0.0, 0.85)) ??
+            placeholderColor)
+        : placeholderColor;
+    final blendedBorder = (fogColor != null && fogFactor > 0.01)
+        ? (Color.lerp(borderColor, fogColor, fogFactor.clamp(0.0, 0.85)) ??
+            borderColor)
+        : borderColor;
+
     _renderPlaceholder(
       canvas: canvas,
       bounds: bounds,
-      placeholderColor: placeholderColor,
-      borderColor: borderColor,
+      placeholderColor: blendedFill.withValues(alpha: clampedOpacity),
+      borderColor: blendedBorder.withValues(alpha: clampedOpacity),
       label: label,
       scale: scale,
       cornerRadius: cornerRadius,
+      textOpacity: clampedOpacity,
     );
     return bounds;
   }
@@ -353,9 +461,10 @@ class AssetRegistry {
     required Rect renderedBounds,
     required String labelText,
     required double scale,
+    double opacity = 1.0,
   }) {
     final meta = _assetMeta[assetKey];
-    if (meta == null || meta.width <= 0 || meta.height <= 0) {
+    if (meta == null || meta.width <= 0 || meta.height <= 0 || opacity <= 0.05) {
       return;
     }
 
@@ -381,8 +490,6 @@ class AssetRegistry {
         return;
       }
 
-      // Render in a high-resolution canonical label coordinate space, then warp
-      // cleanly into the 4-corner perspective quad via projective homography.
       const canonicalHeight = 48.0;
       final aspect = (topWidth / math.max(1.0, avgHeight)).clamp(1.2, 8.0);
       final canonicalWidth = canonicalHeight * aspect;
@@ -399,14 +506,14 @@ class AssetRegistry {
         final panelRect = Rect.fromLTWH(0, 0, canonicalWidth, canonicalHeight);
         canvas.drawRRect(
           RRect.fromRectAndRadius(panelRect, const Radius.circular(6.0)),
-          Paint()..color = const Color(0xD90F172A),
+          Paint()..color = const Color(0xD90F172A).withValues(alpha: 0.85 * opacity),
         );
 
         final textPainter = TextPainter(
           text: TextSpan(
             text: labelText,
-            style: const TextStyle(
-              color: Color(0xFFFEF08A),
+            style: TextStyle(
+              color: const Color(0xFFFEF08A).withValues(alpha: opacity),
               fontSize: 32.0,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.4,
@@ -445,7 +552,7 @@ class AssetRegistry {
     final pillRadius = Radius.circular((3.0 * scale).clamp(1.0, 5.0));
     canvas.drawRRect(
       RRect.fromRectAndRadius(slotRect, pillRadius),
-      Paint()..color = const Color(0xD90F172A),
+      Paint()..color = const Color(0xD90F172A).withValues(alpha: 0.85 * opacity),
     );
 
     final fontSize = (slotRect.height * 0.78).clamp(5.0, 22.0);
@@ -453,7 +560,7 @@ class AssetRegistry {
       text: TextSpan(
         text: labelText,
         style: TextStyle(
-          color: const Color(0xFFFEF08A),
+          color: const Color(0xFFFEF08A).withValues(alpha: opacity),
           fontSize: fontSize,
           fontWeight: FontWeight.w900,
           letterSpacing: (0.8 * scale).clamp(0.2, 1.2),
@@ -479,6 +586,7 @@ class AssetRegistry {
     required String label,
     required double scale,
     required double cornerRadius,
+    required double textOpacity,
   }) {
     final radius = Radius.circular(cornerRadius * scale.clamp(0.25, 1.5));
     final rrect = RRect.fromRectAndRadius(bounds, radius);
@@ -494,19 +602,19 @@ class AssetRegistry {
       ..strokeWidth = (2.0 * scale).clamp(0.8, 3.0);
     canvas.drawRRect(rrect, borderPaint);
 
-    if (bounds.width >= 26.0 && bounds.height >= 16.0) {
+    if (bounds.width >= 26.0 && bounds.height >= 16.0 && textOpacity > 0.15) {
       final fontSize = (12.0 * scale).clamp(7.0, 14.0);
       final textPainter = TextPainter(
         text: TextSpan(
           text: label,
           style: TextStyle(
-            color: const Color(0xFFFFFFFF),
+            color: Color.fromRGBO(255, 255, 255, textOpacity),
             fontSize: fontSize,
             fontWeight: FontWeight.w700,
-            shadows: const [
+            shadows: [
               Shadow(
-                color: Color(0xAA000000),
-                offset: Offset(0, 1),
+                color: Color.fromRGBO(0, 0, 0, 0.65 * textOpacity),
+                offset: const Offset(0, 1),
                 blurRadius: 2,
               ),
             ],

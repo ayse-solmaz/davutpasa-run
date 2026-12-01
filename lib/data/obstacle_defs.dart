@@ -5,9 +5,11 @@ import '../core/constants.dart';
 /// Collision height categories that define how an obstacle can be avoided.
 enum ObstacleHeightType {
   /// Cannot be jumped over or ducked under; must change lane.
+  /// Contract: visible and logical height >= 1.5H (H = player height = 112).
   highBlock,
 
   /// Low obstacle that can be jumped over or avoided by changing lane.
+  /// Contract: logical height in 0.25H..0.45H (28..50.4).
   lowJump,
 
   /// Elevated obstacle with bottom clearance; duck/slide under or change lane.
@@ -15,8 +17,6 @@ enum ObstacleHeightType {
 }
 
 /// Static definition for an obstacle archetype.
-/// Logical collision dimensions ([width], [height], [clearanceY], [depth]) are
-/// strictly decoupled from visual sprite display sizes ([spriteWidth], [spriteHeight]).
 class ObstacleDef {
   const ObstacleDef({
     required this.id,
@@ -44,7 +44,7 @@ class ObstacleDef {
   /// Logical width at z = 0 (used for placeholder & reference).
   final double width;
 
-  /// Logical collision height at z = 0 (independent of sprite size).
+  /// Logical collision height at z = 0 (must agree with visual readability contract).
   final double height;
 
   /// Logical bottom clearance height above ground at z = 0 (non-zero for [ObstacleHeightType.highDuck]).
@@ -53,7 +53,7 @@ class ObstacleDef {
   /// Logical depth in world Z units used for collision checks.
   final double depth;
 
-  /// Visual sprite display dimensions at z = 0 (scale = 1.0).
+  /// Fallback sprite display dimensions at z = 0 when manifest width/height is absent.
   final double spriteWidth;
   final double spriteHeight;
 
@@ -70,37 +70,59 @@ class ObstacleDef {
   final String? vehicleSlotLabel;
 }
 
-/// Obstacle catalog for Phase 1 & Phase 2 zones.
+/// Obstacle catalog adhering strictly to the visual-logical contract:
+/// - All HIGH_BLOCK obstacles: logical height >= 170 (>= 1.5H > jumpApex 125.6).
+/// - All LOW_JUMP obstacles: logical height in 36..48 (0.25H..0.45H).
+/// - `env_barrier_01` is strictly HIGH_BLOCK only.
+/// - Low common obstacles use `env_low_barrier_01` and `env_cone_row_01`.
 abstract final class ObstacleDefs {
-  // --- Common / Phase 1 baseline obstacles ---
+  // --- Common Obstacles (HIGH_BLOCK & LOW_JUMP balanced) ---
   static const ObstacleDef highBlockBarrier = ObstacleDef(
     id: 'high_block_barrier',
     assetKey: 'env_barrier_01',
-    label: 'Kampüs Bariyeri',
+    label: 'Yüksek Bariyer',
     heightType: ObstacleHeightType.highBlock,
-    width: 86.0,
-    height: 124.0,
+    width: 92.0,
+    height: 176.0,
     clearanceY: 0.0,
     depth: 3.4,
-    spriteWidth: GameConstants.envStandardSpriteBaseSize,
-    spriteHeight: GameConstants.envStandardSpriteBaseSize,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: 180.0,
     placeholderColor: Color(0xFFDC2626),
     borderColor: Color(0xFFFECACA),
   );
 
-  static const ObstacleDef lowJumpHurdle = ObstacleDef(
-    id: 'low_jump_hurdle',
-    assetKey: 'env_barrier_01',
-    label: 'Kampüs Bariyeri',
+  static const ObstacleDef lowBarrier = ObstacleDef(
+    id: 'low_barrier',
+    assetKey: 'env_low_barrier_01',
+    label: 'Alçak Bariyer',
     heightType: ObstacleHeightType.lowJump,
     width: 82.0,
-    height: 52.0,
+    height: 44.0,
     clearanceY: 0.0,
     depth: 2.8,
     spriteWidth: GameConstants.envLowSpriteBaseSize,
-    spriteHeight: GameConstants.envLowSpriteBaseSize,
-    placeholderColor: Color(0xFFD97706),
-    borderColor: Color(0xFFFEF3C7),
+    spriteHeight: 54.0,
+    placeholderColor: Color(0xFFEAB308),
+    borderColor: Color(0xFFFEF9C3),
+  );
+
+  /// Alias kept for backward compatibility with Phase 1–3 tests.
+  static const ObstacleDef lowJumpHurdle = lowBarrier;
+
+  static const ObstacleDef coneRow = ObstacleDef(
+    id: 'cone_row',
+    assetKey: 'env_cone_row_01',
+    label: 'Koni Sırası',
+    heightType: ObstacleHeightType.lowJump,
+    width: 84.0,
+    height: 40.0,
+    clearanceY: 0.0,
+    depth: 2.6,
+    spriteWidth: GameConstants.envLowSpriteBaseSize,
+    spriteHeight: 48.0,
+    placeholderColor: Color(0xFFF97316),
+    borderColor: Color(0xFFFFEDD5),
   );
 
   static const ObstacleDef highDuckBeam = ObstacleDef(
@@ -120,7 +142,7 @@ abstract final class ObstacleDefs {
 
   static const List<ObstacleDef> phaseOnePool = [
     highBlockBarrier,
-    lowJumpHurdle,
+    lowBarrier,
     highDuckBeam,
   ];
 
@@ -132,7 +154,7 @@ abstract final class ObstacleDefs {
     vehicleSlotLabel: '41AT',
     heightType: ObstacleHeightType.highBlock,
     width: 96.0,
-    height: 152.0,
+    height: 184.0,
     clearanceY: 0.0,
     depth: 7.2,
     spriteWidth: GameConstants.vehicleSpriteBaseSize,
@@ -150,7 +172,7 @@ abstract final class ObstacleDefs {
     vehicleSlotLabel: 'RİNG',
     heightType: ObstacleHeightType.highBlock,
     width: 94.0,
-    height: 146.0,
+    height: 180.0,
     clearanceY: 0.0,
     depth: 6.6,
     spriteWidth: GameConstants.vehicleSpriteBaseSize,
@@ -168,7 +190,7 @@ abstract final class ObstacleDefs {
     vehicleSlotLabel: 'M1A',
     heightType: ObstacleHeightType.highBlock,
     width: 98.0,
-    height: 158.0,
+    height: 188.0,
     clearanceY: 0.0,
     depth: 8.4,
     spriteWidth: GameConstants.vehicleSpriteBaseSize,
@@ -186,7 +208,7 @@ abstract final class ObstacleDefs {
     label: 'Ağaç',
     heightType: ObstacleHeightType.highBlock,
     width: 88.0,
-    height: 148.0,
+    height: 196.0,
     clearanceY: 0.0,
     depth: 3.6,
     spriteWidth: GameConstants.envTallSpriteBaseWidth,
@@ -201,11 +223,11 @@ abstract final class ObstacleDefs {
     label: 'Çardak',
     heightType: ObstacleHeightType.highBlock,
     width: 94.0,
-    height: 138.0,
+    height: 178.0,
     clearanceY: 0.0,
     depth: 4.4,
-    spriteWidth: GameConstants.envStandardSpriteBaseSize,
-    spriteHeight: GameConstants.envStandardSpriteBaseSize,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: 184.0,
     placeholderColor: Color(0xFF92400E),
     borderColor: Color(0xFFFDE68A),
   );
@@ -216,7 +238,7 @@ abstract final class ObstacleDefs {
     label: 'Kampüs Kedisi',
     heightType: ObstacleHeightType.lowJump,
     width: 68.0,
-    height: 46.0,
+    height: 40.0,
     clearanceY: 0.0,
     depth: 2.4,
     spriteWidth: GameConstants.envLowSpriteBaseSize,
@@ -232,11 +254,11 @@ abstract final class ObstacleDefs {
     label: 'Otomat',
     heightType: ObstacleHeightType.highBlock,
     width: 84.0,
-    height: 142.0,
+    height: 178.0,
     clearanceY: 0.0,
     depth: 3.6,
-    spriteWidth: GameConstants.envStandardSpriteBaseSize,
-    spriteHeight: GameConstants.envStandardSpriteBaseSize,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: 184.0,
     placeholderColor: Color(0xFF0E7490),
     borderColor: Color(0xFFCFFAFE),
   );
@@ -247,11 +269,11 @@ abstract final class ObstacleDefs {
     label: 'Merdiven Korkuluğu',
     heightType: ObstacleHeightType.highBlock,
     width: 88.0,
-    height: 126.0,
+    height: 172.0,
     clearanceY: 0.0,
     depth: 4.0,
-    spriteWidth: GameConstants.envStandardSpriteBaseSize,
-    spriteHeight: GameConstants.envStandardSpriteBaseSize,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: 176.0,
     placeholderColor: Color(0xFF57534E),
     borderColor: Color(0xFFE7E5E4),
   );
@@ -262,7 +284,7 @@ abstract final class ObstacleDefs {
     label: 'Sıra',
     heightType: ObstacleHeightType.lowJump,
     width: 84.0,
-    height: 52.0,
+    height: 46.0,
     clearanceY: 0.0,
     depth: 2.8,
     spriteWidth: GameConstants.envLowSpriteBaseSize,
@@ -278,7 +300,7 @@ abstract final class ObstacleDefs {
     label: 'Yüksek Kitaplık',
     heightType: ObstacleHeightType.highBlock,
     width: 90.0,
-    height: 154.0,
+    height: 204.0,
     clearanceY: 0.0,
     depth: 4.0,
     spriteWidth: GameConstants.envTallSpriteBaseWidth,
@@ -293,7 +315,7 @@ abstract final class ObstacleDefs {
     label: 'Çalışma Masası',
     heightType: ObstacleHeightType.lowJump,
     width: 86.0,
-    height: 52.0,
+    height: 46.0,
     clearanceY: 0.0,
     depth: 3.0,
     spriteWidth: GameConstants.envLowSpriteBaseSize,
@@ -317,25 +339,48 @@ abstract final class ObstacleDefs {
     borderColor: Color(0xFFE0E7FF),
   );
 
-  // --- Common Obstacles (shared across all zones) ---
+  // --- Common Crowd Obstacle ---
   static const ObstacleDef studentCrowd = ObstacleDef(
     id: 'student_crowd',
     assetKey: 'env_crowd_01',
     label: 'Öğrenci Kalabalığı',
     heightType: ObstacleHeightType.highBlock,
     width: 90.0,
-    height: 122.0,
+    height: 172.0,
     clearanceY: 0.0,
     depth: 3.6,
-    spriteWidth: GameConstants.envStandardSpriteBaseSize,
-    spriteHeight: GameConstants.envStandardSpriteBaseSize,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: 174.0,
     placeholderColor: Color(0xFF0F766E),
     borderColor: Color(0xFFCCFBF1),
   );
 
+  /// Balanced common obstacle pool: HIGH_BLOCK barriers/crowd + LOW_JUMP lowBarrier/coneRow.
   static const List<ObstacleDef> commonObstacles = [
-    studentCrowd,
-    lowJumpHurdle,
     highBlockBarrier,
+    lowBarrier,
+    coneRow,
+    studentCrowd,
+  ];
+
+  /// Complete catalog of all obstacle definitions for contract verification tests.
+  static const List<ObstacleDef> allDefs = [
+    highBlockBarrier,
+    lowBarrier,
+    coneRow,
+    highDuckBeam,
+    bus41AT,
+    campusRing,
+    metroM1A,
+    gardenTree,
+    gardenGazebo,
+    campusCat,
+    vendingMachine,
+    stairRailing,
+    classroomDesk,
+    tallBookshelf,
+    studyDeskLow,
+    studyDeskHigh,
+    studentCrowd,
   ];
 }
