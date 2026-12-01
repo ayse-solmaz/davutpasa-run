@@ -1,0 +1,1909 @@
+{
+  "schema_version": 1,
+  "project": "Davutpaşa Run",
+  "phase": "3 (Kenney.nl CC0 Environment, UI, Ground & Audio)",
+  "generated_at": "2026-12-01",
+  "camera": {
+    "angle_deg": 18,
+    "lighting": "soft_top_left",
+    "style": "flat_low_poly"
+  },
+  "notes": {
+    "blender_path": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+    "brand_assets_folder": "Desktop\\logolar (not touched in phase 1-3)"
+  },
+  "animations": {
+    "char_01_run": {
+      "character": "char_01",
+      "animation": "run",
+      "frames": [
+        "char_01_run_00",
+        "char_01_run_01",
+        "char_01_run_02",
+        "char_01_run_03",
+        "char_01_run_04",
+        "char_01_run_05",
+        "char_01_run_06",
+        "char_01_run_07"
+      ],
+      "frame_count": 8,
+      "fps": 12,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_01_jump": {
+      "character": "char_01",
+      "animation": "jump",
+      "frames": [
+        "char_01_jump_00",
+        "char_01_jump_01"
+      ],
+      "frame_count": 2,
+      "fps": 6,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_01_slide": {
+      "character": "char_01",
+      "animation": "slide",
+      "frames": [
+        "char_01_slide_00"
+      ],
+      "frame_count": 1,
+      "fps": 1,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_01_hit": {
+      "character": "char_01",
+      "animation": "hit",
+      "frames": [
+        "char_01_hit_00",
+        "char_01_hit_01"
+      ],
+      "frame_count": 2,
+      "fps": 8,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_01_binbin": {
+      "character": "char_01",
+      "animation": "binbin",
+      "frames": [
+        "char_01_binbin_00",
+        "char_01_binbin_01"
+      ],
+      "frame_count": 2,
+      "fps": 8,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_02_run": {
+      "character": "char_02",
+      "animation": "run",
+      "frames": [
+        "char_02_run_00",
+        "char_02_run_01",
+        "char_02_run_02",
+        "char_02_run_03",
+        "char_02_run_04",
+        "char_02_run_05",
+        "char_02_run_06",
+        "char_02_run_07"
+      ],
+      "frame_count": 8,
+      "fps": 12,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_02_jump": {
+      "character": "char_02",
+      "animation": "jump",
+      "frames": [
+        "char_02_jump_00",
+        "char_02_jump_01"
+      ],
+      "frame_count": 2,
+      "fps": 6,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_02_slide": {
+      "character": "char_02",
+      "animation": "slide",
+      "frames": [
+        "char_02_slide_00"
+      ],
+      "frame_count": 1,
+      "fps": 1,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_02_hit": {
+      "character": "char_02",
+      "animation": "hit",
+      "frames": [
+        "char_02_hit_00",
+        "char_02_hit_01"
+      ],
+      "frame_count": 2,
+      "fps": 8,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_02_binbin": {
+      "character": "char_02",
+      "animation": "binbin",
+      "frames": [
+        "char_02_binbin_00",
+        "char_02_binbin_01"
+      ],
+      "frame_count": 2,
+      "fps": 8,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_03_run": {
+      "character": "char_03",
+      "animation": "run",
+      "frames": [
+        "char_03_run_00",
+        "char_03_run_01",
+        "char_03_run_02",
+        "char_03_run_03",
+        "char_03_run_04",
+        "char_03_run_05",
+        "char_03_run_06",
+        "char_03_run_07"
+      ],
+      "frame_count": 8,
+      "fps": 12,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_03_jump": {
+      "character": "char_03",
+      "animation": "jump",
+      "frames": [
+        "char_03_jump_00",
+        "char_03_jump_01"
+      ],
+      "frame_count": 2,
+      "fps": 6,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_03_slide": {
+      "character": "char_03",
+      "animation": "slide",
+      "frames": [
+        "char_03_slide_00"
+      ],
+      "frame_count": 1,
+      "fps": 1,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_03_hit": {
+      "character": "char_03",
+      "animation": "hit",
+      "frames": [
+        "char_03_hit_00",
+        "char_03_hit_01"
+      ],
+      "frame_count": 2,
+      "fps": 8,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    },
+    "char_03_binbin": {
+      "character": "char_03",
+      "animation": "binbin",
+      "frames": [
+        "char_03_binbin_00",
+        "char_03_binbin_01"
+      ],
+      "frame_count": 2,
+      "fps": 8,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      }
+    }
+  },
+  "assets": [
+    {
+      "key": "char_01_run_00",
+      "path": "assets/images/characters/char_01_run_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_01",
+      "path": "assets/images/characters/char_01_run_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_02",
+      "path": "assets/images/characters/char_01_run_02.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_03",
+      "path": "assets/images/characters/char_01_run_03.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_04",
+      "path": "assets/images/characters/char_01_run_04.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_05",
+      "path": "assets/images/characters/char_01_run_05.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_06",
+      "path": "assets/images/characters/char_01_run_06.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_run_07",
+      "path": "assets/images/characters/char_01_run_07.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_jump_00",
+      "path": "assets/images/characters/char_01_jump_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_jump_01",
+      "path": "assets/images/characters/char_01_jump_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_slide_00",
+      "path": "assets/images/characters/char_01_slide_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_hit_00",
+      "path": "assets/images/characters/char_01_hit_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_hit_01",
+      "path": "assets/images/characters/char_01_hit_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_binbin_00",
+      "path": "assets/images/characters/char_01_binbin_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_binbin_01",
+      "path": "assets/images/characters/char_01_binbin_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_01_portrait",
+      "path": "assets/images/characters/char_01_portrait.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          128,
+          128
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_00",
+      "path": "assets/images/characters/char_02_run_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_01",
+      "path": "assets/images/characters/char_02_run_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_02",
+      "path": "assets/images/characters/char_02_run_02.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_03",
+      "path": "assets/images/characters/char_02_run_03.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_04",
+      "path": "assets/images/characters/char_02_run_04.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_05",
+      "path": "assets/images/characters/char_02_run_05.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_06",
+      "path": "assets/images/characters/char_02_run_06.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_run_07",
+      "path": "assets/images/characters/char_02_run_07.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_jump_00",
+      "path": "assets/images/characters/char_02_jump_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_jump_01",
+      "path": "assets/images/characters/char_02_jump_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_slide_00",
+      "path": "assets/images/characters/char_02_slide_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_hit_00",
+      "path": "assets/images/characters/char_02_hit_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_hit_01",
+      "path": "assets/images/characters/char_02_hit_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_binbin_00",
+      "path": "assets/images/characters/char_02_binbin_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_binbin_01",
+      "path": "assets/images/characters/char_02_binbin_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_02_portrait",
+      "path": "assets/images/characters/char_02_portrait.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          128,
+          128
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_00",
+      "path": "assets/images/characters/char_03_run_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_01",
+      "path": "assets/images/characters/char_03_run_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_02",
+      "path": "assets/images/characters/char_03_run_02.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_03",
+      "path": "assets/images/characters/char_03_run_03.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_04",
+      "path": "assets/images/characters/char_03_run_04.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_05",
+      "path": "assets/images/characters/char_03_run_05.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_06",
+      "path": "assets/images/characters/char_03_run_06.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_run_07",
+      "path": "assets/images/characters/char_03_run_07.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_jump_00",
+      "path": "assets/images/characters/char_03_jump_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_jump_01",
+      "path": "assets/images/characters/char_03_jump_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_slide_00",
+      "path": "assets/images/characters/char_03_slide_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_hit_00",
+      "path": "assets/images/characters/char_03_hit_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_hit_01",
+      "path": "assets/images/characters/char_03_hit_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_binbin_00",
+      "path": "assets/images/characters/char_03_binbin_00.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_binbin_01",
+      "path": "assets/images/characters/char_03_binbin_01.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "char_03_portrait",
+      "path": "assets/images/characters/char_03_portrait.png",
+      "type": "image",
+      "category": "characters",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          128,
+          128
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "veh_bus_41at_front",
+      "path": "assets/images/vehicles/veh_bus_41at_front.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true,
+      "label_slot": {
+        "x": 156,
+        "y": 116,
+        "w": 200,
+        "h": 44
+      }
+    },
+    {
+      "key": "veh_bus_ring_front",
+      "path": "assets/images/vehicles/veh_bus_ring_front.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true,
+      "label_slot": {
+        "x": 166,
+        "y": 122,
+        "w": 180,
+        "h": 42
+      }
+    },
+    {
+      "key": "veh_metro_m1a_front",
+      "path": "assets/images/vehicles/veh_metro_m1a_front.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true,
+      "label_slot": {
+        "x": 166,
+        "y": 102,
+        "w": 180,
+        "h": 44
+      }
+    },
+    {
+      "key": "env_tree_01",
+      "path": "assets/images/environment/env_tree_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney Nature Kit (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "env_gazebo_01",
+      "path": "assets/images/environment/env_gazebo_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "env_bench_01",
+      "path": "assets/images/environment/env_bench_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "env_cat_01",
+      "path": "assets/images/environment/env_cat_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "env_crowd_01",
+      "path": "assets/images/environment/env_crowd_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "env_barrier_01",
+      "path": "assets/images/environment/env_barrier_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney City Kit Roads (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "env_vending_01",
+      "path": "assets/images/environment/env_vending_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "env_railing_01",
+      "path": "assets/images/environment/env_railing_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney Nature Kit (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "env_desk_row_01",
+      "path": "assets/images/environment/env_desk_row_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "env_bookshelf_01",
+      "path": "assets/images/environment/env_bookshelf_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "env_study_desk_01",
+      "path": "assets/images/environment/env_study_desk_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
+      "placeholder": false
+    },
+    {
+      "key": "col_club_logo",
+      "path": "assets/images/collectibles/col_club_logo.png",
+      "type": "image",
+      "category": "collectibles",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          128
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "col_binbin",
+      "path": "assets/images/collectibles/col_binbin.png",
+      "type": "image",
+      "category": "collectibles",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          128
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "col_21co",
+      "path": "assets/images/collectibles/col_21co.png",
+      "type": "image",
+      "category": "collectibles",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          128
+        ]
+      },
+      "orientation": "front",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "ui_btn_play",
+      "path": "assets/images/ui/ui_btn_play.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack + Kenney Game Icons (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ui_btn_pause",
+      "path": "assets/images/ui/ui_btn_pause.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack + Kenney Game Icons (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ui_icon_logo",
+      "path": "assets/images/ui/ui_icon_logo.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "ui_icon_binbin",
+      "path": "assets/images/ui/ui_icon_binbin.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "ui_icon_21co",
+      "path": "assets/images/ui/ui_icon_21co.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "original (placeholder)",
+      "placeholder": true
+    },
+    {
+      "key": "ui_icon_mission",
+      "path": "assets/images/ui/ui_icon_mission.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack + Kenney Game Icons (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ui_panel",
+      "path": "assets/images/ui/ui_panel.png",
+      "type": "image",
+      "category": "ui",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          128,
+          128
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ui_bar_frame",
+      "path": "assets/images/ui/ui_bar_frame.png",
+      "type": "image",
+      "category": "ui",
+      "width": 256,
+      "height": 64,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          128,
+          32
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ui_bar_fill",
+      "path": "assets/images/ui/ui_bar_fill.png",
+      "type": "image",
+      "category": "ui",
+      "width": 256,
+      "height": 64,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          128,
+          32
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ground_zone1",
+      "path": "assets/images/ground/ground_zone1.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "Kenney Prototype Textures (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ground_zone2",
+      "path": "assets/images/ground/ground_zone2.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "Kenney Prototype Textures (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ground_zone3",
+      "path": "assets/images/ground/ground_zone3.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "Kenney Prototype Textures (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "ground_zone4",
+      "path": "assets/images/ground/ground_zone4.png",
+      "type": "image",
+      "category": "ground",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          256,
+          256
+        ]
+      },
+      "orientation": "tile",
+      "source": "Kenney Prototype Textures (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_collect_logo",
+      "path": "assets/audio/sfx_collect_logo.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.539,
+      "channels": 1,
+      "source": "Kenney Interface Sounds (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_jump",
+      "path": "assets/audio/sfx_jump.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.47,
+      "channels": 1,
+      "source": "Kenney Digital Audio (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_slide",
+      "path": "assets/audio/sfx_slide.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.47,
+      "channels": 1,
+      "source": "Kenney Digital Audio (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_hit",
+      "path": "assets/audio/sfx_hit.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.164,
+      "channels": 1,
+      "source": "Kenney Impact Sounds (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_binbin_on",
+      "path": "assets/audio/sfx_binbin_on.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.47,
+      "channels": 1,
+      "source": "Kenney Digital Audio (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_binbin_break",
+      "path": "assets/audio/sfx_binbin_break.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.359,
+      "channels": 1,
+      "source": "Kenney Impact Sounds (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_coffee",
+      "path": "assets/audio/sfx_coffee.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.522,
+      "channels": 1,
+      "source": "Kenney Digital Audio (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_zone",
+      "path": "assets/audio/sfx_zone.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.38,
+      "channels": 1,
+      "source": "Kenney Interface Sounds (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "sfx_ui_click",
+      "path": "assets/audio/sfx_ui_click.ogg",
+      "type": "audio",
+      "category": "audio",
+      "duration_sec": 0.015,
+      "channels": 1,
+      "source": "Kenney Interface Sounds (CC0)",
+      "placeholder": false
+    }
+  ]
+}

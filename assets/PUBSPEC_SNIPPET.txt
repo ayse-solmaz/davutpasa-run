@@ -1,0 +1,13 @@
+# pubspec.yaml -> flutter: altına eklenecek asset satırları
+# (Asset ajanı pubspec.yaml dosyasına dokunmaz; kod ajanı veya kullanıcı ekleyecektir.)
+
+flutter:
+  assets:
+    - assets/manifest.json
+    - assets/images/characters/
+    - assets/images/vehicles/
+    - assets/images/environment/
+    - assets/images/collectibles/
+    - assets/images/ui/
+    - assets/images/ground/
+    - assets/audio/
