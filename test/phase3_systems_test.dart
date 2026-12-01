@@ -45,6 +45,18 @@ void main() {
             for (var i = 0; i < active.def.target; i++) {
               missions.recordObstacleJumpedOver();
             }
+          case MissionEventType.duckUnderBeam:
+            for (var i = 0; i < active.def.target; i++) {
+              missions.recordDuckUnderBeam();
+            }
+          case MissionEventType.busRoofDistance:
+            missions.recordBusRoofDistance(active.def.target);
+          case MissionEventType.reachLoop:
+            missions.recordLoopReached(active.def.target);
+          case MissionEventType.runScore:
+            missions.recordRunScore(active.def.target);
+          case MissionEventType.runDistance:
+            missions.recordDistanceTravelled(active.def.target);
         }
       }
 

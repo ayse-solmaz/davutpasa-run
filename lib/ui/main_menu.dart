@@ -179,6 +179,50 @@ class MainMenuOverlay extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
 
+                      // Campus Shop button (`ui_shop_icon.png`)
+                      Builder(
+                        builder: (context) {
+                          final shopIconPath = game.assetRegistry
+                              .getMeta(GameConstants.uiShopIconKey)
+                              ?.path;
+                          return OutlinedButton.icon(
+                            onPressed: game.openShop,
+                            icon: shopIconPath != null
+                                ? Image.asset(
+                                    shopIconPath,
+                                    width: 22,
+                                    height: 22,
+                                    errorBuilder: (_, _, _) => const Icon(
+                                      Icons.storefront_rounded,
+                                      size: 20,
+                                      color: Color(0xFFFBBF24),
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.storefront_rounded,
+                                    size: 20,
+                                    color: Color(0xFFFBBF24),
+                                  ),
+                            label: const Text(
+                              GameConstants.menuShopButton,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFFDE68A),
+                              side: const BorderSide(color: Color(0x99FBBF24)),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+
                       // Character Select button
                       OutlinedButton.icon(
                         onPressed: game.openCharacterSelect,

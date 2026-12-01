@@ -44,6 +44,7 @@ abstract final class GameConstants {
   static const String uiIconBinbinKey = 'ui_icon_binbin';
   static const String uiIconCoffeeKey = 'ui_icon_21co';
   static const String uiIconMissionKey = 'ui_icon_mission';
+  static const String uiShopIconKey = 'ui_shop_icon';
 
   // Perspective projection constants
   static const double focal = 18.0;
@@ -113,6 +114,8 @@ abstract final class GameConstants {
   static const double sidePropOuterSpacingZ = 15.5;
   static const double sidePropTasBinaOuterSpacingZ = 6.5;
   static const double sidePropLibraryOuterSpacingZ = 8.0;
+  static const double sidePropFenceLane = 3.05;
+  static const double sidePropFenceSpacingZ = 5.2;
 
   // Wide-viewport automatic extra outer prop bands (desktop/web landscape)
   static const double wideViewportExtraLayer1ThresholdLanes = 6.0;
@@ -136,6 +139,37 @@ abstract final class GameConstants {
   static const double resumeCountdownDuration = 1.5;
   static const double resumeCountdownStepDuration = 0.5;
   static const String missionCompletedToastTitle = 'Görev Tamamlandı! ✓';
+
+  // Campus Shop, upgrades & character unlock constants (Faz B)
+  static const int shopBinbinStockPrice = 60;
+  static const int shopMaxUpgradeLevel = 5;
+  static const int shopUpgradeBasePrice = 80;
+  static const int shopUpgradePriceStep = 60;
+  static const double binbinUpgradeSecondsPerLevel = 1.5;
+  static const double coffeeUpgradeSecondsPerLevel = 1.25;
+  static const int char02UnlockPrice = 200;
+  static const int char03UnlockPrice = 400;
+
+  // Stumble (side-graze forgiveness) constants (Faz B)
+  static const double stumbleRecoverySeconds = 6.0;
+  static const double stumbleWarningFlashSeconds = 1.4;
+  static const double stumbleShakeDuration = 0.22;
+  static const double stumbleShakeIntensity = 7.5;
+
+  // Shop & Stumble Turkish UI strings
+  static const String menuShopButton = 'Kampüs Mağazası';
+  static const String shopTitle = 'Kampüs Mağazası';
+  static const String shopBinbinPackTitle = '+1 BinBin Stoğu';
+  static const String shopBinbinUpgradeTitle = 'BinBin Kalkan Süresi';
+  static const String shopCoffeeUpgradeTitle = '21co Kahve Süresi';
+  static const String shopCharactersSectionTitle = 'Karakterler';
+  static const String shopUpgradesSectionTitle = 'Güçlendirmeler & Stok';
+  static const String shopBuyLabel = 'Satın Al';
+  static const String shopUpgradeLabel = 'Yükselt';
+  static const String shopUnlockLabel = 'Kilidi Aç';
+  static const String shopUnlockedBadge = 'Açık';
+  static const String shopMaxLevelBadge = 'MAKS';
+  static const String characterLockedBadge = 'Kilitli';
 
   // Depth fog, spawn fade-in, sidewalk & parallax constants (Stage 2)
   static const double fogStartZ = 42.0;

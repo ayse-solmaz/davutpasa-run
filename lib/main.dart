@@ -8,6 +8,7 @@ import 'ui/game_over.dart';
 import 'ui/hud/hud_overlay.dart';
 import 'ui/main_menu.dart';
 import 'ui/pause_menu.dart';
+import 'ui/shop_overlay.dart';
 import 'ui/zone_banner.dart';
 
 void main() {
@@ -108,6 +109,8 @@ class _GameScreenState extends State<_GameScreen> with WidgetsBindingObserver {
                 MainMenuOverlay(game: game),
             DavutpasaRunGame.characterSelectOverlayId: (context, game) =>
                 CharacterSelectOverlay(game: game),
+            DavutpasaRunGame.shopOverlayId: (context, game) =>
+                ShopOverlay(game: game),
             DavutpasaRunGame.hudOverlayId: (context, game) =>
                 HudOverlay(game: game),
             DavutpasaRunGame.zoneBannerOverlayId: (context, game) =>

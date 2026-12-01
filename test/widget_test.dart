@@ -153,14 +153,27 @@ void main() {
       expect(hitCount, 1);
     });
 
-    test('onSideGraze delegates to onDirectHit', () {
+    test('onSideGraze grants 1 stumble then fatal on 2nd graze within recovery', () {
       var hitCount = 0;
+      var stumbleCount = 0;
       final handler = CollisionHandler(
         onDirectHitCallback: (_) => hitCount++,
+        onStumbleCallback: (_) => stumbleCount++,
       );
-      handler.onSideGraze(
-        ObstacleEntity(def: ObstacleDefs.highBlockBarrier, lane: 1, z: 0),
+      final obs = ObstacleEntity(
+        def: ObstacleDefs.highBlockBarrier,
+        lane: 1,
+        z: 0,
       );
+
+      // 1st graze -> non-fatal stumble
+      expect(handler.onSideGraze(obs), isFalse);
+      expect(stumbleCount, 1);
+      expect(hitCount, 0);
+      expect(handler.isStumbling, isTrue);
+
+      // 2nd graze before recovery -> fatal hit
+      expect(handler.onSideGraze(obs), isTrue);
       expect(hitCount, 1);
     });
   });

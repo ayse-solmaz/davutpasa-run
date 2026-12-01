@@ -113,6 +113,8 @@ class ZoneDef {
     this.midProps = const [],
     this.outerProps = const [],
     this.outerPropSpacingZ = GameConstants.sidePropOuterSpacingZ,
+    this.fenceProp,
+    this.fenceSpacingZ = GameConstants.sidePropFenceSpacingZ,
     required this.transitionGate,
     this.crowdDensityMultiplier = 1.0,
     this.parkedBusDefs = const [],
@@ -140,6 +142,12 @@ class ZoneDef {
 
   /// Longitudinal Z spacing for Layer 3 outer props (denser for Taş Bina & Kütüphane).
   final double outerPropSpacingZ;
+
+  /// Optional continuous/dense border fence along the outer sidewalk edge (e.g. Zone 1).
+  final EnvironmentPropDef? fenceProp;
+
+  /// Longitudinal Z spacing for [fenceProp].
+  final double fenceSpacingZ;
 
   final EnvironmentPropDef transitionGate;
 
@@ -295,6 +303,42 @@ abstract final class ZoneDefs {
     borderColor: Color(0xFFC7D2FE),
   );
 
+  static const EnvironmentPropDef _decoCampusFence = EnvironmentPropDef(
+    id: 'deco_campus_fence_01',
+    assetKey: 'deco_campus_fence_01',
+    label: 'Çit',
+    width: 96.0,
+    height: 76.0,
+    spriteWidth: 112.0,
+    spriteHeight: 96.0,
+    placeholderColor: Color(0xFF475569),
+    borderColor: Color(0xFFCBD5E1),
+  );
+
+  static const EnvironmentPropDef _decoBusStop = EnvironmentPropDef(
+    id: 'deco_bus_stop_01',
+    assetKey: 'deco_bus_stop_01',
+    label: 'Durak',
+    width: 110.0,
+    height: 172.0,
+    spriteWidth: 124.0,
+    spriteHeight: 196.0,
+    placeholderColor: Color(0xFF1D4ED8),
+    borderColor: Color(0xFFBFDBFE),
+  );
+
+  static const EnvironmentPropDef _decoDirectionSign = EnvironmentPropDef(
+    id: 'deco_direction_sign_01',
+    assetKey: 'deco_direction_sign_01',
+    label: 'Yön Tabelası',
+    width: 78.0,
+    height: 174.0,
+    spriteWidth: 96.0,
+    spriteHeight: 196.0,
+    placeholderColor: Color(0xFF0F766E),
+    borderColor: Color(0xFFCCFBF1),
+  );
+
   static const EnvironmentPropDef _crowdSit01 = EnvironmentPropDef(
     id: 'crowd_sit_01_prop',
     assetKey: 'crowd_sit_01',
@@ -375,12 +419,16 @@ abstract final class ZoneDefs {
       ),
       _decoStreetlamp,
       _decoBench,
+      _decoDirectionSign,
+      _decoBusStop,
     ],
     midProps: [
       _decoTree01,
       _decoTree02,
       _decoTree03,
       _decoTree04,
+      _decoBusStop,
+      _decoDirectionSign,
       _crowdSit01,
       _crowdSit02,
     ],
@@ -390,6 +438,8 @@ abstract final class ZoneDefs {
       _decoTree02,
       _decoStoneWall,
     ],
+    fenceProp: _decoCampusFence,
+    fenceSpacingZ: GameConstants.sidePropFenceSpacingZ,
     transitionGate: EnvironmentPropDef(
       id: 'gate_metro_exit',
       assetKey: 'deco_metro_sign_01',

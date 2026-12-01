@@ -53,6 +53,14 @@ class HudOverlay extends StatelessWidget {
                     if (state.isPlaying) _BottomBar(game: game, state: state),
                   ],
                 ),
+                if (state.isStumbleWarningVisible || state.isStumbleActive)
+                  Positioned.fill(
+                    child: _StumbleWarningBorder(
+                      intensity: state.isStumbleWarningVisible
+                          ? state.stumbleWarningOpacity
+                          : 0.35,
+                    ),
+                  ),
                 if (state.isResumingCountdown)
                   _ResumeCountdownOverlay(step: state.resumeCountdownStep),
               ],
@@ -325,6 +333,36 @@ class _MissionCompletedToast extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Red pulsing warning border shown after a non-fatal stumble graze.
+class _StumbleWarningBorder extends StatelessWidget {
+  const _StumbleWarningBorder({required this.intensity});
+
+  final double intensity;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = intensity.clamp(0.0, 1.0);
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: const Color(0xFFEF4444).withValues(alpha: 0.78 * clamped),
+            width: 5.0 + 3.0 * clamped,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFDC2626).withValues(alpha: 0.22 * clamped),
+              blurRadius: 24,
+              spreadRadius: -4,
+            ),
+          ],
         ),
       ),
     );

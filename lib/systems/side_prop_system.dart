@@ -15,6 +15,7 @@ class SidePropSystem {
 
   double _viewportWidthInLanes = 4.0;
   double _innerDist = 0.0;
+  double _fenceDist = 0.0;
   double _midDist = 0.0;
   double _outerDist = 0.0;
   double _wideBand1Dist = 0.0;
@@ -84,6 +85,16 @@ class SidePropSystem {
       zPhaseOffset: 0.0,
     );
 
+    // Optional continuous border fence (e.g. Zone 1 `deco_campus_fence_01`)
+    final fence = zone.fenceProp;
+    if (fence != null && zone.fenceSpacingZ > 0.0) {
+      for (var z = zone.fenceSpacingZ;
+          z <= GameConstants.sidePropSpawnZ;
+          z += zone.fenceSpacingZ) {
+        _spawnFencePair(fence, z);
+      }
+    }
+
     // Layer 2: Mid landscape (`±3.50..4.30`, spacing 10.0 m)
     _seedBand(
       defs: _midCatalog(zone),
@@ -123,6 +134,7 @@ class SidePropSystem {
     }
 
     _innerDist = GameConstants.sidePropSpacingZ;
+    _fenceDist = zone.fenceSpacingZ;
     _midDist = GameConstants.sidePropMidSpacingZ;
     _outerDist = zone.outerPropSpacingZ;
     _wideBand1Dist = zone.outerPropSpacingZ;
@@ -160,6 +172,16 @@ class SidePropSystem {
         halfStepZ: GameConstants.sidePropSpacingZ * 0.5,
       );
       _innerDist += GameConstants.sidePropSpacingZ;
+    }
+
+    // Continuous outer-sidewalk fence (e.g. Zone 1 `deco_campus_fence_01`)
+    final fence = zone.fenceProp;
+    if (fence != null && zone.fenceSpacingZ > 0.0) {
+      _fenceDist -= deltaDistance;
+      while (_fenceDist <= 0.0) {
+        _spawnFencePair(fence, GameConstants.sidePropSpawnZ);
+        _fenceDist += zone.fenceSpacingZ;
+      }
     }
 
     // Layer 2 (mid)
@@ -269,5 +291,23 @@ class SidePropSystem {
     _props
       ..add(EnvironmentPropEntity(def: leftDef, lane: leftLane, z: z))
       ..add(EnvironmentPropEntity(def: rightDef, lane: rightLane, z: rightZ));
+  }
+
+  void _spawnFencePair(EnvironmentPropDef fence, double z) {
+    _props
+      ..add(
+        EnvironmentPropEntity(
+          def: fence,
+          lane: -GameConstants.sidePropFenceLane,
+          z: z,
+        ),
+      )
+      ..add(
+        EnvironmentPropEntity(
+          def: fence,
+          lane: GameConstants.sidePropFenceLane,
+          z: z,
+        ),
+      );
   }
 }
