@@ -1122,9 +1122,11 @@ def main() -> None:
     protected = load_protected_entries()
     prev_manifest_path = ASSETS_DIR / "manifest.json"
     prev_phase = "1-2 (Skeleton & Placeholder Pack)"
+    prev_anims: dict[str, Any] = {}
     if prev_manifest_path.exists():
         prev_data = json.loads(prev_manifest_path.read_text(encoding="utf-8"))
         prev_phase = prev_data.get("phase", prev_phase)
+        prev_anims = prev_data.get("animations", {})
 
     manifest_assets: list[dict[str, Any]] = []
     manifest_animations: dict[str, dict[str, Any]] = {}
@@ -1309,6 +1311,11 @@ def main() -> None:
         if pkey not in seen_keys:
             manifest_assets.append(pentry)
             skipped_real += 1
+
+    # Ek animasyonları (örn. crowd_01..05_walk) koru
+    for akey, aval in prev_anims.items():
+        if akey not in manifest_animations:
+            manifest_animations[akey] = aval
 
     manifest = {
         "schema_version": 1,

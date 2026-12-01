@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "Stage C (Sky, Skyline, Ground, Sidewalk & 15 Roadside Decors)",
+  "phase": "Stage B (Ambient Student Crowds + Dense Crowd Hazards)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -309,6 +309,101 @@
         "y": 1.0,
         "px": [
           128,
+          256
+        ]
+      }
+    },
+    "crowd_01_walk": {
+      "character": "crowd_01",
+      "animation": "walk",
+      "frames": [
+        "crowd_01_walk_00",
+        "crowd_01_walk_01"
+      ],
+      "frame_count": 2,
+      "fps": 4,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      }
+    },
+    "crowd_02_walk": {
+      "character": "crowd_02",
+      "animation": "walk",
+      "frames": [
+        "crowd_02_walk_00",
+        "crowd_02_walk_01"
+      ],
+      "frame_count": 2,
+      "fps": 4,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      }
+    },
+    "crowd_03_walk": {
+      "character": "crowd_03",
+      "animation": "walk",
+      "frames": [
+        "crowd_03_walk_00",
+        "crowd_03_walk_01"
+      ],
+      "frame_count": 2,
+      "fps": 4,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      }
+    },
+    "crowd_04_walk": {
+      "character": "crowd_04",
+      "animation": "walk",
+      "frames": [
+        "crowd_04_walk_00",
+        "crowd_04_walk_01"
+      ],
+      "frame_count": 2,
+      "fps": 4,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
+          256
+        ]
+      }
+    },
+    "crowd_05_walk": {
+      "character": "crowd_05",
+      "animation": "walk",
+      "frames": [
+        "crowd_05_walk_00",
+        "crowd_05_walk_01"
+      ],
+      "frame_count": 2,
+      "fps": 4,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          64,
           256
         ]
       }
@@ -1468,8 +1563,8 @@
       "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false,
-      "visible_w": 243,
-      "visible_h": 228,
+      "visible_w": 247,
+      "visible_h": 231,
       "hazard_class": "HIGH_BLOCK",
       "height_exempt": true
     },
@@ -2629,7 +2724,7 @@
       "width": 256,
       "height": 512,
       "visible_w": 256,
-      "visible_h": 371,
+      "visible_h": 374,
       "hazard_class": "HIGH_BLOCK",
       "anchor": {
         "x": 0.5,

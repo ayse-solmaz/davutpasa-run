@@ -70,6 +70,15 @@ def main() -> int:
     real_count = 0
     placeholder_count = 0
 
+    # Oyuncu görünür boyunu (H) char_01_run_00'dan ölç
+    char_ref = ROOT / "assets" / "images" / "characters" / "char_01_run_00.png"
+    with Image.open(char_ref) as cim:
+        cbbox = cim.convert("RGBA").getbbox()
+        player_h = (cbbox[3] - cbbox[1]) if cbbox else 0
+    high_min = int(round(1.5 * player_h))
+    low_min = int(round(0.25 * player_h))
+    low_max = int(round(0.45 * player_h))
+
     for item in manifest["assets"]:
         rel = item["path"]
         p = ROOT / rel
@@ -108,6 +117,30 @@ def main() -> int:
                     bottom_gap = (im.height - bbox[3]) if bbox else im.height
                     if bottom_gap > 2:
                         errors.append(f"BOTTOM_GAP_TOO_LARGE ({bottom_gap}px > 2px): {rel}")
+
+                # Görsel kontrat (HIGH_BLOCK >= 1.5H, LOW_JUMP in 0.25H..0.45H) + visible_w/h kontrolü
+                if cat == "environment":
+                    bbox = im.getbbox()
+                    vis_w = (bbox[2] - bbox[0]) if bbox else 0
+                    vis_h = (bbox[3] - bbox[1]) if bbox else 0
+                    hclass = item.get("hazard_class")
+                    if hclass not in ("HIGH_BLOCK", "LOW_JUMP", "DECOR"):
+                        errors.append(f"MISSING_HAZARD_CLASS: {rel}")
+                    if item.get("visible_w") != vis_w or item.get("visible_h") != vis_h:
+                        errors.append(
+                            f"VISIBLE_BBOX_MISMATCH manifest=({item.get('visible_w')},{item.get('visible_h')}) "
+                            f"actual=({vis_w},{vis_h}): {rel}"
+                        )
+                    if hclass == "HIGH_BLOCK" and not item.get("height_exempt", False):
+                        if vis_h < high_min:
+                            errors.append(
+                                f"HIGH_BLOCK_TOO_SHORT ({vis_h}px < 1.5H={high_min}px): {rel}"
+                            )
+                    elif hclass == "LOW_JUMP":
+                        if not (low_min <= vis_h <= low_max):
+                            errors.append(
+                                f"LOW_JUMP_HEIGHT_OUT_OF_RANGE ({vis_h}px not in {low_min}..{low_max}px): {rel}"
+                            )
         elif item["type"] == "audio":
             max_ogg = max(max_ogg, sz)
             if sz > 100 * 1024:
@@ -124,6 +157,7 @@ def main() -> int:
     )
     print(f"Animations   : {len(manifest['animations'])}")
     print(f"By category  : {counts}")
+    print(f"Player H     : {player_h} px (HIGH_BLOCK >= {high_min} px, LOW_JUMP {low_min}..{low_max} px)")
     print(f"Max PNG size : {max_png / 1024:.1f} KB (limit: 300 KB)")
     print(f"Max OGG size : {max_ogg / 1024:.1f} KB (limit: 100 KB)")
     print(
