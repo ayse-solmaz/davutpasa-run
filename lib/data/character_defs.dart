@@ -63,10 +63,26 @@ abstract final class CharacterDefs {
     unlockCost: GameConstants.char03UnlockPrice,
   );
 
+  static const CharacterDef designer = CharacterDef(
+    id: 'char_04',
+    name: 'Tasarımcı',
+    roleTitle: 'Taş Bina Atölyesi',
+    unlockCost: GameConstants.char04UnlockPrice,
+  );
+
+  static const CharacterDef nightOwl = CharacterDef(
+    id: 'char_05',
+    name: 'Gece Kuşu',
+    roleTitle: '21co Kahve Müdavimi',
+    unlockCost: GameConstants.char05UnlockPrice,
+  );
+
   static const List<CharacterDef> all = [
     engineer,
     explorer,
     scholar,
+    designer,
+    nightOwl,
   ];
 
   static const String defaultId = 'char_01';

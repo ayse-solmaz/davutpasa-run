@@ -149,6 +149,8 @@ abstract final class GameConstants {
   static const double coffeeUpgradeSecondsPerLevel = 1.25;
   static const int char02UnlockPrice = 200;
   static const int char03UnlockPrice = 400;
+  static const int char04UnlockPrice = 600;
+  static const int char05UnlockPrice = 800;
 
   // Stumble (side-graze forgiveness) constants (Faz B)
   static const double stumbleRecoverySeconds = 6.0;
