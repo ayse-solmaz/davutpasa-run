@@ -213,64 +213,76 @@ def build_bus_41at():
 
 
 def build_bus_ring():
-    """YTÜ Kampüs İçi Ring midibüsü — tam uzunluk (6.6m), beyaz + YTÜ lacivert-altın şerit."""
-    m_white = rc.make_gradient_mat("RingWhite", (202, 212, 224), (238, 242, 248), z_min=-0.8, z_max=1.0, roughness=0.52)
-    m_navy = rc.make_gradient_mat("RingNavy", (18, 46, 102), (42, 86, 162), z_min=-0.6, z_max=0.6, roughness=0.55)
-    m_gold = rc.make_mat("RingGold", (218, 172, 46), roughness=0.45)
-    m_dark = rc.make_mat("ChassisDark", (34, 40, 48), roughness=0.72)
-    m_glass = rc.make_glass_mat("WindshieldGlass", (18, 36, 58), (82, 134, 178), z_min=-0.45, z_max=0.45)
-    m_side_glass = rc.make_glass_mat("SideGlass", (16, 32, 50), (58, 98, 136), z_min=-0.4, z_max=0.4)
-    m_headlight = rc.make_emissive_mat("HeadlightGlow", (255, 248, 210), strength=1.8)
-    m_signal = rc.make_emissive_mat("SignalGlow", (246, 146, 38), strength=1.2)
-    m_tire = rc.make_mat("Tire", (28, 32, 38), roughness=0.90)
-    m_rim = rc.make_mat("Rim", (188, 196, 206), roughness=0.40)
+    """YTÜ Kampüs İçi Ring midibüsü — daha az kutusal, eğimli burun, belirgin tekerlek/far/yan panel detayı."""
+    m_white = rc.make_gradient_mat("RingWhite", (202, 212, 224), (242, 246, 250), z_min=-0.8, z_max=1.0, roughness=0.50)
+    m_navy = rc.make_gradient_mat("RingNavy", (18, 50, 112), (44, 92, 174), z_min=-0.6, z_max=0.6, roughness=0.52)
+    m_gold = rc.make_mat("RingGold", (236, 184, 42), roughness=0.42)
+    m_dark = rc.make_mat("ChassisDark", (30, 36, 44), roughness=0.70)
+    m_trim = rc.make_mat("TrimGrey", (142, 152, 166), roughness=0.48)
+    m_glass = rc.make_glass_mat("WindshieldGlass", (16, 36, 60), (88, 144, 192), z_min=-0.45, z_max=0.45)
+    m_side_glass = rc.make_glass_mat("SideGlass", (14, 30, 50), (62, 104, 146), z_min=-0.4, z_max=0.4)
+    m_headlight = rc.make_emissive_mat("HeadlightGlow", (255, 248, 210), strength=2.0)
+    m_signal = rc.make_emissive_mat("SignalGlow", (250, 148, 34), strength=1.4)
+    m_tire = rc.make_mat("Tire", (26, 30, 36), roughness=0.90)
+    m_rim = rc.make_mat("Rim", (196, 204, 214), roughness=0.38)
     m_panel = rc.make_flat_mat("LabelPanelFlat", (18, 30, 54))
 
     objs = []
-    # Tam uzunlukta kompakt kampüs ring gövdesi (6.6m)
-    objs.append(rc.create_box("BodyUpper", (2.30, 6.50, 1.56), (0.0, 3.30, 1.92), m_white, bevel=0.16, taper_top=0.93))
-    objs.append(rc.create_box("BodyLower", (2.38, 6.60, 0.90), (0.0, 3.30, 0.84), m_navy, bevel=0.12))
-    objs.append(rc.create_box("GoldBand", (2.42, 6.64, 0.14), (0.0, 3.30, 1.24), m_gold, bevel=0.02))
-    # Aerodinamik kavisli lacivert tavan üstü
-    objs.append(rc.create_box("RoofDome", (1.92, 5.60, 0.24), (0.0, 3.45, 2.74), m_navy, bevel=0.09))
+    # Daha akıcı, daralan üst gövde + hafif öne çıkık eğimli burun (kutusal değil!)
+    objs.append(rc.create_box("BodyUpper", (2.26, 6.20, 1.48), (0.0, 3.40, 1.92), m_white, bevel=0.22, taper_top=0.88))
+    objs.append(rc.create_box("BodyLower", (2.38, 6.40, 0.88), (0.0, 3.35, 0.84), m_navy, bevel=0.14))
+    # Eğimli burun kaputu & altın kampüs kuşağı
+    objs.append(rc.create_box("NoseHood", (2.22, 0.68, 0.62), (0.0, 0.16, 0.94), m_navy, bevel=0.14, taper_top=0.88))
+    objs.append(rc.create_box("GoldBand", (2.44, 6.50, 0.15), (0.0, 3.32, 1.24), m_gold, bevel=0.025))
+    objs.append(rc.create_box("GoldNoseTrim", (2.26, 0.10, 0.08), (0.0, -0.18, 1.22), m_gold, bevel=0.015))
+    # Aerodinamik kavisli tavan & ön vizör siperliği
+    objs.append(rc.create_box("RoofDome", (1.84, 5.40, 0.26), (0.0, 3.55, 2.74), m_navy, bevel=0.12, taper_top=0.84))
+    objs.append(rc.create_box("RoofVisor", (1.96, 0.36, 0.10), (0.0, 0.12, 2.64), m_navy, bevel=0.04))
 
-    # Çıkıntılı ön tampon & altın çıtalı ızgara
-    objs.append(rc.create_box("FrontBumper", (2.42, 0.42, 0.38), (0.0, -0.04, 0.54), m_dark, bevel=0.08))
-    objs.append(rc.create_box("GrilleBox", (1.12, 0.14, 0.32), (0.0, -0.10, 0.92), m_dark, bevel=0.03))
-    objs.append(rc.create_box("GrilleGold", (0.98, 0.05, 0.055), (0.0, -0.17, 0.96), m_gold, bevel=0.01))
-    objs.append(rc.create_box("PlateBlank", (0.48, 0.04, 0.12), (0.0, -0.24, 0.54), m_white, bevel=0.01))
+    # Çıkıntılı sportif ön tampon + alt hava girişi + krom/altın ızgara çıtaları
+    objs.append(rc.create_box("FrontBumper", (2.46, 0.46, 0.38), (0.0, -0.18, 0.54), m_dark, bevel=0.10))
+    objs.append(rc.create_box("BumperLip", (2.24, 0.22, 0.12), (0.0, -0.32, 0.36), m_trim, bevel=0.03))
+    objs.append(rc.create_box("GrilleBox", (1.16, 0.16, 0.34), (0.0, -0.20, 0.92), m_dark, bevel=0.04))
+    for gz in (0.84, 0.92, 1.00):
+        objs.append(rc.create_box(f"GrilleBar_{gz:.2f}", (1.02, 0.05, 0.035), (0.0, -0.28, gz), m_gold if gz == 0.92 else m_trim, bevel=0.008))
+    objs.append(rc.create_box("PlateBlank", (0.50, 0.04, 0.12), (0.0, -0.41, 0.54), m_white, bevel=0.01))
 
     # Girintili ön cam çerçevesi + degradeli cam + silecekler
-    objs.extend(add_recessed_window_frame("WS", 1.94, 0.88, 0.02, 1.76, 0.11, 0.16, m_dark))
-    objs.append(rc.create_box("Windshield", (1.96, 0.06, 0.90), (0.0, 0.08, 1.76), m_glass, bevel=0.01))
-    objs.append(rc.create_box("WiperL", (0.52, 0.035, 0.03), (-0.42, -0.02, 1.38), m_dark, bevel=0.005, rot_deg=(0, 8, 0)))
-    objs.append(rc.create_box("WiperR", (0.52, 0.035, 0.03), (0.42, -0.02, 1.38), m_dark, bevel=0.005, rot_deg=(0, -8, 0)))
+    objs.extend(add_recessed_window_frame("WS", 1.94, 0.88, 0.10, 1.78, 0.11, 0.18, m_dark))
+    objs.append(rc.create_box("Windshield", (1.96, 0.06, 0.90), (0.0, 0.16, 1.78), m_glass, bevel=0.01))
+    objs.append(rc.create_box("WiperL", (0.52, 0.035, 0.03), (-0.42, 0.06, 1.40), m_dark, bevel=0.005, rot_deg=(0, 8, 0)))
+    objs.append(rc.create_box("WiperR", (0.52, 0.035, 0.03), (0.42, 0.06, 1.40), m_dark, bevel=0.005, rot_deg=(0, -8, 0)))
 
     # Üst tabela çerçevesi + YAZISIZ düz etiket paneli
-    objs.append(rc.create_box("HeaderMask", (2.06, 0.14, 0.42), (0.0, 0.04, 2.40), m_dark, bevel=0.04))
-    label_panel = rc.create_box("LabelPanel", (1.50, 0.06, 0.30), (0.0, -0.03, 2.40), m_panel, bevel=0.0)
+    objs.append(rc.create_box("HeaderMask", (2.02, 0.16, 0.42), (0.0, 0.12, 2.40), m_dark, bevel=0.04))
+    label_panel = rc.create_box("LabelPanel", (1.48, 0.06, 0.30), (0.0, 0.04, 2.40), m_panel, bevel=0.0)
     objs.append(label_panel)
 
     for side, sx in (("L", -1.0), ("R", 1.0)):
-        # Girintili yuvarlak far yuvaları + emissive yuvarlak farlar
-        objs.append(rc.create_box(f"LightPod_{side}", (0.46, 0.12, 0.28), (sx * 0.88, -0.06, 0.92), m_dark, bevel=0.04))
-        objs.append(rc.create_cylinder(f"RoundLight_{side}", 0.12, 0.12, 0.08, (sx * 0.82, -0.11, 0.92), (90, 0, 0), m_headlight, 12))
-        objs.append(rc.create_cylinder(f"Signal_{side}", 0.07, 0.07, 0.08, (sx * 1.02, -0.10, 0.92), (90, 0, 0), m_signal, 10))
+        # Belirgin girintili yuvarlak far yuvaları + sis lambası
+        objs.append(rc.create_box(f"LightPod_{side}", (0.50, 0.14, 0.30), (sx * 0.86, -0.18, 0.92), m_dark, bevel=0.05))
+        objs.append(rc.create_cylinder(f"RoundLight_{side}", 0.13, 0.13, 0.08, (sx * 0.78, -0.24, 0.92), (90, 0, 0), m_headlight, 14))
+        objs.append(rc.create_cylinder(f"Signal_{side}", 0.075, 0.075, 0.08, (sx * 1.02, -0.22, 0.92), (90, 0, 0), m_signal, 10))
+        objs.append(rc.create_cylinder(f"Fog_{side}", 0.075, 0.075, 0.06, (sx * 0.90, -0.39, 0.54), (90, 0, 0), m_headlight, 10))
 
-        # Kompakt yan aynalar
-        objs.append(rc.create_box(f"MirrorArm_{side}", (0.28, 0.045, 0.045), (sx * 1.24, 0.18, 1.94), m_dark, bevel=0.01))
-        objs.append(rc.create_box(f"MirrorHead_{side}", (0.12, 0.16, 0.34), (sx * 1.38, 0.12, 2.00), m_navy, bevel=0.03))
+        # Yan aynalar
+        objs.append(rc.create_box(f"MirrorArm_{side}", (0.32, 0.05, 0.05), (sx * 1.24, 0.24, 1.94), m_dark, bevel=0.01))
+        objs.append(rc.create_box(f"MirrorHead_{side}", (0.14, 0.18, 0.36), (sx * 1.40, 0.18, 2.00), m_navy, bevel=0.035))
 
-        # Yan cam şeritleri & direkler
-        objs.append(rc.create_box(f"SideWin_{side}", (0.08, 5.20, 0.86), (sx * 1.13, 3.55, 1.90), m_side_glass, bevel=0.02))
-        for py in (2.10, 3.65, 5.15):
-            objs.append(rc.create_box(f"SidePillar_{side}_{py:.1f}", (0.10, 0.12, 0.90), (sx * 1.14, py, 1.90), m_dark, bevel=0.015))
+        # Yan cam şeritleri + kapı çerçevesi + yan koruma çıtası
+        objs.append(rc.create_box(f"SideWin_{side}", (0.08, 5.10, 0.86), (sx * 1.12, 3.65, 1.90), m_side_glass, bevel=0.02))
+        objs.append(rc.create_box(f"SideDoor_{side}", (0.08, 0.92, 1.84), (sx * 1.18, 1.25, 1.38), m_dark, bevel=0.02))
+        objs.append(rc.create_box(f"SideDoorGlass_{side}", (0.09, 0.74, 0.88), (sx * 1.19, 1.25, 1.82), m_side_glass, bevel=0.015))
+        for py in (2.40, 3.80, 5.20):
+            objs.append(rc.create_box(f"SidePillar_{side}_{py:.1f}", (0.10, 0.12, 0.90), (sx * 1.13, py, 1.90), m_dark, bevel=0.015))
+        objs.append(rc.create_box(f"SideTrim_{side}", (0.08, 5.80, 0.12), (sx * 1.21, 3.40, 0.64), m_trim, bevel=0.02))
 
-        objs.extend(add_wheel_with_arch(f"WF_{side}", sx, 1.55, 0.42, 0.28, 1.19, m_tire, m_rim, m_dark))
-        objs.extend(add_wheel_with_arch(f"WR_{side}", sx, 5.10, 0.42, 0.28, 1.19, m_tire, m_rim, m_dark))
+        # Daha belirgin tekerlekler ve çıkıntılı çamurluk kemerleri
+        objs.extend(add_wheel_with_arch(f"WF_{side}", sx, 1.55, 0.46, 0.34, 1.22, m_tire, m_rim, m_dark))
+        objs.extend(add_wheel_with_arch(f"WR_{side}", sx, 5.10, 0.46, 0.34, 1.22, m_tire, m_rim, m_dark))
 
-    objs.append(rc.create_contact_shadow(3.00, 7.40, 3.30))
-    return objs, label_panel, 8.6, 1.8, 1.48
+    objs.append(rc.create_contact_shadow(3.10, 7.40, 3.30))
+    return objs, label_panel, 8.7, 1.8, 1.48
 
 
 def build_metro_m1a():

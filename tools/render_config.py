@@ -22,6 +22,9 @@ CAMERA_ELEVATION_DEG = 18.0
 PORTRAIT_ELEVATION_DEG = 8.0
 BOTTOM_MARGIN_FRAC = 0.004  # Blender kadrajında alt-orta zemin payı
 BOTTOM_PAD_PX = 1           # Alpha kanalına göre alt kenar boşluğu hedefi (<= 2 px)
+OUTLINE_COLOR = (27, 31, 42)  # #1B1F2A koyu engel dış hattı
+OUTLINE_PX_256 = 2
+OUTLINE_PX_512 = 3
 
 ORTHO_SCALES = {
     "character": 2.35,
@@ -101,6 +104,65 @@ def snap_bottom_to_canvas(png_path: Path, pad_px: int = BOTTOM_PAD_PX) -> int:
         out.paste(im, (0, dy))
         out.save(png_path, format="PNG", optimize=True)
         return dy
+
+
+def apply_dark_outline(
+    png_path: Path,
+    thickness: int = OUTLINE_PX_256,
+    color: tuple[int, int, int] = OUTLINE_COLOR,
+) -> None:
+    """
+    Engel ve araç sprite'larına temiz, homojen koyu (#1B1F2A) dış hat ekler.
+    Temas gölgesi gibi çok şeffaf (alpha < 150) piksellere dış hat çekmez.
+    """
+    from PIL import Image, ImageFilter
+
+    with Image.open(png_path) as raw:
+        im = raw.convert("RGBA")
+        w, h = im.size
+        alpha = im.getchannel("A")
+        # Sadece gerçek katı gövde silüetinden (alpha >= 150) dış hat üret
+        solid_mask = alpha.point(lambda v: 255 if v >= 150 else 0)
+        ksize = thickness * 2 + 1
+        dilated = solid_mask.filter(ImageFilter.MaxFilter(size=ksize))
+        # Hafif anti-alias yumuşatma
+        outline_alpha = dilated.filter(ImageFilter.GaussianBlur(radius=0.5))
+        outline_layer = Image.new("RGBA", (w, h), (*color, 0))
+        outline_layer.putalpha(outline_alpha)
+
+        # Katı gövdeyi dış hattın üstüne koy; yarı-şeffaf gölgeyi en altta koru
+        shadow_only = im.copy()
+        spx = shadow_only.load()
+        mpx = solid_mask.load()
+        for y in range(h):
+            for x in range(w):
+                if mpx[x, y] > 0:
+                    spx[x, y] = (0, 0, 0, 0)
+
+        body_only = im.copy()
+        bpx = body_only.load()
+        for y in range(h):
+            for x in range(w):
+                if mpx[x, y] == 0:
+                    bpx[x, y] = (0, 0, 0, 0)
+
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        out.alpha_composite(shadow_only)
+        out.alpha_composite(outline_layer)
+        out.alpha_composite(body_only)
+        out.save(png_path, format="PNG", optimize=True)
+
+
+def measure_alpha_bbox(png_path: Path) -> tuple[int, int]:
+    """PNG içindeki şeffaf olmayan piksellerin (visible_w, visible_h) boyutunu döndürür."""
+    from PIL import Image
+
+    with Image.open(png_path) as raw:
+        im = raw.convert("RGBA")
+        bbox = im.getbbox()
+        if not bbox:
+            return 0, 0
+        return bbox[2] - bbox[0], bbox[3] - bbox[1]
 
 
 def srgb_to_linear(c: float) -> float:

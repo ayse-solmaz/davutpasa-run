@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "5 (Complete — Brand Assets Integrated, 0 Placeholders)",
+  "phase": "Stage A (High-Contrast Outlined Hazards + Outlined Vehicles)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -1291,30 +1291,30 @@
       "source": "original (Blender)",
       "placeholder": false,
       "label_slot": {
-        "x": 146,
-        "y": 201,
-        "w": 220,
-        "h": 41,
+        "x": 150,
+        "y": 199,
+        "w": 212,
+        "h": 40,
         "corners": [
           [
-            146,
-            201
+            150,
+            199
           ],
           [
-            366,
-            201
+            362,
+            199
           ],
           [
-            365,
-            242
+            361,
+            239
           ],
           [
-            147,
-            242
+            151,
+            239
           ]
         ]
       },
-      "triangles": 2054,
+      "triangles": 2670,
       "yaw_deg": 0.0
     },
     {
@@ -1378,8 +1378,11 @@
         ]
       },
       "orientation": "front",
-      "source": "Kenney Nature Kit (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 256,
+      "visible_h": 429,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_gazebo_01",
@@ -1387,18 +1390,21 @@
       "type": "image",
       "category": "environment",
       "width": 256,
-      "height": 256,
+      "height": 512,
       "anchor": {
         "x": 0.5,
         "y": 1.0,
         "px": [
           128,
-          256
+          512
         ]
       },
       "orientation": "front",
       "source": "original (Blender)",
-      "placeholder": false
+      "placeholder": false,
+      "visible_w": 256,
+      "visible_h": 431,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_bench_01",
@@ -1416,8 +1422,11 @@
         ]
       },
       "orientation": "front",
-      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 208,
+      "visible_h": 85,
+      "hazard_class": "LOW_JUMP"
     },
     {
       "key": "env_cat_01",
@@ -1436,7 +1445,10 @@
       },
       "orientation": "back",
       "source": "original (Blender)",
-      "placeholder": false
+      "placeholder": false,
+      "visible_w": 86,
+      "visible_h": 84,
+      "hazard_class": "LOW_JUMP"
     },
     {
       "key": "env_crowd_01",
@@ -1455,7 +1467,10 @@
       },
       "orientation": "front",
       "source": "original (Blender)",
-      "placeholder": false
+      "placeholder": false,
+      "visible_w": 200,
+      "visible_h": 194,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_barrier_01",
@@ -1463,18 +1478,21 @@
       "type": "image",
       "category": "environment",
       "width": 256,
-      "height": 256,
+      "height": 512,
       "anchor": {
         "x": 0.5,
         "y": 1.0,
         "px": [
           128,
-          256
+          512
         ]
       },
       "orientation": "front",
-      "source": "Kenney City Kit Roads (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 256,
+      "visible_h": 436,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_vending_01",
@@ -1482,18 +1500,21 @@
       "type": "image",
       "category": "environment",
       "width": 256,
-      "height": 256,
+      "height": 512,
       "anchor": {
         "x": 0.5,
         "y": 1.0,
         "px": [
           128,
-          256
+          512
         ]
       },
       "orientation": "front",
       "source": "original (Blender)",
-      "placeholder": false
+      "placeholder": false,
+      "visible_w": 254,
+      "visible_h": 422,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_railing_01",
@@ -1501,18 +1522,21 @@
       "type": "image",
       "category": "environment",
       "width": 256,
-      "height": 256,
+      "height": 512,
       "anchor": {
         "x": 0.5,
         "y": 1.0,
         "px": [
           128,
-          256
+          512
         ]
       },
       "orientation": "front",
-      "source": "Kenney Nature Kit (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 256,
+      "visible_h": 404,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_desk_row_01",
@@ -1530,8 +1554,11 @@
         ]
       },
       "orientation": "front",
-      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 222,
+      "visible_h": 80,
+      "hazard_class": "LOW_JUMP"
     },
     {
       "key": "env_bookshelf_01",
@@ -1549,8 +1576,11 @@
         ]
       },
       "orientation": "front",
-      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 256,
+      "visible_h": 442,
+      "hazard_class": "HIGH_BLOCK"
     },
     {
       "key": "env_study_desk_01",
@@ -1568,8 +1598,11 @@
         ]
       },
       "orientation": "front",
-      "source": "Kenney Furniture Kit (CC0, Blender 18deg front render)",
-      "placeholder": false
+      "source": "original (Blender)",
+      "placeholder": false,
+      "visible_w": 200,
+      "visible_h": 80,
+      "hazard_class": "LOW_JUMP"
     },
     {
       "key": "col_club_logo",
@@ -1982,7 +2015,10 @@
       },
       "orientation": "front",
       "source": "original (Blender)",
-      "placeholder": false
+      "placeholder": false,
+      "visible_w": 222,
+      "visible_h": 212,
+      "hazard_class": "DECOR"
     },
     {
       "key": "env_stone_arch",
@@ -2001,7 +2037,10 @@
       },
       "orientation": "front",
       "source": "original (Blender)",
-      "placeholder": false
+      "placeholder": false,
+      "visible_w": 256,
+      "visible_h": 469,
+      "hazard_class": "DECOR"
     },
     {
       "key": "veh_bus_41at_front_left",
@@ -2110,30 +2149,30 @@
       },
       "orientation": "front_left",
       "label_slot": {
-        "x": 101,
-        "y": 199,
-        "w": 188,
-        "h": 53,
+        "x": 108,
+        "y": 201,
+        "w": 181,
+        "h": 51,
         "corners": [
           [
-            101,
-            199
+            108,
+            201
           ],
           [
             289,
-            214
+            215
           ],
           [
-            288,
+            289,
             252
           ],
           [
-            103,
+            110,
             236
           ]
         ]
       },
-      "triangles": 2054,
+      "triangles": 2670,
       "yaw_deg": -15.0,
       "source": "original (Blender)",
       "placeholder": false
@@ -2156,29 +2195,29 @@
       "orientation": "front_right",
       "label_slot": {
         "x": 223,
-        "y": 196,
-        "w": 188,
-        "h": 53,
+        "y": 195,
+        "w": 181,
+        "h": 51,
         "corners": [
           [
             223,
-            211
+            209
           ],
           [
-            411,
-            196
+            404,
+            195
           ],
           [
-            409,
-            233
+            402,
+            230
           ],
           [
-            224,
-            249
+            223,
+            246
           ]
         ]
       },
-      "triangles": 2054,
+      "triangles": 2670,
       "yaw_deg": 15.0,
       "source": "original (Blender)",
       "placeholder": false
@@ -2201,25 +2240,25 @@
       "orientation": "front_left",
       "label_slot": {
         "x": 88,
-        "y": 234,
+        "y": 230,
         "w": 208,
         "h": 51,
         "corners": [
           [
             88,
-            234
+            230
           ],
           [
             296,
-            252
+            248
           ],
           [
             295,
-            285
+            281
           ],
           [
             90,
-            266
+            262
           ]
         ]
       },
@@ -2270,6 +2309,50 @@
       },
       "triangles": 1662,
       "yaw_deg": 15.0,
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "env_cone_row_01",
+      "path": "assets/images/environment/env_cone_row_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 216,
+      "visible_h": 79,
+      "hazard_class": "LOW_JUMP",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "env_low_barrier_01",
+      "path": "assets/images/environment/env_low_barrier_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 212,
+      "visible_h": 79,
+      "hazard_class": "LOW_JUMP",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false
     }
