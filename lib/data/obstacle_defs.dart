@@ -127,7 +127,7 @@ abstract final class ObstacleDefs {
 
   static const ObstacleDef highDuckBeam = ObstacleDef(
     id: 'high_duck_beam',
-    assetKey: 'env_study_desk_01',
+    assetKey: 'env_overhead_beam_01',
     label: 'Üst Geçit',
     heightType: ObstacleHeightType.highDuck,
     width: 92.0,
@@ -326,8 +326,8 @@ abstract final class ObstacleDefs {
 
   static const ObstacleDef studyDeskHigh = ObstacleDef(
     id: 'study_desk_high',
-    assetKey: 'env_study_desk_01',
-    label: 'Çalışma Masası',
+    assetKey: 'env_overhead_beam_01',
+    label: 'Çalışma Kemeri',
     heightType: ObstacleHeightType.highDuck,
     width: 92.0,
     height: 60.0,

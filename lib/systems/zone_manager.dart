@@ -27,6 +27,7 @@ class ZoneManager {
   final double bannerDuration;
 
   int _currentZoneIndex = 0;
+  int _previousZoneIndex = 0;
   int _loopCount = 0;
 
   late ZonePalette _previousPalette;
@@ -39,8 +40,14 @@ class ZoneManager {
   double _bannerRemaining = 0.0;
 
   ZoneDef get currentZone => _zones[_currentZoneIndex];
+  ZoneDef get previousZone => _zones[_previousZoneIndex];
   int get currentZoneIndex => _currentZoneIndex;
   int get loopCount => _loopCount;
+
+  /// Normalized 0..1 cross-fade progress between [previousZone] and [currentZone].
+  double get transitionProgress => _isTransitioningPalette
+      ? (_paletteTransitionElapsed / paletteTransitionDuration).clamp(0.0, 1.0)
+      : 1.0;
 
   /// Speed multiplier granted by completed full 4-zone loops.
   double get loopSpeedMultiplier =>
@@ -81,6 +88,7 @@ class ZoneManager {
 
     if (targetZoneIndex != _currentZoneIndex || targetLoopCount != _loopCount) {
       final wrappedNewLoop = targetLoopCount > _loopCount;
+      _previousZoneIndex = _currentZoneIndex;
       _currentZoneIndex = targetZoneIndex;
       _loopCount = targetLoopCount;
 
@@ -128,6 +136,7 @@ class ZoneManager {
   /// Resets back to Zone 1 (M1A Davutpaşa Metro Çıkışı) for a new run.
   void reset() {
     _currentZoneIndex = 0;
+    _previousZoneIndex = 0;
     _loopCount = 0;
     _previousPalette = _zones.first.palette;
     _displayPalette = _zones.first.palette;

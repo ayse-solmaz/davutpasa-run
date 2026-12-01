@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
@@ -256,6 +257,13 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final activeZone = _zoneManager.currentZone;
     if (activeZone.id != _lastRecordedZoneId) {
       _lastRecordedZoneId = activeZone.id;
+      _sideProps.add(
+        EnvironmentPropEntity(
+          def: activeZone.transitionGate,
+          lane: 0.0,
+          z: GameConstants.spawnZ,
+        ),
+      );
       unawaited(_audio.play(SfxType.zone));
       final leveledUp = _missions.recordZoneReached(activeZone.id);
       if (leveledUp) {
@@ -343,6 +351,40 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _renderBackdropAndRoad(canvas);
     _renderDepthSortedEntities(canvas);
     _particles.render(canvas, projector);
+    _renderColorGradeOverlay(canvas);
+  }
+
+  double _smoothstep(double edge0, double edge1, double x) {
+    final t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+  }
+
+  double _fogFactorForZ(double z) {
+    return _smoothstep(GameConstants.fogStartZ, GameConstants.fogEndZ, z) *
+        GameConstants.maxEntityFogFactor;
+  }
+
+  double _spawnOpacityForZ(double z) {
+    if (z <= GameConstants.spawnFadeFullZ) {
+      return 1.0;
+    }
+    return 1.0 -
+        _smoothstep(
+          GameConstants.spawnFadeFullZ,
+          GameConstants.spawnFadeStartZ,
+          z,
+        );
+  }
+
+  void _renderColorGradeOverlay(Canvas canvas) {
+    final grade = _zoneManager.displayPalette.colorGradeOverlay;
+    if (grade.a <= 0.004) {
+      return;
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, projector.viewportWidth, projector.viewportHeight),
+      Paint()..color = grade,
+    );
   }
 
   void _renderBackdropAndRoad(Canvas canvas) {
@@ -350,8 +392,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final height = projector.viewportHeight;
     final horizonY = projector.horizonY;
     final palette = _zoneManager.displayPalette;
+    final transitionT = _zoneManager.transitionProgress;
 
-    final skyRect = Rect.fromLTWH(0, 0, width, horizonY);
+    // 1. Sky layer (sky_zoneN sprite with cross-fade, or palette gradient fallback).
+    final skyRect = Rect.fromLTWH(0, 0, width, horizonY + 2.0);
     final skyPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -360,27 +404,104 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       ).createShader(skyRect);
     canvas.drawRect(skyRect, skyPaint);
 
+    final prevSky = assetRegistry.getSprite(_zoneManager.previousZone.skyAssetKey);
+    final currSky = assetRegistry.getSprite(_zoneManager.currentZone.skyAssetKey);
+    if (prevSky != null && transitionT < 1.0) {
+      prevSky.render(
+        canvas,
+        position: Vector2.zero(),
+        size: Vector2(width, horizonY + 2.0),
+        overridePaint: Paint()
+          ..color = Color.fromRGBO(255, 255, 255, 1.0 - transitionT),
+      );
+    }
+    if (currSky != null) {
+      currSky.render(
+        canvas,
+        position: Vector2.zero(),
+        size: Vector2(width, horizonY + 2.0),
+        overridePaint: transitionT < 1.0
+            ? (Paint()..color = Color.fromRGBO(255, 255, 255, transitionT))
+            : null,
+      );
+    }
+
+    // 2. Parallax skyline layer right above the horizon (skyline_zoneN or silhouette fallback).
+    _renderSkylineLayer(
+      canvas: canvas,
+      width: width,
+      horizonY: horizonY,
+      palette: palette,
+      transitionT: transitionT,
+    );
+
+    // 3. Campus outer ground below the horizon.
     final groundRect = Rect.fromLTWH(0, horizonY, width, height - horizonY);
     canvas.drawRect(groundRect, Paint()..color = palette.ground);
 
     const nearZ = GameConstants.despawnZ * 0.5;
     const farZ = GameConstants.roadHorizonZ;
 
-    _drawProjectedQuad(
-      canvas: canvas,
-      leftLane: -(GameConstants.roadHalfWidthLanes +
-          GameConstants.shoulderWidthLanes),
-      rightLane:
-          GameConstants.roadHalfWidthLanes + GameConstants.shoulderWidthLanes,
-      nearZ: nearZ,
-      farZ: farZ,
-      color: palette.shoulder,
-    );
+    // 4. Left & right sidewalks (sidewalk_zoneN tiled or procedural paved band) + raised curbs.
+    const roadEdge = GameConstants.roadHalfWidthLanes;
+    const curbOuter = roadEdge + GameConstants.curbWidthLanes;
+    const sidewalkOuter = curbOuter + GameConstants.sidewalkWidthLanes;
 
     _drawProjectedQuad(
       canvas: canvas,
-      leftLane: -GameConstants.roadHalfWidthLanes,
-      rightLane: GameConstants.roadHalfWidthLanes,
+      leftLane: -sidewalkOuter,
+      rightLane: -curbOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+      color: palette.sidewalk,
+    );
+    _drawProjectedQuad(
+      canvas: canvas,
+      leftLane: curbOuter,
+      rightLane: sidewalkOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+      color: palette.sidewalk,
+    );
+
+    _renderSidewalkTiles(
+      canvas: canvas,
+      leftLane: -sidewalkOuter,
+      rightLane: -curbOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+    );
+    _renderSidewalkTiles(
+      canvas: canvas,
+      leftLane: curbOuter,
+      rightLane: sidewalkOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+    );
+
+    // Curbs (bordür) separating sidewalks from the road.
+    _drawProjectedQuad(
+      canvas: canvas,
+      leftLane: -curbOuter,
+      rightLane: -roadEdge,
+      nearZ: nearZ,
+      farZ: farZ,
+      color: palette.curb,
+    );
+    _drawProjectedQuad(
+      canvas: canvas,
+      leftLane: roadEdge,
+      rightLane: curbOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+      color: palette.curb,
+    );
+
+    // 5. Road base + perspective ground_zone1..4 tiles.
+    _drawProjectedQuad(
+      canvas: canvas,
+      leftLane: -roadEdge,
+      rightLane: roadEdge,
       nearZ: nearZ,
       farZ: farZ,
       color: palette.road,
@@ -393,6 +514,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       tintColor: palette.road,
     );
 
+    // 6. Scrolling dashed lane dividers between (-1 | 0) and (0 | 1).
     const dividerLanes = [-0.5, 0.5];
     final stripePaint = Paint()
       ..color = palette.laneLine
@@ -419,16 +541,146 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       }
     }
 
+    // Solid outer road border lines converging at the horizon.
     final edgePaint = Paint()
-      ..color = palette.laneLine.withValues(alpha: 0.75)
+      ..color = palette.laneLine.withValues(alpha: 0.78)
       ..strokeWidth = 2.0;
-    for (final edgeLane in [
-      -GameConstants.roadHalfWidthLanes,
-      GameConstants.roadHalfWidthLanes,
-    ]) {
+    for (final edgeLane in [-roadEdge, roadEdge]) {
       final pNear = projector.project(lane: edgeLane, z: nearZ);
       final pFar = projector.project(lane: edgeLane, z: farZ);
       canvas.drawLine(pNear.offset, pFar.offset, edgePaint);
+    }
+
+    // 7. Soft atmospheric horizon fog band blending distant road & skyline seamlessly.
+    final fogBandRect = Rect.fromLTWH(0, horizonY - 26.0, width, 74.0);
+    canvas.drawRect(
+      fogBandRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.fogColor.withValues(alpha: 0.0),
+            palette.fogColor.withValues(alpha: 0.72),
+            palette.fogColor.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.42, 1.0],
+        ).createShader(fogBandRect),
+    );
+  }
+
+  void _renderSkylineLayer({
+    required Canvas canvas,
+    required double width,
+    required double horizonY,
+    required ZonePalette palette,
+    required double transitionT,
+  }) {
+    final skylineH = projector.viewportHeight * GameConstants.skylineHeightRatio;
+    final topY = horizonY - skylineH;
+    final parallaxShift =
+        (-_player.lane * 18.0 - gameState.distance * GameConstants.skylineParallaxFactor);
+
+    final currSkyline =
+        assetRegistry.getSprite(_zoneManager.currentZone.skylineAssetKey);
+    final prevSkyline =
+        assetRegistry.getSprite(_zoneManager.previousZone.skylineAssetKey);
+
+    if (currSkyline != null || prevSkyline != null) {
+      final tileW = math.max(width, skylineH * 3.0);
+      final offset = ((parallaxShift % tileW) + tileW) % tileW;
+
+      void drawTiled(Sprite sprite, double alpha) {
+        final paint = alpha < 0.99
+            ? (Paint()..color = Color.fromRGBO(255, 255, 255, alpha))
+            : null;
+        for (var x = -offset; x < width; x += tileW) {
+          sprite.render(
+            canvas,
+            position: Vector2(x, topY),
+            size: Vector2(tileW + 1.0, skylineH + 2.0),
+            overridePaint: paint,
+          );
+        }
+      }
+
+      if (prevSkyline != null && transitionT < 1.0) {
+        drawTiled(prevSkyline, 1.0 - transitionT);
+      }
+      if (currSkyline != null) {
+        drawTiled(currSkyline, transitionT);
+      }
+      return;
+    }
+
+    // Procedural campus skyline silhouette fallback (seamless horizontal repeat).
+    final silhouetteColor =
+        Color.lerp(palette.fogColor, palette.skyTop, 0.45) ?? palette.fogColor;
+    final silhouettePaint = Paint()
+      ..color = silhouetteColor.withValues(alpha: 0.65);
+    const segmentW = 64.0;
+    final shift = ((parallaxShift % (segmentW * 6)) + segmentW * 6) % (segmentW * 6);
+    const heights = [0.42, 0.72, 0.55, 0.88, 0.48, 0.64];
+    for (var i = -2; i < (width / segmentW).ceil() + 3; i++) {
+      final idx = ((i % heights.length) + heights.length) % heights.length;
+      final h = skylineH * heights[idx];
+      final x = i * segmentW - (shift % segmentW);
+      canvas.drawRect(
+        Rect.fromLTWH(x, horizonY - h, segmentW - 4.0, h + 2.0),
+        silhouettePaint,
+      );
+    }
+  }
+
+  void _renderSidewalkTiles({
+    required Canvas canvas,
+    required double leftLane,
+    required double rightLane,
+    required double nearZ,
+    required double farZ,
+  }) {
+    final sprite =
+        assetRegistry.getSprite(_zoneManager.currentZone.sidewalkAssetKey);
+    if (sprite == null) {
+      return;
+    }
+    for (var baseZ = farZ + GameConstants.groundTileDepthZ;
+        baseZ > nearZ;
+        baseZ -= GameConstants.groundTileDepthZ) {
+      final stripFarZ = baseZ - _groundTileScrollOffset;
+      final stripNearZ = stripFarZ - GameConstants.groundTileDepthZ;
+      if (stripFarZ <= nearZ || stripNearZ >= farZ) {
+        continue;
+      }
+      final clampedNear = stripNearZ < nearZ ? nearZ : stripNearZ;
+      final clampedFar = stripFarZ > farZ ? farZ : stripFarZ;
+
+      final nl = projector.project(lane: leftLane, z: clampedNear);
+      final nr = projector.project(lane: rightLane, z: clampedNear);
+      final fr = projector.project(lane: rightLane, z: clampedFar);
+      final fl = projector.project(lane: leftLane, z: clampedFar);
+
+      final stripH = (nl.screenY - fl.screenY).abs();
+      final stripW = (nr.screenX - nl.screenX).abs();
+      if (stripH < 1.0 || stripW < 2.0) {
+        continue;
+      }
+
+      final clipPath = Path()
+        ..moveTo(nl.screenX, nl.screenY)
+        ..lineTo(nr.screenX, nr.screenY)
+        ..lineTo(fr.screenX, fr.screenY)
+        ..lineTo(fl.screenX, fl.screenY)
+        ..close();
+
+      canvas.save();
+      canvas.clipPath(clipPath);
+      sprite.render(
+        canvas,
+        position: Vector2(math.min(nl.screenX, fl.screenX), fl.screenY),
+        size: Vector2(stripW + 4.0, stripH + 2.0),
+      );
+      canvas.restore();
     }
   }
 
@@ -520,22 +772,44 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   void _renderDepthSortedEntities(Canvas canvas) {
+    final fogColor = _zoneManager.displayPalette.fogColor;
     final drawItems = <_DepthDrawItem>[
       for (final prop in _sideProps)
         _DepthDrawItem(
           z: prop.z,
-          draw: () => prop.render(canvas, projector, assetRegistry),
+          draw: () => prop.render(
+            canvas,
+            projector,
+            assetRegistry,
+            opacity: _spawnOpacityForZ(prop.z),
+            fogColor: fogColor,
+            fogFactor: _fogFactorForZ(prop.z),
+          ),
         ),
       for (final item in _collectibles)
         if (!item.collected)
           _DepthDrawItem(
             z: item.z,
-            draw: () => item.render(canvas, projector, assetRegistry),
+            draw: () => item.render(
+              canvas,
+              projector,
+              assetRegistry,
+              opacity: _spawnOpacityForZ(item.z),
+              fogColor: fogColor,
+              fogFactor: _fogFactorForZ(item.z),
+            ),
           ),
       for (final obstacle in _obstacles)
         _DepthDrawItem(
           z: obstacle.z,
-          draw: () => obstacle.render(canvas, projector, assetRegistry),
+          draw: () => obstacle.render(
+            canvas,
+            projector,
+            assetRegistry,
+            opacity: _spawnOpacityForZ(obstacle.z),
+            fogColor: fogColor,
+            fogFactor: _fogFactorForZ(obstacle.z),
+          ),
         ),
       _DepthDrawItem(
         z: _player.z,
@@ -716,6 +990,13 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final activeZone = _zoneManager.currentZone;
     if (activeZone.id != _lastRecordedZoneId) {
       _lastRecordedZoneId = activeZone.id;
+      _sideProps.add(
+        EnvironmentPropEntity(
+          def: activeZone.transitionGate,
+          lane: 0.0,
+          z: 62.0,
+        ),
+      );
       unawaited(_audio.play(SfxType.zone));
       _missions.recordZoneReached(activeZone.id);
     }

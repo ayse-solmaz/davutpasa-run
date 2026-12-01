@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
+import 'package:davutpasa_run/data/zone_defs.dart';
 import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:davutpasa_run/entities/player.dart';
 import 'package:davutpasa_run/systems/collision_handler.dart';
@@ -113,6 +114,25 @@ void main() {
               'manifest hazard_class mismatch for ${def.id} (${def.assetKey}): '
               'manifest=$hazardClass, def=$expectedClass',
         );
+      }
+    });
+
+    test('roadside decor strictly uses deco_* keys and obstacles never use deco_* keys', () {
+      for (final def in ObstacleDefs.allDefs) {
+        expect(
+          def.assetKey.startsWith('deco_'),
+          isFalse,
+          reason: 'Obstacle ${def.id} must never use a deco_* key',
+        );
+      }
+      for (final zone in ZoneDefs.orderedZones) {
+        for (final prop in zone.sideProps) {
+          expect(
+            prop.assetKey.startsWith('deco_'),
+            isTrue,
+            reason: 'Roadside prop ${prop.id} in ${zone.name} must use a deco_* key',
+          );
+        }
       }
     });
   });

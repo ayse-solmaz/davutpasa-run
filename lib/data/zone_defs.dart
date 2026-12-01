@@ -11,7 +11,7 @@ enum ZoneId {
   library,
 }
 
-/// Color palette for a zone's sky, ground, road, and lane markings.
+/// Color palette for a zone's sky, ground, road, sidewalk, fog, and color grade.
 class ZonePalette {
   const ZonePalette({
     required this.skyTop,
@@ -19,8 +19,12 @@ class ZonePalette {
     required this.ground,
     required this.road,
     required this.shoulder,
+    required this.sidewalk,
+    required this.curb,
     required this.laneLine,
     required this.accent,
+    required this.fogColor,
+    required this.colorGradeOverlay,
   });
 
   final Color skyTop;
@@ -28,8 +32,12 @@ class ZonePalette {
   final Color ground;
   final Color road;
   final Color shoulder;
+  final Color sidewalk;
+  final Color curb;
   final Color laneLine;
   final Color accent;
+  final Color fogColor;
+  final Color colorGradeOverlay;
 
   /// Smoothly interpolates between two [ZonePalette] instances.
   static ZonePalette lerp(ZonePalette a, ZonePalette b, double t) {
@@ -40,13 +48,21 @@ class ZonePalette {
       ground: Color.lerp(a.ground, b.ground, clamped) ?? b.ground,
       road: Color.lerp(a.road, b.road, clamped) ?? b.road,
       shoulder: Color.lerp(a.shoulder, b.shoulder, clamped) ?? b.shoulder,
+      sidewalk: Color.lerp(a.sidewalk, b.sidewalk, clamped) ?? b.sidewalk,
+      curb: Color.lerp(a.curb, b.curb, clamped) ?? b.curb,
       laneLine: Color.lerp(a.laneLine, b.laneLine, clamped) ?? b.laneLine,
       accent: Color.lerp(a.accent, b.accent, clamped) ?? b.accent,
+      fogColor: Color.lerp(a.fogColor, b.fogColor, clamped) ?? b.fogColor,
+      colorGradeOverlay:
+          Color.lerp(a.colorGradeOverlay, b.colorGradeOverlay, clamped) ??
+              b.colorGradeOverlay,
     );
   }
 }
 
-/// Decorative roadside environment prop definition (no collision).
+/// Decorative roadside or overhead-gate environment prop definition (non-collidable).
+/// Contract: roadside props strictly use `deco_*` keys (never `env_*` obstacle keys),
+/// except `env_stone_arch` which is used exclusively as an overhead road archway gate.
 class EnvironmentPropDef {
   const EnvironmentPropDef({
     required this.id,
@@ -58,6 +74,7 @@ class EnvironmentPropDef {
     required this.borderColor,
     this.spriteWidth = GameConstants.envStandardSpriteBaseSize,
     this.spriteHeight = GameConstants.envStandardSpriteBaseSize,
+    this.isOverheadGate = false,
   });
 
   final String id;
@@ -69,6 +86,9 @@ class EnvironmentPropDef {
   final double spriteHeight;
   final Color placeholderColor;
   final Color borderColor;
+
+  /// True for wide overhead archways/porticos that span across the road at zone transitions.
+  final bool isOverheadGate;
 }
 
 /// Full data definition for a single campus zone.
@@ -78,37 +98,134 @@ class ZoneDef {
     required this.name,
     required this.subtitle,
     required this.groundAssetKey,
+    required this.skyAssetKey,
+    required this.skylineAssetKey,
+    required this.sidewalkAssetKey,
     required this.palette,
     required this.zoneObstacles,
     required this.commonObstacles,
     required this.sideProps,
+    required this.transitionGate,
   });
 
   final ZoneId id;
   final String name;
   final String subtitle;
   final String groundAssetKey;
+  final String skyAssetKey;
+  final String skylineAssetKey;
+  final String sidewalkAssetKey;
   final ZonePalette palette;
   final List<ObstacleDef> zoneObstacles;
   final List<ObstacleDef> commonObstacles;
   final List<EnvironmentPropDef> sideProps;
+  final EnvironmentPropDef transitionGate;
 }
 
-/// Ordered Davutpasa Campus zone definitions.
+/// Ordered Davutpasa Campus zone definitions with dedicated `deco_*` roadside catalogs.
 abstract final class ZoneDefs {
+  // Shared 4-variation decorative campus trees (`deco_tree_01..04`)
+  static const EnvironmentPropDef _decoTree01 = EnvironmentPropDef(
+    id: 'deco_tree_01',
+    assetKey: 'deco_tree_01',
+    label: 'Ağaç',
+    width: 96.0,
+    height: 172.0,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: GameConstants.envTallSpriteBaseHeight,
+    placeholderColor: Color(0xFF15803D),
+    borderColor: Color(0xFFBBF7D0),
+  );
+  static const EnvironmentPropDef _decoTree02 = EnvironmentPropDef(
+    id: 'deco_tree_02',
+    assetKey: 'deco_tree_02',
+    label: 'Çınar',
+    width: 102.0,
+    height: 184.0,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: GameConstants.envTallSpriteBaseHeight,
+    placeholderColor: Color(0xFF16A34A),
+    borderColor: Color(0xFFDCFCE7),
+  );
+  static const EnvironmentPropDef _decoTree03 = EnvironmentPropDef(
+    id: 'deco_tree_03',
+    assetKey: 'deco_tree_03',
+    label: 'Çam',
+    width: 92.0,
+    height: 178.0,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: GameConstants.envTallSpriteBaseHeight,
+    placeholderColor: Color(0xFF166534),
+    borderColor: Color(0xFF86EFAC),
+  );
+  static const EnvironmentPropDef _decoTree04 = EnvironmentPropDef(
+    id: 'deco_tree_04',
+    assetKey: 'deco_tree_04',
+    label: 'Akçaağaç',
+    width: 98.0,
+    height: 168.0,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: GameConstants.envTallSpriteBaseHeight,
+    placeholderColor: Color(0xFF65A30D),
+    borderColor: Color(0xFFECFCCB),
+  );
+
+  static const EnvironmentPropDef _decoBench = EnvironmentPropDef(
+    id: 'deco_bench_01',
+    assetKey: 'deco_bench_01',
+    label: 'Bank',
+    width: 82.0,
+    height: 58.0,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envStandardSpriteBaseSize,
+    placeholderColor: Color(0xFF92400E),
+    borderColor: Color(0xFFFDE68A),
+  );
+
+  static const EnvironmentPropDef _decoStreetlamp = EnvironmentPropDef(
+    id: 'deco_streetlamp_01',
+    assetKey: 'deco_streetlamp_01',
+    label: 'Lamba',
+    width: 44.0,
+    height: 178.0,
+    spriteWidth: 74.0,
+    spriteHeight: 196.0,
+    placeholderColor: Color(0xFF475569),
+    borderColor: Color(0xFFE2E8F0),
+  );
+
+  static const EnvironmentPropDef _decoLampWarm = EnvironmentPropDef(
+    id: 'deco_lamp_warm_01',
+    assetKey: 'deco_lamp_warm_01',
+    label: 'Sarı Lamba',
+    width: 46.0,
+    height: 174.0,
+    spriteWidth: 74.0,
+    spriteHeight: 192.0,
+    placeholderColor: Color(0xFFB45309),
+    borderColor: Color(0xFFFEF08A),
+  );
+
   static const ZoneDef campusRoadMetro = ZoneDef(
     id: ZoneId.campusRoadMetro,
     name: 'Kampüs Yolu & Metro',
     subtitle: 'M1A Davutpaşa Metro Çıkışı',
     groundAssetKey: 'ground_zone1',
+    skyAssetKey: 'sky_zone1',
+    skylineAssetKey: 'skyline_zone1',
+    sidewalkAssetKey: 'sidewalk_zone1',
     palette: ZonePalette(
-      skyTop: Color(0xFF1A2A4A),
-      skyBottom: Color(0xFF4A78A8),
-      ground: Color(0xFF2D5A3C),
+      skyTop: Color(0xFF1D4ED8),
+      skyBottom: Color(0xFF93C5FD),
+      ground: Color(0xFF2D6A4F),
       road: Color(0xFF3A3F4B),
-      shoulder: Color(0xFF565E6E),
-      laneLine: Color(0xFFDCE2EC),
+      shoulder: Color(0xFF64748B),
+      sidewalk: Color(0xFF94A3B8),
+      curb: Color(0xFFE2E8F0),
+      laneLine: Color(0xFFF1F5F9),
       accent: Color(0xFF38BDF8),
+      fogColor: Color(0xFF8AB8E6),
+      colorGradeOverlay: Color(0x00000000),
     ),
     zoneObstacles: [
       ObstacleDefs.bus41AT,
@@ -118,37 +235,43 @@ abstract final class ZoneDefs {
     commonObstacles: ObstacleDefs.commonObstacles,
     sideProps: [
       EnvironmentPropDef(
-        id: 'prop_road_tree',
-        assetKey: 'env_tree_01',
-        label: 'Ağaç',
-        width: 96.0,
-        height: 164.0,
-        spriteWidth: GameConstants.envTallSpriteBaseWidth,
-        spriteHeight: GameConstants.envTallSpriteBaseHeight,
-        placeholderColor: Color(0xFF16A34A),
-        borderColor: Color(0xFFBBF7D0),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_road_bench',
-        assetKey: 'env_bench_01',
-        label: 'Bank',
+        id: 'deco_metro_sign_01',
+        assetKey: 'deco_metro_sign_01',
+        label: 'M1A Tabela',
         width: 82.0,
-        height: 58.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize,
-        placeholderColor: Color(0xFF1E40AF),
-        borderColor: Color(0xFF93C5FD),
+        height: 152.0,
+        spriteWidth: 98.0,
+        spriteHeight: 170.0,
+        placeholderColor: Color(0xFFB91C1C),
+        borderColor: Color(0xFFFECACA),
       ),
       EnvironmentPropDef(
-        id: 'prop_metro_exit',
-        assetKey: 'env_metro_exit',
-        label: 'M1A Çıkış',
-        width: 96.0,
-        height: 132.0,
-        placeholderColor: Color(0xFF991B1B),
-        borderColor: Color(0xFFFCA5A5),
+        id: 'deco_turnstile_01',
+        assetKey: 'deco_turnstile_01',
+        label: 'Turnike',
+        width: 84.0,
+        height: 82.0,
+        spriteWidth: 96.0,
+        spriteHeight: 96.0,
+        placeholderColor: Color(0xFF334155),
+        borderColor: Color(0xFFCBD5E1),
       ),
+      _decoStreetlamp,
+      _decoTree01,
+      _decoTree02,
     ],
+    transitionGate: EnvironmentPropDef(
+      id: 'gate_metro_exit',
+      assetKey: 'deco_metro_sign_01',
+      label: 'M1A Davutpaşa',
+      width: 390.0,
+      height: 230.0,
+      spriteWidth: 390.0,
+      spriteHeight: 230.0,
+      placeholderColor: Color(0xFFB91C1C),
+      borderColor: Color(0xFFFCA5A5),
+      isOverheadGate: true,
+    ),
   );
 
   static const ZoneDef ortaBahce = ZoneDef(
@@ -156,14 +279,21 @@ abstract final class ZoneDefs {
     name: 'Orta Bahçe',
     subtitle: 'YTÜ Orta Bahçe',
     groundAssetKey: 'ground_zone2',
+    skyAssetKey: 'sky_zone2',
+    skylineAssetKey: 'skyline_zone2',
+    sidewalkAssetKey: 'sidewalk_zone2',
     palette: ZonePalette(
-      skyTop: Color(0xFF1D4ED8),
-      skyBottom: Color(0xFF7DD3FC),
-      ground: Color(0xFF166534),
+      skyTop: Color(0xFF0284C7),
+      skyBottom: Color(0xFFBAE6FD),
+      ground: Color(0xFF15803D),
       road: Color(0xFF57534E),
       shoulder: Color(0xFF78716C),
+      sidewalk: Color(0xFFA8A29E),
+      curb: Color(0xFFE7E5E4),
       laneLine: Color(0xFFFEF3C7),
       accent: Color(0xFF4ADE80),
+      fogColor: Color(0xFF9ED5B9),
+      colorGradeOverlay: Color(0x00000000),
     ),
     zoneObstacles: [
       ObstacleDefs.gardenTree,
@@ -172,40 +302,57 @@ abstract final class ZoneDefs {
     ],
     commonObstacles: ObstacleDefs.commonObstacles,
     sideProps: [
+      _decoTree01,
+      _decoTree02,
+      _decoTree03,
+      _decoTree04,
       EnvironmentPropDef(
-        id: 'prop_park_tree',
-        assetKey: 'env_tree_01',
-        label: 'Ağaç',
-        width: 96.0,
-        height: 164.0,
-        spriteWidth: GameConstants.envTallSpriteBaseWidth,
-        spriteHeight: GameConstants.envTallSpriteBaseHeight,
-        placeholderColor: Color(0xFF16A34A),
-        borderColor: Color(0xFFBBF7D0),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_bench',
-        assetKey: 'env_bench_01',
-        label: 'Bank',
-        width: 82.0,
-        height: 58.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize,
-        placeholderColor: Color(0xFF92400E),
-        borderColor: Color(0xFFFDE68A),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_side_gazebo',
-        assetKey: 'env_gazebo_01',
-        label: 'Çardak',
-        width: 108.0,
-        height: 146.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize * 1.15,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize * 1.15,
+        id: 'deco_pergola_01',
+        assetKey: 'deco_pergola_01',
+        label: 'Pergola',
+        width: 112.0,
+        height: 152.0,
+        spriteWidth: 132.0,
+        spriteHeight: 162.0,
         placeholderColor: Color(0xFF78350F),
         borderColor: Color(0xFFFCD34D),
       ),
+      EnvironmentPropDef(
+        id: 'deco_fountain_01',
+        assetKey: 'deco_fountain_01',
+        label: 'Çeşme',
+        width: 96.0,
+        height: 98.0,
+        spriteWidth: 112.0,
+        spriteHeight: 112.0,
+        placeholderColor: Color(0xFF0284C7),
+        borderColor: Color(0xFFBAE6FD),
+      ),
+      EnvironmentPropDef(
+        id: 'deco_faculty_01',
+        assetKey: 'deco_faculty_01',
+        label: 'Fakülte',
+        width: 126.0,
+        height: 196.0,
+        spriteWidth: 140.0,
+        spriteHeight: 215.0,
+        placeholderColor: Color(0xFF64748B),
+        borderColor: Color(0xFFF1F5F9),
+      ),
+      _decoBench,
     ],
+    transitionGate: EnvironmentPropDef(
+      id: 'gate_orta_bahce',
+      assetKey: 'deco_pergola_01',
+      label: 'Orta Bahçe',
+      width: 390.0,
+      height: 230.0,
+      spriteWidth: 390.0,
+      spriteHeight: 230.0,
+      placeholderColor: Color(0xFF15803D),
+      borderColor: Color(0xFF86EFAC),
+      isOverheadGate: true,
+    ),
   );
 
   static const ZoneDef tasBina = ZoneDef(
@@ -213,14 +360,21 @@ abstract final class ZoneDefs {
     name: 'Taş Bina',
     subtitle: 'Tarihi Taş Bina Koridoru',
     groundAssetKey: 'ground_zone3',
+    skyAssetKey: 'sky_zone3',
+    skylineAssetKey: 'skyline_zone3',
+    sidewalkAssetKey: 'sidewalk_zone3',
     palette: ZonePalette(
-      skyTop: Color(0xFF7C2D12),
-      skyBottom: Color(0xFFF59E0B),
-      ground: Color(0xFF78716C),
-      road: Color(0xFF44403C),
-      shoulder: Color(0xFFA8A29E),
-      laneLine: Color(0xFFFDE68A),
+      skyTop: Color(0xFF9A3412),
+      skyBottom: Color(0xFFFCD34D),
+      ground: Color(0xFF8C7E6A),
+      road: Color(0xFF574C3F),
+      shoulder: Color(0xFFA89984),
+      sidewalk: Color(0xFFCBBBA0),
+      curb: Color(0xFFF5EBD6),
+      laneLine: Color(0xFFFEF08A),
       accent: Color(0xFFFBBF24),
+      fogColor: Color(0xFFE6B97A),
+      colorGradeOverlay: Color(0x1CF59E0B), // Subtle warm golden-hour grade
     ),
     zoneObstacles: [
       ObstacleDefs.vendingMachine,
@@ -230,37 +384,41 @@ abstract final class ZoneDefs {
     commonObstacles: ObstacleDefs.commonObstacles,
     sideProps: [
       EnvironmentPropDef(
-        id: 'prop_vending_side',
-        assetKey: 'env_vending_01',
-        label: 'Otomat',
-        width: 84.0,
-        height: 142.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize,
-        placeholderColor: Color(0xFF0E7490),
-        borderColor: Color(0xFFCFFAFE),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_railing_side',
-        assetKey: 'env_railing_01',
-        label: 'Korkuluk',
-        width: 88.0,
-        height: 126.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize,
-        placeholderColor: Color(0xFF78716C),
-        borderColor: Color(0xFFE7E5E4),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_stone_arch',
-        assetKey: 'env_stone_arch',
-        label: 'Taş Bina',
-        width: 110.0,
-        height: 175.0,
+        id: 'deco_stone_wall_01',
+        assetKey: 'deco_stone_wall_01',
+        label: 'Taş Duvar',
+        width: 112.0,
+        height: 178.0,
+        spriteWidth: 124.0,
+        spriteHeight: 196.0,
         placeholderColor: Color(0xFF9A8B7A),
         borderColor: Color(0xFFF5F0E6),
       ),
+      EnvironmentPropDef(
+        id: 'deco_column_01',
+        assetKey: 'deco_column_01',
+        label: 'Sütun',
+        width: 58.0,
+        height: 184.0,
+        spriteWidth: 78.0,
+        spriteHeight: 204.0,
+        placeholderColor: Color(0xFFA89984),
+        borderColor: Color(0xFFFDF6E3),
+      ),
+      _decoLampWarm,
     ],
+    transitionGate: EnvironmentPropDef(
+      id: 'gate_stone_arch',
+      assetKey: 'env_stone_arch',
+      label: 'Taş Bina Kemeri',
+      width: 410.0,
+      height: 250.0,
+      spriteWidth: 410.0,
+      spriteHeight: 250.0,
+      placeholderColor: Color(0xFF9A8B7A),
+      borderColor: Color(0xFFF5F0E6),
+      isOverheadGate: true,
+    ),
   );
 
   static const ZoneDef library = ZoneDef(
@@ -268,14 +426,21 @@ abstract final class ZoneDefs {
     name: 'Kütüphane',
     subtitle: 'YTÜ Merkez Kütüphane',
     groundAssetKey: 'ground_zone4',
+    skyAssetKey: 'sky_zone4',
+    skylineAssetKey: 'skyline_zone4',
+    sidewalkAssetKey: 'sidewalk_zone4',
     palette: ZonePalette(
       skyTop: Color(0xFF1E1B4B),
-      skyBottom: Color(0xFF4338CA),
+      skyBottom: Color(0xFF6366F1),
       ground: Color(0xFF312E81),
-      road: Color(0xFF3F2E21),
-      shoulder: Color(0xFF6B4F3B),
+      road: Color(0xFF4A3728),
+      shoulder: Color(0xFF715642),
+      sidewalk: Color(0xFF8C725A),
+      curb: Color(0xFFE0E7FF),
       laneLine: Color(0xFFE0E7FF),
       accent: Color(0xFFA78BFA),
+      fogColor: Color(0xFF5B56A8),
+      colorGradeOverlay: Color(0x00000000),
     ),
     zoneObstacles: [
       ObstacleDefs.tallBookshelf,
@@ -285,39 +450,31 @@ abstract final class ZoneDefs {
     commonObstacles: ObstacleDefs.commonObstacles,
     sideProps: [
       EnvironmentPropDef(
-        id: 'prop_library_shelf',
-        assetKey: 'env_bookshelf_01',
-        label: 'Kitaplık',
-        width: 98.0,
-        height: 172.0,
-        spriteWidth: GameConstants.envTallSpriteBaseWidth,
-        spriteHeight: GameConstants.envTallSpriteBaseHeight,
-        placeholderColor: Color(0xFF78350F),
-        borderColor: Color(0xFFFED7AA),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_study_desk_side',
-        assetKey: 'env_study_desk_01',
-        label: 'Çalışma Masası',
-        width: 92.0,
-        height: 112.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize,
-        placeholderColor: Color(0xFF3730A3),
+        id: 'deco_library_facade_01',
+        assetKey: 'deco_library_facade_01',
+        label: 'Kütüphane',
+        width: 120.0,
+        height: 188.0,
+        spriteWidth: 132.0,
+        spriteHeight: 208.0,
+        placeholderColor: Color(0xFF4338CA),
         borderColor: Color(0xFFC7D2FE),
       ),
-      EnvironmentPropDef(
-        id: 'prop_bench_library',
-        assetKey: 'env_bench_01',
-        label: 'Bank',
-        width: 82.0,
-        height: 58.0,
-        spriteWidth: GameConstants.envStandardSpriteBaseSize,
-        spriteHeight: GameConstants.envStandardSpriteBaseSize,
-        placeholderColor: Color(0xFF065F46),
-        borderColor: Color(0xFFA7F3D0),
-      ),
+      _decoBench,
+      _decoLampWarm,
     ],
+    transitionGate: EnvironmentPropDef(
+      id: 'gate_library',
+      assetKey: 'deco_library_facade_01',
+      label: 'Merkez Kütüphane',
+      width: 400.0,
+      height: 240.0,
+      spriteWidth: 400.0,
+      spriteHeight: 240.0,
+      placeholderColor: Color(0xFF3730A3),
+      borderColor: Color(0xFFC7D2FE),
+      isOverheadGate: true,
+    ),
   );
 
   /// The 4 zones in progression order before looping back to index 0.

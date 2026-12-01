@@ -97,12 +97,23 @@ abstract final class GameConstants {
   static const double maxVehicleEffectiveSpeed = 86.0;
   static const double vehicleExtraRowSpacingZ = 10.0;
 
-  // Side environment decoration props (Phase 2, non-collidable)
-  static const double sidePropLeftLane = -2.35;
-  static const double sidePropRightLane = 2.35;
-  static const double sidePropSpacingZ = 16.0;
+  // Side environment decoration props (Stage 2 denser lush roadside, non-collidable)
+  static const double sidePropLeftLane = -2.45;
+  static const double sidePropRightLane = 2.45;
+  static const double sidePropSpacingZ = 10.5;
   static const double sidePropSpawnZ = 150.0;
   static const double sidePropDespawnZ = -10.0;
+
+  // Depth fog, spawn fade-in, sidewalk & parallax constants (Stage 2)
+  static const double fogStartZ = 42.0;
+  static const double fogEndZ = 148.0;
+  static const double maxEntityFogFactor = 0.72;
+  static const double spawnFadeStartZ = 148.0;
+  static const double spawnFadeFullZ = 112.0;
+  static const double sidewalkWidthLanes = 1.15;
+  static const double curbWidthLanes = 0.10;
+  static const double skylineHeightRatio = 0.14;
+  static const double skylineParallaxFactor = 0.08;
 
   // Collectibles & Power-ups balance constants (Phase 3)
   static const int clubLogoBaseScore = 25;
