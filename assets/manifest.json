@@ -3316,6 +3316,91 @@
       "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false
+    },
+    {
+      "key": "deco_campus_fence_01",
+      "path": "assets/images/environment/deco_campus_fence_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 248,
+      "visible_h": 138,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_bus_stop_01",
+      "path": "assets/images/environment/deco_bus_stop_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 378,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "deco_direction_sign_01",
+      "path": "assets/images/environment/deco_direction_sign_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "visible_w": 256,
+      "visible_h": 431,
+      "hazard_class": "DECOR",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "ui_shop_icon",
+      "path": "assets/images/ui/ui_shop_icon.png",
+      "type": "image",
+      "category": "ui",
+      "width": 128,
+      "height": 128,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5,
+        "px": [
+          64,
+          64
+        ]
+      },
+      "orientation": "ui",
+      "source": "Kenney UI Pack + Kenney Game Icons (CC0)",
+      "placeholder": false
     }
   ]
 }
