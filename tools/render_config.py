@@ -50,6 +50,26 @@ RENDER_SETTINGS = {
     "png_compression": 15,
 }
 
+# --- Araçlara Özel Perspektif Kamera & 3-Nokta Işık Ayarları (Çevre/Karakter Bozulmaz) ---
+VEHICLE_CAMERA = {
+    "fov_deg": 30.0,
+    "elev_deg": 20.0,
+    "lane_yaw_deg": 15.0,
+}
+
+VEHICLE_LIGHTING = {
+    "world_color": (0.76, 0.82, 0.92, 1.0),
+    "world_strength": 0.34,
+    "key_sun_energy": 3.2,
+    "key_sun_angle_deg": 8.0,
+    "key_sun_rot_deg": (44.0, -22.0, -34.0),
+    "fill_sun_energy": 0.38,
+    "fill_sun_rot_deg": (58.0, 24.0, 145.0),
+    "rim_sun_energy": 1.20,
+    "rim_sun_rot_deg": (132.0, 14.0, 155.0),
+    "exposure": -0.18,
+}
+
 
 def grounded_target_z(visible_h: float, z_bias: float = 0.0) -> float:
     """Z=0 zemin noktasını tuvalin alt kenarına (BOTTOM_MARGIN_FRAC) hizalayan target_z."""
@@ -327,3 +347,240 @@ def count_scene_triangles() -> int:
         total += len(mesh.loop_triangles)
         eval_obj.to_mesh_clear()
     return total
+
+
+# --- Araçlara Özel Render, Işık, Malzeme ve Perspektif Kamera Yardımcıları ---
+
+
+def setup_vehicle_render(width: int = 512, height: int = 512) -> None:
+    import bpy
+
+    setup_render(width, height)
+    scene = bpy.context.scene
+    scene.view_settings.exposure = VEHICLE_LIGHTING["exposure"]
+    # EEVEE AO ve yumuşak gölge ayarları (Blender 5.x uyumlu)
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None:
+        for attr, val in (
+            ("use_gtao", True),
+            ("gtao_distance", 0.9),
+            ("gtao_factor", 1.15),
+            ("use_shadows", True),
+            ("use_soft_shadows", True),
+            ("taa_render_samples", 48),
+        ):
+            if hasattr(eevee, attr):
+                try:
+                    setattr(eevee, attr, val)
+                except Exception:
+                    pass
+
+    if scene.world and scene.world.node_tree:
+        bg = scene.world.node_tree.nodes.get("Background")
+        if bg:
+            bg.inputs[0].default_value = VEHICLE_LIGHTING["world_color"]
+            bg.inputs[1].default_value = VEHICLE_LIGHTING["world_strength"]
+
+
+def setup_vehicle_lights() -> None:
+    import bpy
+
+    # 1. Güçlü sol-üst ana güneş (tüm varlıklarla aynı ışık yönü)
+    key_data = bpy.data.lights.new(name="VehKeySun", type="SUN")
+    key_data.energy = VEHICLE_LIGHTING["key_sun_energy"]
+    key_data.angle = math.radians(VEHICLE_LIGHTING["key_sun_angle_deg"])
+    key_obj = bpy.data.objects.new(name="VehKeySun", object_data=key_data)
+    bpy.context.collection.objects.link(key_obj)
+    key_obj.rotation_euler = tuple(math.radians(a) for a in VEHICLE_LIGHTING["key_sun_rot_deg"])
+
+    # 2. Zayıf soğuk dolgu ışığı (gölge tarafını ezmeden derinlik bırakır)
+    fill_data = bpy.data.lights.new(name="VehFillSun", type="SUN")
+    fill_data.energy = VEHICLE_LIGHTING["fill_sun_energy"]
+    fill_data.color = (0.82, 0.90, 1.0)
+    fill_obj = bpy.data.objects.new(name="VehFillSun", object_data=fill_data)
+    bpy.context.collection.objects.link(fill_obj)
+    fill_obj.rotation_euler = tuple(math.radians(a) for a in VEHICLE_LIGHTING["fill_sun_rot_deg"])
+
+    # 3. Hafif rim ışığı (arka-üst kenarı arka plandan ayırır)
+    rim_data = bpy.data.lights.new(name="VehRimSun", type="SUN")
+    rim_data.energy = VEHICLE_LIGHTING["rim_sun_energy"]
+    rim_data.color = (0.95, 0.98, 1.0)
+    rim_obj = bpy.data.objects.new(name="VehRimSun", object_data=rim_data)
+    bpy.context.collection.objects.link(rim_obj)
+    rim_obj.rotation_euler = tuple(math.radians(a) for a in VEHICLE_LIGHTING["rim_sun_rot_deg"])
+
+
+def make_gradient_mat(
+    name: str,
+    bot_rgb: tuple[int, int, int],
+    top_rgb: tuple[int, int, int],
+    z_min: float = 0.2,
+    z_max: float = 3.0,
+    roughness: float = 0.56,
+    metallic: float = 0.0,
+):
+    """Dikey Z ekseninde hafif ton geçişli low-poly araç boyası."""
+    import bpy
+
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.42
+
+    tex = nodes.new("ShaderNodeTexCoord")
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    mr = nodes.new("ShaderNodeMapRange")
+    mr.clamp = True
+    mr.inputs["From Min"].default_value = z_min
+    mr.inputs["From Max"].default_value = z_max
+    mr.inputs["To Min"].default_value = 0.0
+    mr.inputs["To Max"].default_value = 1.0
+
+    ramp = nodes.new("ShaderNodeValToRGB")
+    c_bot = tuple(srgb_to_linear(v / 255.0) for v in bot_rgb) + (1.0,)
+    c_top = tuple(srgb_to_linear(v / 255.0) for v in top_rgb) + (1.0,)
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = c_bot
+    ramp.color_ramp.elements[1].position = 1.0
+    ramp.color_ramp.elements[1].color = c_top
+
+    links.new(tex.outputs["Object"], sep.inputs["Vector"])
+    links.new(sep.outputs["Z"], mr.inputs["Value"])
+    links.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    return mat
+
+
+def make_glass_mat(
+    name: str,
+    bot_rgb: tuple[int, int, int] = (22, 38, 56),
+    top_rgb: tuple[int, int, int] = (74, 118, 158),
+    z_min: float = -0.5,
+    z_max: float = 0.5,
+):
+    """Cam yüzeyi için koyu-açık gökyüzü yansıma degradeli parlak low-poly cam."""
+    mat = make_gradient_mat(
+        name,
+        bot_rgb=bot_rgb,
+        top_rgb=top_rgb,
+        z_min=z_min,
+        z_max=z_max,
+        roughness=0.14,
+        metallic=0.12,
+    )
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf and "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.65
+        bsdf.inputs["Coat Roughness"].default_value = 0.08
+    return mat
+
+
+def make_emissive_mat(name: str, rgb: tuple[int, int, int], strength: float = 1.8):
+    """Far ve kırmızı konum lambaları için hafif parlak emissive malzeme."""
+    import bpy
+
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    r, g, b = (srgb_to_linear(v / 255.0) for v in rgb)
+    bsdf.inputs["Base Color"].default_value = (r, g, b, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.18
+    if "Emission Color" in bsdf.inputs:
+        bsdf.inputs["Emission Color"].default_value = (r, g, b, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = strength
+    return mat
+
+
+def create_contact_shadow(width: float, length: float, center_y: float):
+    """Aracın altında şeffaf tuval içine yumuşak radyal temas gölgesi oluşturur."""
+    import bmesh
+    import bpy
+
+    mesh = bpy.data.meshes.new("ContactShadowMesh")
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    for v in bm.verts:
+        v.co.x *= width
+        v.co.y *= length
+    bm.to_mesh(mesh)
+    bm.free()
+
+    obj = bpy.data.objects.new("ContactShadow", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = (0.0, center_y, 0.004)
+    if hasattr(obj, "visible_shadow"):
+        obj.visible_shadow = False
+
+    mat = bpy.data.materials.new("ContactShadowMat")
+    mat.use_nodes = True
+    if hasattr(mat, "blend_method"):
+        mat.blend_method = "BLEND"
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    mix = nodes.new("ShaderNodeMixShader")
+    transp = nodes.new("ShaderNodeBsdfTransparent")
+    dark = nodes.new("ShaderNodeEmission")
+    dark.inputs["Color"].default_value = (0.015, 0.02, 0.035, 1.0)
+    dark.inputs["Strength"].default_value = 1.0
+
+    tex = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.inputs["Location"].default_value = (-0.5, -0.5, 0.0)
+    mapping.inputs["Scale"].default_value = (2.0, 2.0, 1.0)
+    grad = nodes.new("ShaderNodeTexGradient")
+    grad.gradient_type = "QUADRATIC_SPHERE"
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.05
+    ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp.color_ramp.elements[1].position = 0.92
+    ramp.color_ramp.elements[1].color = (0.58, 0.58, 0.58, 1.0)
+
+    links.new(tex.outputs["Generated"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], grad.inputs["Vector"])
+    links.new(grad.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], mix.inputs["Fac"])
+    links.new(transp.outputs["BSDF"], mix.inputs[1])
+    links.new(dark.outputs["Emission"], mix.inputs[2])
+    links.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+    obj.data.materials.append(mat)
+    return obj
+
+
+def create_vehicle_persp_camera(
+    name: str,
+    dist: float,
+    target_y: float,
+    target_z: float,
+    fov_deg: float = VEHICLE_CAMERA["fov_deg"],
+    elev_deg: float = VEHICLE_CAMERA["elev_deg"],
+):
+    """Dar FOV (30°) ve 20° yukarıdan bakan gerçek perspektifli araç kamerası."""
+    import bpy
+    from mathutils import Vector
+
+    cam_data = bpy.data.cameras.new(name)
+    cam_data.type = "PERSP"
+    cam_data.lens_unit = "FOV"
+    cam_data.angle = math.radians(fov_deg)
+    cam_obj = bpy.data.objects.new(name, cam_data)
+    bpy.context.collection.objects.link(cam_obj)
+    bpy.context.scene.camera = cam_obj
+
+    elev = math.radians(elev_deg)
+    cam_obj.location = (
+        0.0,
+        target_y - dist * math.cos(elev),
+        target_z + dist * math.sin(elev),
+    )
+    direction = Vector((0.0, target_y, target_z)) - cam_obj.location
+    cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    return cam_obj

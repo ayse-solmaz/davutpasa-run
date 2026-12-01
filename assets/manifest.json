@@ -1246,12 +1246,31 @@
       "source": "original (Blender)",
       "placeholder": false,
       "label_slot": {
-        "x": 165,
-        "y": 259,
-        "w": 182,
-        "h": 36
+        "x": 139,
+        "y": 221,
+        "w": 234,
+        "h": 45,
+        "corners": [
+          [
+            139,
+            221
+          ],
+          [
+            373,
+            221
+          ],
+          [
+            371,
+            266
+          ],
+          [
+            141,
+            266
+          ]
+        ]
       },
-      "triangles": 1760
+      "triangles": 2642,
+      "yaw_deg": 0.0
     },
     {
       "key": "veh_bus_ring_front",
@@ -1272,12 +1291,31 @@
       "source": "original (Blender)",
       "placeholder": false,
       "label_slot": {
-        "x": 166,
-        "y": 255,
-        "w": 180,
-        "h": 35
+        "x": 146,
+        "y": 201,
+        "w": 220,
+        "h": 41,
+        "corners": [
+          [
+            146,
+            201
+          ],
+          [
+            366,
+            201
+          ],
+          [
+            365,
+            242
+          ],
+          [
+            147,
+            242
+          ]
+        ]
       },
-      "triangles": 1392
+      "triangles": 2054,
+      "yaw_deg": 0.0
     },
     {
       "key": "veh_metro_m1a_front",
@@ -1298,12 +1336,31 @@
       "source": "original (Blender)",
       "placeholder": false,
       "label_slot": {
-        "x": 157,
-        "y": 269,
-        "w": 198,
-        "h": 30
+        "x": 134,
+        "y": 228,
+        "w": 244,
+        "h": 36,
+        "corners": [
+          [
+            134,
+            228
+          ],
+          [
+            378,
+            228
+          ],
+          [
+            376,
+            264
+          ],
+          [
+            136,
+            264
+          ]
+        ]
       },
-      "triangles": 1068
+      "triangles": 1662,
+      "yaw_deg": 0.0
     },
     {
       "key": "env_tree_01",
@@ -1943,6 +2000,276 @@
         ]
       },
       "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "veh_bus_41at_front_left",
+      "path": "assets/images/vehicles/veh_bus_41at_front_left.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front_left",
+      "label_slot": {
+        "x": 85,
+        "y": 214,
+        "w": 198,
+        "h": 57,
+        "corners": [
+          [
+            85,
+            214
+          ],
+          [
+            283,
+            230
+          ],
+          [
+            283,
+            271
+          ],
+          [
+            87,
+            252
+          ]
+        ]
+      },
+      "triangles": 2642,
+      "yaw_deg": -15.0,
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "veh_bus_41at_front_right",
+      "path": "assets/images/vehicles/veh_bus_41at_front_right.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front_right",
+      "label_slot": {
+        "x": 229,
+        "y": 214,
+        "w": 198,
+        "h": 57,
+        "corners": [
+          [
+            229,
+            230
+          ],
+          [
+            427,
+            214
+          ],
+          [
+            425,
+            252
+          ],
+          [
+            229,
+            271
+          ]
+        ]
+      },
+      "triangles": 2642,
+      "yaw_deg": 15.0,
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "veh_bus_ring_front_left",
+      "path": "assets/images/vehicles/veh_bus_ring_front_left.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front_left",
+      "label_slot": {
+        "x": 101,
+        "y": 199,
+        "w": 188,
+        "h": 53,
+        "corners": [
+          [
+            101,
+            199
+          ],
+          [
+            289,
+            214
+          ],
+          [
+            288,
+            252
+          ],
+          [
+            103,
+            236
+          ]
+        ]
+      },
+      "triangles": 2054,
+      "yaw_deg": -15.0,
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "veh_bus_ring_front_right",
+      "path": "assets/images/vehicles/veh_bus_ring_front_right.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front_right",
+      "label_slot": {
+        "x": 223,
+        "y": 196,
+        "w": 188,
+        "h": 53,
+        "corners": [
+          [
+            223,
+            211
+          ],
+          [
+            411,
+            196
+          ],
+          [
+            409,
+            233
+          ],
+          [
+            224,
+            249
+          ]
+        ]
+      },
+      "triangles": 2054,
+      "yaw_deg": 15.0,
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "veh_metro_m1a_front_left",
+      "path": "assets/images/vehicles/veh_metro_m1a_front_left.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front_left",
+      "label_slot": {
+        "x": 88,
+        "y": 234,
+        "w": 208,
+        "h": 51,
+        "corners": [
+          [
+            88,
+            234
+          ],
+          [
+            296,
+            252
+          ],
+          [
+            295,
+            285
+          ],
+          [
+            90,
+            266
+          ]
+        ]
+      },
+      "triangles": 1662,
+      "yaw_deg": -15.0,
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "veh_metro_m1a_front_right",
+      "path": "assets/images/vehicles/veh_metro_m1a_front_right.png",
+      "type": "image",
+      "category": "vehicles",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          256,
+          512
+        ]
+      },
+      "orientation": "front_right",
+      "label_slot": {
+        "x": 216,
+        "y": 219,
+        "w": 208,
+        "h": 51,
+        "corners": [
+          [
+            216,
+            237
+          ],
+          [
+            424,
+            219
+          ],
+          [
+            422,
+            251
+          ],
+          [
+            217,
+            270
+          ]
+        ]
+      },
+      "triangles": 1662,
+      "yaw_deg": 15.0,
       "source": "original (Blender)",
       "placeholder": false
     }

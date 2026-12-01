@@ -178,7 +178,10 @@ def snap_all_build_bottoms() -> dict[str, Any]:
                 continue
             dy = rc.snap_bottom_to_canvas(png, pad_px=rc.BOTTOM_PAD_PX)
             if cat == "vehicles" and key in veh_meta and dy != 0:
-                veh_meta[key]["label_slot"]["y"] += dy
+                slot = veh_meta[key]["label_slot"]
+                slot["y"] += dy
+                if "corners" in slot:
+                    slot["corners"] = [[cx, cy + dy] for cx, cy in slot["corners"]]
 
     if meta_path.exists():
         meta_path.write_text(json.dumps(veh_meta, indent=2) + "\n", encoding="utf-8")
@@ -219,7 +222,7 @@ def deploy_phase4() -> None:
     manifest["phase"] = "4 (Complete Blender Characters, Vehicles, Custom Env & Foot Alignment)"
     by_key = {item["key"]: item for item in manifest["assets"]}
 
-    # Yeni eklenen dekorlar manifest'te yoksa ekle
+    # Yeni eklenen dekorlar ve yan şerit araç varyantları manifest'te yoksa ekle
     for new_key in ("env_metro_exit", "env_stone_arch"):
         if new_key not in by_key and new_key in deployed_keys:
             rel = f"assets/images/environment/{new_key}.png"
@@ -240,6 +243,29 @@ def deploy_phase4() -> None:
             manifest["assets"].append(entry)
             by_key[new_key] = entry
 
+    for vk in sorted(veh_meta.keys()):
+        if vk not in by_key and vk in deployed_keys:
+            rel = f"assets/images/vehicles/{vk}.png"
+            with Image.open(ROOT / rel) as im:
+                w, h = im.size
+            entry = {
+                "key": vk,
+                "path": rel,
+                "type": "image",
+                "category": "vehicles",
+                "width": w,
+                "height": h,
+                "anchor": {"x": 0.5, "y": 1.0, "px": [w // 2, h]},
+                "orientation": "front_left" if vk.endswith("_left") else ("front_right" if vk.endswith("_right") else "front"),
+                "label_slot": veh_meta[vk]["label_slot"],
+                "triangles": veh_meta[vk]["triangles"],
+                "yaw_deg": veh_meta[vk].get("yaw_deg", 0.0),
+                "source": "original (Blender)",
+                "placeholder": False,
+            }
+            manifest["assets"].append(entry)
+            by_key[vk] = entry
+
     for item in manifest["assets"]:
         key = item["key"]
         if key in deployed_keys:
@@ -256,6 +282,8 @@ def deploy_phase4() -> None:
             if key in veh_meta:
                 item["label_slot"] = veh_meta[key]["label_slot"]
                 item["triangles"] = veh_meta[key]["triangles"]
+                if "yaw_deg" in veh_meta[key]:
+                    item["yaw_deg"] = veh_meta[key]["yaw_deg"]
 
     tmp_m = MANIFEST_PATH.with_suffix(".json.tmp")
     tmp_m.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
