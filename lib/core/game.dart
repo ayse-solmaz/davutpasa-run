@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../assets/asset_registry.dart';
 import '../data/character_defs.dart';
+import '../data/obstacle_defs.dart';
 import '../data/zone_defs.dart';
 import '../entities/collectible.dart';
 import '../entities/environment_prop.dart';
@@ -74,6 +75,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   double _groundTileScrollOffset = 0.0;
   double _distanceUntilNextSideProp = 0.0;
   ZoneId _lastRecordedZoneId = ZoneDefs.orderedZones.first.id;
+  int _debugVehicleShowcaseIndex = -1;
 
   AudioSystem get audioSystem => _audio;
 
@@ -99,8 +101,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     unawaited(_audio.initialize());
     _seedInitialSideProps();
 
-    // Launch directly into the Main Menu.
-    overlays.add(mainMenuOverlayId);
+    // Launch directly into the Main Menu unless a run was already started.
+    if (gameState.isInMenu) {
+      overlays.add(mainMenuOverlayId);
+    }
   }
 
   @override
@@ -213,6 +217,11 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final clampedDt = dt.clamp(0.0, 0.05);
 
     if (gameState.isInMenu || gameState.isPaused) {
+      return;
+    }
+
+    if (kDebugMode && _debugVehicleShowcaseIndex >= 0) {
+      _player.update(clampedDt);
       return;
     }
 
@@ -719,8 +728,37 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _syncProgressionToState();
   }
 
+  /// Debug-only showcase placing one vehicle archetype across all 3 lanes at
+  /// clear viewing distance so all 3 directional sprites and labels can be inspected.
+  void debugCycleVehicleShowcase() {
+    if (!kDebugMode || !gameState.isPlaying) {
+      return;
+    }
+    const showcaseVehicles = [
+      ObstacleDefs.bus41AT,
+      ObstacleDefs.campusRing,
+      ObstacleDefs.metroM1A,
+    ];
+    _debugVehicleShowcaseIndex++;
+    if (_debugVehicleShowcaseIndex >= showcaseVehicles.length) {
+      _debugVehicleShowcaseIndex = -1;
+      _obstacles.clear();
+      return;
+    }
+    final vehicleDef = showcaseVehicles[_debugVehicleShowcaseIndex];
+    _obstacles
+      ..clear()
+      ..addAll([
+        ObstacleEntity(def: vehicleDef, lane: GameConstants.minLane, z: 16.0),
+        ObstacleEntity(def: vehicleDef, lane: GameConstants.centerLane, z: 16.0),
+        ObstacleEntity(def: vehicleDef, lane: GameConstants.maxLane, z: 16.0),
+      ]);
+    _collectibles.clear();
+  }
+
   /// Restarts directly into a fresh run (used by Tekrar Oyna and Play).
   void restartGame({bool playClickSfx = true}) {
+    _debugVehicleShowcaseIndex = -1;
     if (playClickSfx) {
       unawaited(_audio.play(SfxType.uiClick));
     }
@@ -911,6 +949,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
     if (kDebugMode && key == LogicalKeyboardKey.keyG) {
       debugActivateAllPowerUps();
+      return KeyEventResult.handled;
+    }
+    if (kDebugMode && key == LogicalKeyboardKey.keyV) {
+      debugCycleVehicleShowcase();
       return KeyEventResult.handled;
     }
 

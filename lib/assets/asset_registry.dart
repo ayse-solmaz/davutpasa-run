@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
@@ -17,6 +19,7 @@ class ManifestAssetMeta {
     required this.width,
     required this.height,
     this.labelSlot,
+    this.labelSlotCorners,
   });
 
   final String key;
@@ -26,8 +29,11 @@ class ManifestAssetMeta {
   final double width;
   final double height;
 
-  /// Optional destination sign rectangle in source image pixel coordinates.
+  /// Optional destination sign bounding rect in source image pixel coordinates.
   final Rect? labelSlot;
+
+  /// Optional perspective quad corners `[TL, TR, BR, BL]` in source image pixels.
+  final List<Offset>? labelSlotCorners;
 }
 
 /// Metadata parsed from an animation entry in `assets/manifest.json`.
@@ -110,6 +116,7 @@ class AssetRegistry {
           }
 
           Rect? labelSlot;
+          List<Offset>? labelSlotCorners;
           final slotMap = item['label_slot'];
           if (slotMap is Map<String, dynamic>) {
             final sx = (slotMap['x'] as num?)?.toDouble();
@@ -119,6 +126,7 @@ class AssetRegistry {
             if (sx != null && sy != null && sw != null && sh != null) {
               labelSlot = Rect.fromLTWH(sx, sy, sw, sh);
             }
+            labelSlotCorners = parseLabelSlotCorners(slotMap['corners']);
           }
 
           final meta = ManifestAssetMeta(
@@ -131,6 +139,7 @@ class AssetRegistry {
             height: (item['height'] as num?)?.toDouble() ??
                 GameConstants.spriteRefCanvasSmall,
             labelSlot: labelSlot,
+            labelSlotCorners: labelSlotCorners,
           );
           _assetMeta[key] = meta;
 
@@ -148,9 +157,99 @@ class AssetRegistry {
     }
   }
 
+  /// Parses `label_slot.corners` (`[[x0,y0], [x1,y1], [x2,y2], [x3,y3]]`) into
+  /// 4 [Offset] points ordered clockwise `[TL, TR, BR, BL]`. Returns null if invalid.
+  static List<Offset>? parseLabelSlotCorners(Object? rawCorners) {
+    if (rawCorners is! List || rawCorners.length != 4) {
+      return null;
+    }
+    final parsed = <Offset>[];
+    for (final pt in rawCorners) {
+      if (pt is! List || pt.length < 2) {
+        return null;
+      }
+      final x = (pt[0] as num?)?.toDouble();
+      final y = (pt[1] as num?)?.toDouble();
+      if (x == null || y == null) {
+        return null;
+      }
+      parsed.add(Offset(x, y));
+    }
+    return parsed;
+  }
+
+  /// Computes a column-major 4x4 projective homography matrix mapping the
+  /// rectangle `(0, 0) -> (srcWidth, 0) -> (srcWidth, srcHeight) -> (0, srcHeight)`
+  /// onto the 4 screen-space quad corners `[TL, TR, BR, BL]`.
+  ///
+  /// Returns null if the quad is degenerate.
+  static Float64List? computeQuadHomography({
+    required double srcWidth,
+    required double srcHeight,
+    required List<Offset> dstCorners,
+  }) {
+    if (srcWidth <= 0.0 || srcHeight <= 0.0 || dstCorners.length != 4) {
+      return null;
+    }
+
+    final x0 = dstCorners[0].dx;
+    final y0 = dstCorners[0].dy;
+    final x1 = dstCorners[1].dx;
+    final y1 = dstCorners[1].dy;
+    final x2 = dstCorners[2].dx;
+    final y2 = dstCorners[2].dy;
+    final x3 = dstCorners[3].dx;
+    final y3 = dstCorners[3].dy;
+
+    final dx1 = x1 - x2;
+    final dy1 = y1 - y2;
+    final dx2 = x3 - x2;
+    final dy2 = y3 - y2;
+    final dx3 = x0 - x1 + x2 - x3;
+    final dy3 = y0 - y1 + y2 - y3;
+
+    final det = dx1 * dy2 - dx2 * dy1;
+    if (det.abs() < 1e-6) {
+      return null;
+    }
+
+    final g = (dx3 * dy2 - dx2 * dy3) / det;
+    final h = (dx1 * dy3 - dx3 * dy1) / det;
+    final a = x1 - x0 + g * x1;
+    final b = x3 - x0 + h * x3;
+    final c = x0;
+    final d = y1 - y0 + g * y1;
+    final e = y3 - y0 + h * y3;
+    final f = y0;
+
+    return Float64List.fromList([
+      a / srcWidth,
+      d / srcWidth,
+      0.0,
+      g / srcWidth,
+      b / srcHeight,
+      e / srcHeight,
+      0.0,
+      h / srcHeight,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      c,
+      f,
+      0.0,
+      1.0,
+    ]);
+  }
+
   /// Registers a sprite manually under [key].
   void register(String key, Sprite sprite) {
     _sprites[key] = sprite;
+  }
+
+  /// Registers asset metadata manually under [key] (useful for unit tests).
+  void registerMeta(ManifestAssetMeta meta) {
+    _assetMeta[meta.key] = meta;
   }
 
   /// Returns the loaded sprite for [key], or null if unavailable.
@@ -246,7 +345,8 @@ class AssetRegistry {
   }
 
   /// Renders a vehicle destination label ("41AT", "RİNG", "M1A") inside the
-  /// manifest-defined `label_slot` scaled to [renderedBounds].
+  /// manifest-defined perspective `label_slot.corners` quad using a projective
+  /// homography, falling back to flat `x, y, w, h` rect when `corners` is absent.
   void renderVehicleLabelSlot({
     required Canvas canvas,
     required String assetKey,
@@ -255,25 +355,93 @@ class AssetRegistry {
     required double scale,
   }) {
     final meta = _assetMeta[assetKey];
-    final slot = meta?.labelSlot;
-    if (meta == null || slot == null || meta.width <= 0 || meta.height <= 0) {
+    if (meta == null || meta.width <= 0 || meta.height <= 0) {
       return;
     }
 
     final scaleX = renderedBounds.width / meta.width;
     final scaleY = renderedBounds.height / meta.height;
+
+    final rawCorners = meta.labelSlotCorners;
+    if (rawCorners != null && rawCorners.length == 4) {
+      final dstCorners = [
+        for (final pt in rawCorners)
+          Offset(
+            renderedBounds.left + pt.dx * scaleX,
+            renderedBounds.top + pt.dy * scaleY,
+          ),
+      ];
+
+      final topWidth = (dstCorners[1] - dstCorners[0]).distance;
+      final leftHeight = (dstCorners[3] - dstCorners[0]).distance;
+      final rightHeight = (dstCorners[2] - dstCorners[1]).distance;
+      final avgHeight = (leftHeight + rightHeight) * 0.5;
+
+      if (topWidth < 10.0 || avgHeight < 3.5) {
+        return;
+      }
+
+      // Render in a high-resolution canonical label coordinate space, then warp
+      // cleanly into the 4-corner perspective quad via projective homography.
+      const canonicalHeight = 48.0;
+      final aspect = (topWidth / math.max(1.0, avgHeight)).clamp(1.2, 8.0);
+      final canonicalWidth = canonicalHeight * aspect;
+
+      final homography = computeQuadHomography(
+        srcWidth: canonicalWidth,
+        srcHeight: canonicalHeight,
+        dstCorners: dstCorners,
+      );
+      if (homography != null) {
+        canvas.save();
+        canvas.transform(homography);
+
+        final panelRect = Rect.fromLTWH(0, 0, canonicalWidth, canonicalHeight);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(panelRect, const Radius.circular(6.0)),
+          Paint()..color = const Color(0xD90F172A),
+        );
+
+        final textPainter = TextPainter(
+          text: TextSpan(
+            text: labelText,
+            style: const TextStyle(
+              color: Color(0xFFFEF08A),
+              fontSize: 32.0,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.4,
+            ),
+          ),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout(maxWidth: canonicalWidth - 8.0);
+
+        final textOffset = Offset(
+          (canonicalWidth - textPainter.width) * 0.5,
+          (canonicalHeight - textPainter.height) * 0.5,
+        );
+        textPainter.paint(canvas, textOffset);
+        canvas.restore();
+        return;
+      }
+    }
+
+    // Fallback: flat x, y, w, h bounding rectangle when corners are absent.
+    final slot = meta.labelSlot;
+    if (slot == null) {
+      return;
+    }
     final slotRect = Rect.fromLTWH(
       renderedBounds.left + slot.left * scaleX,
       renderedBounds.top + slot.top * scaleY,
       slot.width * scaleX,
       slot.height * scaleY,
     );
-
     if (slotRect.width < 10.0 || slotRect.height < 3.5) {
       return;
     }
 
-    // Dark LED sign backing ensures high contrast on both light (41AT) and dark vehicles.
     final pillRadius = Radius.circular((3.0 * scale).clamp(1.0, 5.0));
     canvas.drawRRect(
       RRect.fromRectAndRadius(slotRect, pillRadius),

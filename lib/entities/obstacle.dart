@@ -12,14 +12,47 @@ class ObstacleEntity {
     required this.def,
     required this.lane,
     required this.z,
-  });
+  }) : preferredAssetKey = preferredAssetKeyForLane(def: def, lane: lane);
 
   final ObstacleDef def;
   final int lane;
   double z;
 
+  /// Lane-specific asset key chosen once at spawn time and kept fixed for the
+  /// obstacle's lifetime (never changes when the player switches lanes).
+  final String preferredAssetKey;
+
   /// Tracks whether jumping over this LOW_JUMP obstacle has already been counted.
   bool jumpedOverCounted = false;
+
+  /// Computes the preferred directional asset key for a vehicle spawned in [lane]:
+  /// - left lane (-1) -> `*_front_left`
+  /// - center lane (0) -> `*_front`
+  /// - right lane (+1) -> `*_front_right`
+  static String preferredAssetKeyForLane({
+    required ObstacleDef def,
+    required int lane,
+  }) {
+    if (!def.isMovingVehicle || !def.assetKey.endsWith('_front')) {
+      return def.assetKey;
+    }
+    if (lane < 0) {
+      return '${def.assetKey}_left';
+    }
+    if (lane > 0) {
+      return '${def.assetKey}_right';
+    }
+    return def.assetKey;
+  }
+
+  /// Resolves the effective asset key using [assets]: tries [preferredAssetKey],
+  /// falls back to [def.assetKey] (`*_front`), and finally primitive placeholder.
+  String resolveAssetKey(AssetRegistry assets) {
+    if (assets.hasSprite(preferredAssetKey)) {
+      return preferredAssetKey;
+    }
+    return def.assetKey;
+  }
 
   /// Effective approach speed toward the player for this obstacle.
   double approachSpeedFor(double worldSpeed) {
@@ -49,7 +82,8 @@ class ObstacleEntity {
       jumpHeight: 0.0,
     );
     final s = basePoint.scale;
-    final hasSprite = assets.hasSprite(def.assetKey);
+    final activeAssetKey = resolveAssetKey(assets);
+    final hasSprite = assets.hasSprite(activeAssetKey);
     final shadowBaseWidth = hasSprite ? def.spriteWidth * 0.72 : def.width * 0.95;
     final clearance = def.clearanceY * s;
 
@@ -91,7 +125,7 @@ class ObstacleEntity {
     final anchorY = basePoint.screenY - clearance;
     final renderedBounds = assets.renderAnchoredEntity(
       canvas: canvas,
-      assetKey: def.assetKey,
+      assetKey: activeAssetKey,
       anchorX: basePoint.screenX,
       anchorY: anchorY,
       spriteWidth: def.spriteWidth,
@@ -105,11 +139,11 @@ class ObstacleEntity {
       cornerRadius: def.isMovingVehicle ? 10.0 : 6.0,
     );
 
-    // Stamp vehicle destination label ("41AT", "RİNG", "M1A") into manifest label_slot.
+    // Stamp perspective-warped vehicle destination label ("41AT", "RİNG", "M1A").
     if (hasSprite && def.vehicleSlotLabel != null) {
       assets.renderVehicleLabelSlot(
         canvas: canvas,
-        assetKey: def.assetKey,
+        assetKey: activeAssetKey,
         renderedBounds: renderedBounds,
         labelText: def.vehicleSlotLabel!,
         scale: s,
