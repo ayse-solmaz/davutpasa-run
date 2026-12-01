@@ -5,7 +5,7 @@ import 'core/constants.dart';
 import 'core/game.dart';
 import 'ui/character_select.dart';
 import 'ui/game_over.dart';
-import 'ui/hud.dart';
+import 'ui/hud/hud_overlay.dart';
 import 'ui/main_menu.dart';
 import 'ui/pause_menu.dart';
 import 'ui/zone_banner.dart';
