@@ -77,10 +77,6 @@ class AssetRegistry {
           if (value is! Map<String, dynamic>) {
             continue;
           }
-          // Skip Phase 3+ binbin animations during Phase 2.
-          if (value['animation'] == 'binbin') {
-            continue;
-          }
           final rawFrames = value['frames'];
           if (rawFrames is! List) {
             continue;

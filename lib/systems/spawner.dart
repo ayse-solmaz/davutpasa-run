@@ -3,9 +3,24 @@ import 'dart:math' as math;
 import '../core/constants.dart';
 import '../data/obstacle_defs.dart';
 import '../data/zone_defs.dart';
+import '../entities/collectible.dart';
 import '../entities/obstacle.dart';
 
-/// Spawns obstacle rows while strictly guaranteeing playability:
+/// Combined row output returned by [FairSpawner.updateBatch].
+class SpawnBatch {
+  const SpawnBatch({
+    this.obstacles = const [],
+    this.collectibles = const [],
+  });
+
+  final List<ObstacleEntity> obstacles;
+  final List<CollectibleEntity> collectibles;
+
+  bool get isEmpty => obstacles.isEmpty && collectibles.isEmpty;
+}
+
+/// Spawns obstacle rows and non-overlapping collectible formations while strictly
+/// guaranteeing playability:
 /// 1. No row ever has all 3 lanes impassable (at least 1 passable lane).
 /// 2. Transitions between consecutive rows' passable lanes are always
 ///    physically reachable given the current speed and lane-switch duration.
@@ -13,6 +28,8 @@ import '../entities/obstacle.dart';
 ///    an impossible jump/slide combo within insufficient recovery distance.
 /// 4. Faster oncoming vehicles receive extra spacing and never stack onto
 ///    slower static obstacles in the same lane.
+/// 5. Club Logo straight lines and jump arcs, BinBin, and 21co collectibles
+///    never overlap obstacles and are always physically reachable.
 class FairSpawner {
   FairSpawner({
     math.Random? random,
@@ -47,21 +64,40 @@ class FairSpawner {
     GameConstants.maxLane: false,
   };
 
-  /// Advances spawn distance and returns newly spawned obstacles for this tick.
+  /// Backward-compatible API returning only newly spawned obstacles.
   List<ObstacleEntity> update({
+    required double deltaDistance,
+    required double currentSpeed,
+    ZoneDef? zone,
+  }) {
+    return updateBatch(
+      deltaDistance: deltaDistance,
+      currentSpeed: currentSpeed,
+      zone: zone,
+    ).obstacles;
+  }
+
+  /// Advances spawn distance and returns newly spawned obstacles + collectibles.
+  SpawnBatch updateBatch({
     required double deltaDistance,
     required double currentSpeed,
     ZoneDef? zone,
   }) {
     _distanceUntilNextSpawn -= deltaDistance;
     if (_distanceUntilNextSpawn > 0.0) {
-      return const [];
+      return const SpawnBatch();
     }
 
-    final spawned = _spawnRow(currentSpeed, zone);
-    _lastRowSpacingZ = _computeNextRowSpacing(currentSpeed, spawned);
-    _distanceUntilNextSpawn = _lastRowSpacingZ;
-    return spawned;
+    final obstacles = _spawnRow(currentSpeed, zone);
+    final nextSpacing = _computeNextRowSpacing(currentSpeed, obstacles);
+    final collectibles = _spawnCollectiblesForRow(
+      rowObstacles: obstacles,
+      rowSpacingZ: nextSpacing,
+    );
+
+    _lastRowSpacingZ = nextSpacing;
+    _distanceUntilNextSpawn = nextSpacing;
+    return SpawnBatch(obstacles: obstacles, collectibles: collectibles);
   }
 
   List<ObstacleEntity> _spawnRow(double currentSpeed, ZoneDef? zone) {
@@ -107,8 +143,6 @@ class FairSpawner {
     };
 
     if (obstacleCount == 3) {
-      // guaranteedSafeLane may only receive a passable (lowJump/highDuck)
-      // obstacle that does not conflict with the previous row's vertical action.
       final safeDef = _pickSafeActionDef(
         lane: guaranteedSafeLane,
         zone: zone,
@@ -142,7 +176,6 @@ class FairSpawner {
         }
       }
     } else {
-      // guaranteedSafeLane remains completely open.
       for (var i = 0; i < obstacleCount && i < otherLanes.length; i++) {
         final lane = otherLanes[i];
         final def = _pickDefForLane(
@@ -173,6 +206,141 @@ class FairSpawner {
       ..addAll(nextLaneWasStatic);
 
     return rowObstacles;
+  }
+
+  /// Generates non-overlapping Club Logo lines/arcs and rare power-ups on
+  /// guaranteed-safe lanes for [rowObstacles].
+  List<CollectibleEntity> _spawnCollectiblesForRow({
+    required List<ObstacleEntity> rowObstacles,
+    required double rowSpacingZ,
+  }) {
+    final collectibles = <CollectibleEntity>[];
+    final occupiedByLane = <int, ObstacleEntity>{
+      for (final o in rowObstacles) o.lane: o,
+    };
+    final openLanes = _allLanes
+        .where((lane) => !occupiedByLane.containsKey(lane))
+        .toList();
+    final lowJumpLanes = rowObstacles
+        .where((o) => o.def.heightType == ObstacleHeightType.lowJump)
+        .map((o) => o.lane)
+        .toList();
+
+    final usedCollectibleLanes = <int>{};
+
+    // 1. Spawn Club Logo formation (jump arc over a LOW_JUMP lane, or straight line on an open lane).
+    if (_random.nextDouble() < GameConstants.clubLogoSpawnChance) {
+      final preferArc =
+          _random.nextDouble() < GameConstants.clubLogoJumpArcChance;
+
+      if (preferArc && lowJumpLanes.isNotEmpty) {
+        final arcLane = lowJumpLanes[_random.nextInt(lowJumpLanes.length)];
+        usedCollectibleLanes.add(arcLane);
+        _addJumpArcLogos(
+          out: collectibles,
+          lane: arcLane,
+          centerZ: GameConstants.spawnZ,
+        );
+      } else if (openLanes.isNotEmpty) {
+        final lineLane = openLanes[_random.nextInt(openLanes.length)];
+        usedCollectibleLanes.add(lineLane);
+        if (preferArc) {
+          _addJumpArcLogos(
+            out: collectibles,
+            lane: lineLane,
+            centerZ: GameConstants.spawnZ,
+          );
+        } else {
+          _addStraightLineLogos(
+            out: collectibles,
+            lane: lineLane,
+            startZ: GameConstants.spawnZ - GameConstants.clubLogoSpacingZ,
+            maxSpanZ: rowSpacingZ * 0.6,
+          );
+        }
+      }
+    }
+
+    // 2. Spawn rare BinBin or 21co Coffee on a completely open, unused lane.
+    final remainingOpenLanes = openLanes
+        .where((lane) => !usedCollectibleLanes.contains(lane))
+        .toList();
+    if (remainingOpenLanes.isNotEmpty) {
+      final powerupRoll = _random.nextDouble();
+      if (powerupRoll < GameConstants.binbinMapSpawnChance) {
+        final lane =
+            remainingOpenLanes[_random.nextInt(remainingOpenLanes.length)];
+        collectibles.add(
+          CollectibleEntity(
+            type: CollectibleType.binbin,
+            lane: lane,
+            z: GameConstants.spawnZ,
+          ),
+        );
+      } else if (powerupRoll <
+          GameConstants.binbinMapSpawnChance +
+              GameConstants.coffeeMapSpawnChance) {
+        final lane =
+            remainingOpenLanes[_random.nextInt(remainingOpenLanes.length)];
+        collectibles.add(
+          CollectibleEntity(
+            type: CollectibleType.coffee21co,
+            lane: lane,
+            z: GameConstants.spawnZ,
+          ),
+        );
+      }
+    }
+
+    return collectibles;
+  }
+
+  void _addStraightLineLogos({
+    required List<CollectibleEntity> out,
+    required int lane,
+    required double startZ,
+    required double maxSpanZ,
+  }) {
+    final maxBySpace =
+        (maxSpanZ / GameConstants.clubLogoSpacingZ).floor().clamp(
+              GameConstants.clubLogoLineMinCount,
+              GameConstants.clubLogoLineMaxCount,
+            );
+    final range = math.max(1, maxBySpace - GameConstants.clubLogoLineMinCount + 1);
+    final count = GameConstants.clubLogoLineMinCount + _random.nextInt(range);
+    for (var i = 0; i < count; i++) {
+      out.add(
+        CollectibleEntity(
+          type: CollectibleType.clubLogo,
+          lane: lane,
+          z: startZ + i * GameConstants.clubLogoSpacingZ,
+          jumpHeight: 0.0,
+        ),
+      );
+    }
+  }
+
+  void _addJumpArcLogos({
+    required List<CollectibleEntity> out,
+    required int lane,
+    required double centerZ,
+  }) {
+    const count = GameConstants.clubLogoArcCount;
+    const half = (count - 1) / 2.0;
+    for (var i = 0; i < count; i++) {
+      final normalized = (i - half) / half; // -1.0 .. 1.0
+      final parabola = 1.0 - normalized * normalized; // 0 .. 1 .. 0
+      final height = parabola * GameConstants.clubLogoArcPeakHeight;
+      final zOffset = (i - half) * GameConstants.clubLogoSpacingZ;
+      out.add(
+        CollectibleEntity(
+          type: CollectibleType.clubLogo,
+          lane: lane,
+          z: centerZ + zOffset,
+          jumpHeight: height,
+        ),
+      );
+    }
   }
 
   List<ObstacleDef> _candidatePool(ZoneDef? zone) {
@@ -206,7 +374,8 @@ class FairSpawner {
       if (def.heightType == ObstacleHeightType.highBlock) {
         return false;
       }
-      if (!allowOppositeCombo && _isOppositeVerticalAction(prevType, def.heightType)) {
+      if (!allowOppositeCombo &&
+          _isOppositeVerticalAction(prevType, def.heightType)) {
         return false;
       }
       return true;
@@ -231,8 +400,6 @@ class FairSpawner {
           _isOppositeVerticalAction(prevType, def.heightType)) {
         return false;
       }
-      // Prevent a faster moving vehicle from overtaking a slower static
-      // obstacle spawned directly ahead in the same lane.
       if (def.isMovingVehicle && prevWasStatic) {
         return false;
       }

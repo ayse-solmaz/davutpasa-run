@@ -18,6 +18,9 @@ class ObstacleEntity {
   final int lane;
   double z;
 
+  /// Tracks whether jumping over this LOW_JUMP obstacle has already been counted.
+  bool jumpedOverCounted = false;
+
   /// Effective approach speed toward the player for this obstacle.
   double approachSpeedFor(double worldSpeed) {
     if (!def.isMovingVehicle) {

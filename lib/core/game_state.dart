@@ -1,20 +1,41 @@
 import 'package:flutter/material.dart';
 
 import '../data/zone_defs.dart';
+import '../systems/mission_system.dart';
 import 'constants.dart';
 
 /// Current lifecycle phase of a run.
 enum GamePhase {
   playing,
+  paused,
   gameOver,
 }
 
-/// Observable runtime state for the active run.
+/// Observable runtime state for the active run and HUD/overlays.
 class GameState extends ChangeNotifier {
   GamePhase _phase = GamePhase.playing;
   double _distance = 0.0;
+  double _accumulatedScore = 0.0;
   double _speed = GameConstants.baseSpeed;
   String? _lastHitObstacleLabel;
+
+  int _runLogos = 0;
+  int _walletLogos = 0;
+  int _highScore = 0;
+  int _permanentMultiplier = GameConstants.initialPermanentMultiplier;
+  int _activeMultiplier = GameConstants.initialPermanentMultiplier;
+  int _multiplierGainedThisRun = 0;
+
+  int _binbinInventory = GameConstants.binbinStartingInventory;
+  bool _isBinbinActive = false;
+  double _binbinProgress = 0.0;
+  double _binbinRemaining = 0.0;
+  bool _isCoffeeActive = false;
+  double _coffeeProgress = 0.0;
+  double _coffeeRemaining = 0.0;
+
+  double _startMissionsRemaining = GameConstants.startMissionPanelDuration;
+  List<MissionProgress> _activeMissions = const [];
 
   String _currentZoneName = ZoneDefs.orderedZones.first.name;
   String _currentZoneSubtitle = ZoneDefs.orderedZones.first.subtitle;
@@ -27,13 +48,32 @@ class GameState extends ChangeNotifier {
 
   GamePhase get phase => _phase;
   bool get isPlaying => _phase == GamePhase.playing;
+  bool get isPaused => _phase == GamePhase.paused;
   bool get isGameOver => _phase == GamePhase.gameOver;
 
   double get distance => _distance;
   int get distanceMeters => _distance.floor();
-  int get score => (_distance * GameConstants.scorePerMeter).floor();
+  int get score => _accumulatedScore.floor();
   double get speed => _speed;
   String? get lastHitObstacleLabel => _lastHitObstacleLabel;
+
+  int get runLogos => _runLogos;
+  int get walletLogos => _walletLogos;
+  int get highScore => _highScore;
+  int get permanentMultiplier => _permanentMultiplier;
+  int get activeMultiplier => _activeMultiplier;
+  int get multiplierGainedThisRun => _multiplierGainedThisRun;
+
+  int get binbinInventory => _binbinInventory;
+  bool get isBinbinActive => _isBinbinActive;
+  double get binbinProgress => _binbinProgress;
+  double get binbinRemaining => _binbinRemaining;
+  bool get isCoffeeActive => _isCoffeeActive;
+  double get coffeeProgress => _coffeeProgress;
+  double get coffeeRemaining => _coffeeRemaining;
+
+  bool get showStartMissions => _startMissionsRemaining > 0.0 && isPlaying;
+  List<MissionProgress> get activeMissions => _activeMissions;
 
   String get currentZoneName => _currentZoneName;
   String get currentZoneSubtitle => _currentZoneSubtitle;
@@ -45,10 +85,76 @@ class GameState extends ChangeNotifier {
   double get bannerOpacity => _bannerOpacity;
   bool get isBannerVisible => _bannerOpacity > 0.0;
 
-  /// Advances distance, speed, and zone HUD/banner snapshot during an active run.
+  /// Applies persisted save values on startup.
+  void applyLoadedSave({
+    required int walletLogos,
+    required int highScore,
+    required int permanentMultiplier,
+    required int binbinInventory,
+    required List<MissionProgress> missions,
+  }) {
+    _walletLogos = walletLogos;
+    _highScore = highScore;
+    _permanentMultiplier = permanentMultiplier;
+    _activeMultiplier = permanentMultiplier;
+    _binbinInventory = binbinInventory;
+    _activeMissions = List<MissionProgress>.of(missions);
+    notifyListeners();
+  }
+
+  /// Adds bonus score (e.g. from collecting Club Logos) multiplied by active multiplier.
+  void addBonusScore(int basePoints) {
+    if (!isPlaying || basePoints <= 0) {
+      return;
+    }
+    _accumulatedScore += basePoints * _activeMultiplier;
+    if (score > _highScore) {
+      _highScore = score;
+    }
+    notifyListeners();
+  }
+
+  /// Records a collected club logo in both session counter and persistent wallet.
+  void recordLogoPickup() {
+    _runLogos += 1;
+    _walletLogos += 1;
+    addBonusScore(GameConstants.clubLogoBaseScore);
+  }
+
+  /// Syncs mission, multiplier, and power-up HUD snapshot.
+  void syncProgression({
+    required int permanentMultiplier,
+    required int activeMultiplier,
+    required int multiplierGainedThisRun,
+    required int binbinInventory,
+    required bool isBinbinActive,
+    required double binbinProgress,
+    required double binbinRemaining,
+    required bool isCoffeeActive,
+    required double coffeeProgress,
+    required double coffeeRemaining,
+    required List<MissionProgress> missions,
+  }) {
+    _permanentMultiplier = permanentMultiplier;
+    _activeMultiplier = activeMultiplier;
+    _multiplierGainedThisRun = multiplierGainedThisRun;
+    _binbinInventory = binbinInventory;
+    _isBinbinActive = isBinbinActive;
+    _binbinProgress = binbinProgress;
+    _binbinRemaining = binbinRemaining;
+    _isCoffeeActive = isCoffeeActive;
+    _coffeeProgress = coffeeProgress;
+    _coffeeRemaining = coffeeRemaining;
+    _activeMissions = List<MissionProgress>.of(missions);
+    notifyListeners();
+  }
+
+  /// Advances distance, weighted score, speed, and zone HUD/banner snapshot.
   void advance({
     required double deltaDistance,
+    required double dt,
     required double currentSpeed,
+    required int activeMultiplier,
     required String zoneName,
     required String zoneSubtitle,
     required Color zoneAccent,
@@ -61,6 +167,12 @@ class GameState extends ChangeNotifier {
       return;
     }
     _distance += deltaDistance;
+    _activeMultiplier = activeMultiplier;
+    _accumulatedScore +=
+        deltaDistance * GameConstants.scorePerMeter * _activeMultiplier;
+    if (score > _highScore) {
+      _highScore = score;
+    }
     _speed = currentSpeed;
     _currentZoneName = zoneName;
     _currentZoneSubtitle = zoneSubtitle;
@@ -69,6 +181,30 @@ class GameState extends ChangeNotifier {
     _bannerTitle = bannerTitle;
     _bannerSubtitle = bannerSubtitle;
     _bannerOpacity = bannerOpacity;
+    if (_startMissionsRemaining > 0.0) {
+      _startMissionsRemaining = (_startMissionsRemaining - dt).clamp(
+        0.0,
+        GameConstants.startMissionPanelDuration,
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Pauses an active run.
+  void pause() {
+    if (!isPlaying) {
+      return;
+    }
+    _phase = GamePhase.paused;
+    notifyListeners();
+  }
+
+  /// Resumes a paused run.
+  void resume() {
+    if (!isPaused) {
+      return;
+    }
+    _phase = GamePhase.playing;
     notifyListeners();
   }
 
@@ -80,15 +216,39 @@ class GameState extends ChangeNotifier {
     _phase = GamePhase.gameOver;
     _lastHitObstacleLabel = hitObstacleLabel;
     _bannerOpacity = 0.0;
+    _startMissionsRemaining = 0.0;
+    if (score > _highScore) {
+      _highScore = score;
+    }
     notifyListeners();
   }
 
-  /// Resets all run metrics for a fresh run.
-  void reset() {
+  /// Resets run-scoped metrics while preserving persistent wallet, highScore,
+  /// permanentMultiplier, and binbinInventory.
+  void resetRun({
+    required int permanentMultiplier,
+    required int binbinInventory,
+    required List<MissionProgress> missions,
+  }) {
     _phase = GamePhase.playing;
     _distance = 0.0;
+    _accumulatedScore = 0.0;
     _speed = GameConstants.baseSpeed;
     _lastHitObstacleLabel = null;
+    _runLogos = 0;
+    _permanentMultiplier = permanentMultiplier;
+    _activeMultiplier = permanentMultiplier;
+    _multiplierGainedThisRun = 0;
+    _binbinInventory = binbinInventory;
+    _isBinbinActive = false;
+    _binbinProgress = 0.0;
+    _binbinRemaining = 0.0;
+    _isCoffeeActive = false;
+    _coffeeProgress = 0.0;
+    _coffeeRemaining = 0.0;
+    _startMissionsRemaining = GameConstants.startMissionPanelDuration;
+    _activeMissions = List<MissionProgress>.of(missions);
+
     final startZone = ZoneDefs.orderedZones.first;
     _currentZoneName = startZone.name;
     _currentZoneSubtitle = startZone.subtitle;

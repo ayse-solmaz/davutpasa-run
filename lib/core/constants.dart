@@ -13,12 +13,25 @@ abstract final class GameConstants {
   static const double envLowSpriteBaseSize = 92.0;
   static const double envTallSpriteBaseWidth = 110.0;
   static const double envTallSpriteBaseHeight = 220.0;
+  static const double collectibleSpriteBaseSize = 68.0;
 
-  // Player animation keys from assets/manifest.json (Phase 2: no binbin)
+  // Player animation keys from assets/manifest.json
   static const String playerAnimRunKey = 'char_01_run';
   static const String playerAnimJumpKey = 'char_01_jump';
   static const String playerAnimSlideKey = 'char_01_slide';
   static const String playerAnimHitKey = 'char_01_hit';
+  static const String playerAnimBinbinKey = 'char_01_binbin';
+
+  // Collectible & UI sprite keys from assets/manifest.json
+  static const String collectibleLogoKey = 'col_club_logo';
+  static const String collectibleBinbinKey = 'col_binbin';
+  static const String collectibleCoffeeKey = 'col_21co';
+  static const String uiBtnPauseKey = 'ui_btn_pause';
+  static const String uiBtnPlayKey = 'ui_btn_play';
+  static const String uiIconLogoKey = 'ui_icon_logo';
+  static const String uiIconBinbinKey = 'ui_icon_binbin';
+  static const String uiIconCoffeeKey = 'ui_icon_21co';
+  static const String uiIconMissionKey = 'ui_icon_mission';
 
   // Perspective projection constants
   static const double focal = 18.0;
@@ -79,6 +92,35 @@ abstract final class GameConstants {
   static const double sidePropSpawnZ = 150.0;
   static const double sidePropDespawnZ = -10.0;
 
+  // Collectibles & Power-ups balance constants (Phase 3)
+  static const int clubLogoBaseScore = 25;
+  static const int clubLogoLineMinCount = 3;
+  static const int clubLogoLineMaxCount = 5;
+  static const double clubLogoSpacingZ = 3.8;
+  static const int clubLogoArcCount = 5;
+  static const double clubLogoArcPeakHeight = 102.0;
+  static const double clubLogoSpawnChance = 0.70;
+  static const double clubLogoJumpArcChance = 0.40;
+  static const double binbinMapSpawnChance = 0.08;
+  static const double coffeeMapSpawnChance = 0.10;
+  static const double collectiblePickupDepth = 3.2;
+  static const double collectiblePickupLaneThreshold = 0.52;
+  static const double collectiblePickupHeightTolerance = 62.0;
+
+  static const int binbinStartingInventory = 1;
+  static const double binbinDurationSeconds = 10.0;
+  static const double binbinActivationInvulnerabilitySeconds = 0.8;
+  static const double binbinPostBreakInvulnerabilitySeconds = 1.0;
+
+  static const double coffeeDurationSeconds = 7.0;
+  static const double coffeeSpeedMultiplier = 1.28;
+  static const int coffeeScoreMultiplier = 2;
+
+  // Missions & progression constants (Phase 3)
+  static const int activeMissionCount = 3;
+  static const int initialPermanentMultiplier = 1;
+  static const double startMissionPanelDuration = 3.5;
+
   // Spawner & fairness constants
   static const double initialSpawnDelayZ = 42.0;
   static const double minRowSpacingZ = 22.0;
@@ -115,6 +157,7 @@ abstract final class GameConstants {
   static const Color laneLineColor = Color(0xFFDCE2EC);
   static const Color playerColor = Color(0xFF2563EB);
   static const Color playerSlideColor = Color(0xFF1D4ED8);
+  static const Color playerBinbinColor = Color(0xFF10B981);
   static const Color playerBorderColor = Color(0xFFDBEAFE);
 
   // User-facing Turkish strings
@@ -123,13 +166,27 @@ abstract final class GameConstants {
   static const String hudScoreLabel = 'SKOR';
   static const String hudDistanceLabel = 'MESAFE';
   static const String hudZoneLabel = 'BÖLGE';
+  static const String hudMultiplierLabel = 'ÇARPAN';
+  static const String hudLogoLabel = 'LOGO';
+  static const String hudBinbinLabel = 'BinBin';
   static const String hudControlsHint =
-      'Kaydır veya A/D • W/↑ Zıpla • S/↓ Kay';
-  static const String debugSkipZoneLabel = '+400m Bölge Atla';
+      'Kaydır / A-D • W/↑ Zıpla • S/↓ Kay • Çift Tık / Space: BinBin';
+  static const String debugSkipZoneLabel = '+400m';
+  static const String debugPowerupsLabel = 'Güç Test';
+  static const String powerupBinbinLabel = 'BinBin Kalkan';
+  static const String powerupCoffeeLabel = '21co Kahve (2x)';
+  static const String pauseTitle = 'Oyun Duraklatıldı';
+  static const String pauseResume = 'Devam Et';
+  static const String pauseRestart = 'Yeniden Başla';
+  static const String missionsTitle = 'Aktif Görevler';
   static const String gameOverTitle = 'Oyun Bitti';
   static const String gameOverScoreLabel = 'Toplam Skor';
+  static const String gameOverHighScoreLabel = 'Rekor';
   static const String gameOverDistanceLabel = 'Kat Edilen Mesafe';
   static const String gameOverZoneLabel = 'Ulaşılan Bölge';
+  static const String gameOverLogosLabel = 'Toplanan Logo';
+  static const String gameOverWalletLabel = 'Toplam Cüzdan';
+  static const String gameOverNewMultiplierPrefix = 'Yeni Kalıcı Çarpan';
   static const String gameOverPlayAgain = 'Tekrar Oyna';
   static const String zoneLoopNoticePrefix = 'Tur';
   static const String zoneLoopSpeedUpSuffix = 'Hız Arttı!';

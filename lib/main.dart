@@ -5,6 +5,7 @@ import 'core/constants.dart';
 import 'core/game.dart';
 import 'ui/game_over.dart';
 import 'ui/hud.dart';
+import 'ui/pause_menu.dart';
 import 'ui/zone_banner.dart';
 
 void main() {
@@ -65,12 +66,17 @@ class _GameScreenState extends State<_GameScreen> {
     _swipeConsumed = false;
   }
 
+  void _onDoubleTap() {
+    _game.activateBinbin();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GameConstants.skyTopColor,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onDoubleTap: _onDoubleTap,
         onPanStart: _onPanStart,
         onPanUpdate: _onPanUpdate,
         onPanEnd: _onPanEnd,
@@ -81,6 +87,8 @@ class _GameScreenState extends State<_GameScreen> {
                 HudOverlay(game: game),
             DavutpasaRunGame.zoneBannerOverlayId: (context, game) =>
                 ZoneBannerOverlay(game: game),
+            DavutpasaRunGame.pauseMenuOverlayId: (context, game) =>
+                PauseMenuOverlay(game: game),
             DavutpasaRunGame.gameOverOverlayId: (context, game) =>
                 GameOverOverlay(game: game),
           },

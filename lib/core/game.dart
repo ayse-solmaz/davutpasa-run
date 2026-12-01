@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flame/events.dart';
@@ -7,30 +8,40 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../assets/asset_registry.dart';
+import '../data/zone_defs.dart';
+import '../entities/collectible.dart';
 import '../entities/environment_prop.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
+import '../entities/powerup.dart';
 import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
 import '../systems/lane_system.dart';
+import '../systems/mission_system.dart';
+import '../systems/save_system.dart';
 import '../systems/spawner.dart';
 import '../systems/zone_manager.dart';
 import 'constants.dart';
 import 'game_state.dart';
 import 'perspective_projector.dart';
 
-/// Core Flame game loop for Davutpasa Run (Phase 1 + Phase 2 + Asset Integration).
+/// Core Flame game loop for Davutpasa Run (Phase 1 + Phase 2 + Phase 3).
 class DavutpasaRunGame extends FlameGame with KeyboardEvents {
-  DavutpasaRunGame() {
+  DavutpasaRunGame({SaveSystem? saveSystem})
+      : _saveSystem = saveSystem ?? SaveSystem() {
     _laneSystem = LaneSystem();
     _player = PlayerEntity(laneSystem: _laneSystem);
     _collisionHandler = CollisionHandler(
       onDirectHitCallback: _handleFatalCollision,
+      onShieldAbsorbCallback: _handleShieldAbsorb,
+      onCollectiblePickupCallback: _handleCollectiblePickup,
+      onObstacleJumpOverCallback: _handleObstacleJumpOver,
     );
   }
 
   static const String hudOverlayId = 'hud';
   static const String zoneBannerOverlayId = 'zone_banner';
+  static const String pauseMenuOverlayId = 'pause_menu';
   static const String gameOverOverlayId = 'game_over';
 
   final GameState gameState = GameState();
@@ -39,6 +50,9 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final DifficultyCurve _difficultyCurve = const DifficultyCurve();
   final FairSpawner _spawner = FairSpawner();
   final ZoneManager _zoneManager = ZoneManager();
+  final PowerUpManager _powerUps = PowerUpManager();
+  final MissionSystem _missions = MissionSystem();
+  final SaveSystem _saveSystem;
   final math.Random _propRandom = math.Random();
 
   late final LaneSystem _laneSystem;
@@ -46,10 +60,15 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   late final CollisionHandler _collisionHandler;
 
   final List<ObstacleEntity> _obstacles = [];
+  final List<CollectibleEntity> _collectibles = [];
   final List<EnvironmentPropEntity> _sideProps = [];
   double _groundScrollOffset = 0.0;
   double _groundTileScrollOffset = 0.0;
   double _distanceUntilNextSideProp = 0.0;
+  ZoneId _lastRecordedZoneId = ZoneDefs.orderedZones.first.id;
+
+  int get _activeMultiplier =>
+      _missions.permanentMultiplier * _powerUps.scoreMultiplier;
 
   @override
   void onGameResize(Vector2 size) {
@@ -63,9 +82,60 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     projector.updateViewport(Size(size.x, size.y));
     await assetRegistry.loadFromManifest();
     _player.bindAnimations(assetRegistry);
+    await _loadPersistedProgress();
     _seedInitialSideProps();
     overlays.add(hudOverlayId);
     overlays.add(zoneBannerOverlayId);
+  }
+
+  Future<void> _loadPersistedProgress() async {
+    try {
+      final saved = await _saveSystem.load();
+      _missions.restore(
+        permanentMultiplier: saved.permanentMultiplier,
+        savedMissions: saved.activeMissions,
+      );
+      _missions.onRunStart();
+      _powerUps.setBinbinInventory(saved.binbinInventory);
+      gameState.applyLoadedSave(
+        walletLogos: saved.walletLogos,
+        highScore: saved.highScore,
+        permanentMultiplier: _missions.permanentMultiplier,
+        binbinInventory: _powerUps.binbinInventory,
+        missions: _missions.activeMissions,
+      );
+    } catch (_) {
+      // Fallback safely to default initial state if storage is unavailable.
+      _missions.onRunStart();
+      _syncProgressionToState();
+    }
+  }
+
+  void _persistProgress() {
+    final data = SaveData(
+      walletLogos: gameState.walletLogos,
+      highScore: gameState.highScore,
+      permanentMultiplier: _missions.permanentMultiplier,
+      binbinInventory: _powerUps.binbinInventory,
+      activeMissions: _missions.serializeMissions(),
+    );
+    unawaited(_saveSystem.save(data));
+  }
+
+  void _syncProgressionToState() {
+    gameState.syncProgression(
+      permanentMultiplier: _missions.permanentMultiplier,
+      activeMultiplier: _activeMultiplier,
+      multiplierGainedThisRun: _missions.multiplierGainedThisRun,
+      binbinInventory: _powerUps.binbinInventory,
+      isBinbinActive: _powerUps.isBinbinActive,
+      binbinProgress: _powerUps.binbinProgress,
+      binbinRemaining: _powerUps.binbinRemaining,
+      isCoffeeActive: _powerUps.isCoffeeActive,
+      coffeeProgress: _powerUps.coffeeProgress,
+      coffeeRemaining: _powerUps.coffeeRemaining,
+      missions: _missions.activeMissions,
+    );
   }
 
   void _seedInitialSideProps() {
@@ -106,24 +176,42 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     super.update(dt);
     final clampedDt = dt.clamp(0.0, 0.05);
 
-    if (!gameState.isPlaying) {
+    if (gameState.isPaused) {
+      return;
+    }
+
+    if (gameState.isGameOver) {
       _player.updateHitAnimation(clampedDt);
       return;
     }
 
-    final currentSpeed = _difficultyCurve.speedForDistance(
+    _powerUps.update(clampedDt);
+    _player.setBinbinActive(_powerUps.isBinbinActive);
+
+    final baseWorldSpeed = _difficultyCurve.speedForDistance(
       gameState.distance,
       loopSpeedMultiplier: _zoneManager.loopSpeedMultiplier,
     );
+    final currentSpeed = baseWorldSpeed * _powerUps.speedMultiplier;
     final deltaDistance = currentSpeed * clampedDt;
     final nextDistance = gameState.distance + deltaDistance;
 
     _zoneManager.update(distanceMeters: nextDistance, dt: clampedDt);
 
     final activeZone = _zoneManager.currentZone;
+    if (activeZone.id != _lastRecordedZoneId) {
+      _lastRecordedZoneId = activeZone.id;
+      final leveledUp = _missions.recordZoneReached(activeZone.id);
+      if (leveledUp) {
+        _persistProgress();
+      }
+    }
+
     gameState.advance(
       deltaDistance: deltaDistance,
+      dt: clampedDt,
       currentSpeed: currentSpeed,
+      activeMultiplier: _activeMultiplier,
       zoneName: activeZone.name,
       zoneSubtitle: activeZone.subtitle,
       zoneAccent: activeZone.palette.accent,
@@ -132,6 +220,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       bannerSubtitle: _zoneManager.bannerSubtitle,
       bannerOpacity: _zoneManager.bannerOpacity,
     );
+    _syncProgressionToState();
 
     _groundScrollOffset = (_groundScrollOffset + deltaDistance) %
         GameConstants.groundStripeIntervalZ;
@@ -156,18 +245,31 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
     _obstacles.removeWhere((o) => o.z < GameConstants.despawnZ);
 
-    final newObstacles = _spawner.update(
+    for (final item in _collectibles) {
+      item.update(clampedDt, currentSpeed);
+    }
+    _collectibles.removeWhere((c) => c.collected || c.z < GameConstants.despawnZ);
+
+    final batch = _spawner.updateBatch(
       deltaDistance: deltaDistance,
       currentSpeed: currentSpeed,
       zone: activeZone,
     );
-    if (newObstacles.isNotEmpty) {
-      _obstacles.addAll(newObstacles);
+    if (batch.obstacles.isNotEmpty) {
+      _obstacles.addAll(batch.obstacles);
+    }
+    if (batch.collectibles.isNotEmpty) {
+      _collectibles.addAll(batch.collectibles);
     }
 
+    _collisionHandler.checkCollectibles(
+      player: _player,
+      collectibles: _collectibles,
+    );
     _collisionHandler.checkCollisions(
       player: _player,
       obstacles: _obstacles,
+      powerUps: _powerUps,
     );
   }
 
@@ -184,7 +286,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final horizonY = projector.horizonY;
     final palette = _zoneManager.displayPalette;
 
-    // Sky gradient above the horizon.
     final skyRect = Rect.fromLTWH(0, 0, width, horizonY);
     final skyPaint = Paint()
       ..shader = LinearGradient(
@@ -194,11 +295,9 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       ).createShader(skyRect);
     canvas.drawRect(skyRect, skyPaint);
 
-    // Zone ground below the horizon.
     final groundRect = Rect.fromLTWH(0, horizonY, width, height - horizonY);
     canvas.drawRect(groundRect, Paint()..color = palette.ground);
 
-    // Perspective road shoulder and road surface projected from near to horizon.
     const nearZ = GameConstants.despawnZ * 0.5;
     const farZ = GameConstants.roadHorizonZ;
 
@@ -222,7 +321,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       color: palette.road,
     );
 
-    // Tiled perspective ground texture (ground_zone1..4) blended with palette.
     _renderPerspectiveGroundTiles(
       canvas: canvas,
       nearZ: nearZ,
@@ -230,7 +328,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       tintColor: palette.road,
     );
 
-    // Scrolling dashed lane dividers between (-1 | 0) and (0 | 1).
     const dividerLanes = [-0.5, 0.5];
     final stripePaint = Paint()
       ..color = palette.laneLine
@@ -257,7 +354,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       }
     }
 
-    // Solid outer road border lines converging at the horizon.
     final edgePaint = Paint()
       ..color = palette.laneLine.withValues(alpha: 0.75)
       ..strokeWidth = 2.0;
@@ -321,7 +417,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       canvas.save();
       canvas.clipPath(clipPath);
 
-      // Tile horizontally across the 3-lane width so ground_zone1..4 repeats cleanly.
       final tileWidth = stripWidth / GameConstants.laneCount;
       for (var tileIndex = 0; tileIndex < GameConstants.laneCount; tileIndex++) {
         groundSprite.render(
@@ -331,7 +426,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
         );
       }
 
-      // Subtle palette tint keeps zone palette transitions smooth and cohesive.
       canvas.drawPath(clipPath, tintPaint);
       canvas.restore();
     }
@@ -361,13 +455,18 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   void _renderDepthSortedEntities(Canvas canvas) {
-    // Combine side props, obstacles, and player into a single far-to-near pass.
     final drawItems = <_DepthDrawItem>[
       for (final prop in _sideProps)
         _DepthDrawItem(
           z: prop.z,
           draw: () => prop.render(canvas, projector, assetRegistry),
         ),
+      for (final item in _collectibles)
+        if (!item.collected)
+          _DepthDrawItem(
+            z: item.z,
+            draw: () => item.render(canvas, projector, assetRegistry),
+          ),
       for (final obstacle in _obstacles)
         _DepthDrawItem(
           z: obstacle.z,
@@ -384,12 +483,73 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
   }
 
+  void _handleCollectiblePickup(CollectibleEntity item) {
+    switch (item.type) {
+      case CollectibleType.clubLogo:
+        gameState.recordLogoPickup();
+        _missions.recordLogoCollected();
+      case CollectibleType.binbin:
+        _powerUps.addBinbinToInventory();
+      case CollectibleType.coffee21co:
+        _powerUps.activateCoffee();
+        _missions.recordCoffeeCollected();
+    }
+    _syncProgressionToState();
+    _persistProgress();
+  }
+
+  void _handleObstacleJumpOver(ObstacleEntity obstacle) {
+    _missions.recordObstacleJumpedOver();
+    _syncProgressionToState();
+    _persistProgress();
+  }
+
+  void _handleShieldAbsorb(ObstacleEntity obstacle) {
+    _player.setBinbinActive(false);
+    _syncProgressionToState();
+  }
+
   void _handleFatalCollision(ObstacleEntity obstacle) {
     _player.triggerHit();
     gameState.triggerGameOver(hitObstacleLabel: obstacle.def.label);
+    _syncProgressionToState();
+    _persistProgress();
     if (!overlays.isActive(gameOverOverlayId)) {
       overlays.add(gameOverOverlayId);
     }
+  }
+
+  /// Activates a BinBin scooter from inventory (double-tap / Space / E / HUD button).
+  void activateBinbin() {
+    if (!gameState.isPlaying) {
+      return;
+    }
+    if (_powerUps.activateBinbin()) {
+      _player.setBinbinActive(true);
+      _missions.recordBinbinUsed();
+      _syncProgressionToState();
+      _persistProgress();
+    }
+  }
+
+  /// Pauses the run and opens the pause menu overlay.
+  void pauseGame() {
+    if (!gameState.isPlaying) {
+      return;
+    }
+    gameState.pause();
+    if (!overlays.isActive(pauseMenuOverlayId)) {
+      overlays.add(pauseMenuOverlayId);
+    }
+  }
+
+  /// Resumes a paused run and closes the pause menu overlay.
+  void resumeGame() {
+    if (!gameState.isPaused) {
+      return;
+    }
+    overlays.remove(pauseMenuOverlayId);
+    gameState.resume();
   }
 
   /// Debug-only shortcut to advance 400m to the next zone. Disabled in release.
@@ -401,17 +561,25 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final nextDistance = gameState.distance + skipMeters;
     _zoneManager.update(distanceMeters: nextDistance, dt: 0.016);
     _obstacles.clear();
+    _collectibles.clear();
     _spawner.reset();
     _seedInitialSideProps();
 
     final activeZone = _zoneManager.currentZone;
+    if (activeZone.id != _lastRecordedZoneId) {
+      _lastRecordedZoneId = activeZone.id;
+      _missions.recordZoneReached(activeZone.id);
+    }
+
     final currentSpeed = _difficultyCurve.speedForDistance(
       nextDistance,
       loopSpeedMultiplier: _zoneManager.loopSpeedMultiplier,
     );
     gameState.advance(
       deltaDistance: skipMeters,
+      dt: 0.016,
       currentSpeed: currentSpeed,
+      activeMultiplier: _activeMultiplier,
       zoneName: activeZone.name,
       zoneSubtitle: activeZone.subtitle,
       zoneAccent: activeZone.palette.accent,
@@ -420,19 +588,44 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       bannerSubtitle: _zoneManager.bannerSubtitle,
       bannerOpacity: _zoneManager.bannerOpacity,
     );
+    _syncProgressionToState();
   }
 
-  /// Restarts the run from the initial state (M1A Davutpaşa Metro Çıkışı).
+  /// Debug-only helper to activate both BinBin and 21co simultaneously for HUD testing.
+  void debugActivateAllPowerUps() {
+    if (!kDebugMode || !gameState.isPlaying) {
+      return;
+    }
+    if (_powerUps.binbinInventory == 0) {
+      _powerUps.addBinbinToInventory();
+    }
+    _powerUps.activateBinbin();
+    _powerUps.activateCoffee();
+    _player.setBinbinActive(true);
+    _syncProgressionToState();
+  }
+
+  /// Restarts the run from M1A Davutpaşa Metro Çıkışı while preserving persistent data.
   void restartGame() {
     _obstacles.clear();
+    _collectibles.clear();
     _groundScrollOffset = 0.0;
     _groundTileScrollOffset = 0.0;
     _player.reset();
     _spawner.reset();
     _zoneManager.reset();
+    _powerUps.resetRunTimers();
+    _missions.onRunStart();
+    _lastRecordedZoneId = _zoneManager.currentZone.id;
     _seedInitialSideProps();
-    gameState.reset();
+    gameState.resetRun(
+      permanentMultiplier: _missions.permanentMultiplier,
+      binbinInventory: _powerUps.binbinInventory,
+      missions: _missions.activeMissions,
+    );
+    _persistProgress();
     overlays.remove(gameOverOverlayId);
+    overlays.remove(pauseMenuOverlayId);
     if (!overlays.isActive(hudOverlayId)) {
       overlays.add(hudOverlayId);
     }
@@ -515,6 +708,19 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       return KeyEventResult.ignored;
     }
 
+    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.keyP) {
+      if (gameState.isPaused) {
+        resumeGame();
+      } else {
+        pauseGame();
+      }
+      return KeyEventResult.handled;
+    }
+
+    if (!gameState.isPlaying) {
+      return KeyEventResult.ignored;
+    }
+
     if (key == LogicalKeyboardKey.keyA ||
         key == LogicalKeyboardKey.arrowLeft) {
       moveLeft();
@@ -534,8 +740,16 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       slide();
       return KeyEventResult.handled;
     }
+    if (key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.keyE) {
+      activateBinbin();
+      return KeyEventResult.handled;
+    }
     if (kDebugMode && key == LogicalKeyboardKey.keyN) {
       debugSkipToNextZone();
+      return KeyEventResult.handled;
+    }
+    if (kDebugMode && key == LogicalKeyboardKey.keyG) {
+      debugActivateAllPowerUps();
       return KeyEventResult.handled;
     }
 

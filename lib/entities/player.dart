@@ -7,12 +7,13 @@ import '../core/constants.dart';
 import '../core/perspective_projector.dart';
 import '../systems/lane_system.dart';
 
-/// Visual animation state of the player (Phase 2: no binbin state).
+/// Visual animation state of the player.
 enum PlayerAnimState {
   run,
   jump,
   slide,
   hit,
+  binbin,
 }
 
 /// Player entity operating in logical (lane, z = 0, jumpHeight) coordinates.
@@ -34,6 +35,7 @@ class PlayerEntity {
   double _slideRemaining = 0.0;
   bool _pendingSlideOnLanding = false;
   bool _isHit = false;
+  bool _isBinbinActive = false;
 
   PlayerAnimState _animState = PlayerAnimState.run;
   final Map<PlayerAnimState, SpriteAnimationTicker> _animTickers = {};
@@ -46,13 +48,14 @@ class PlayerEntity {
   bool get isJumping => !_isGrounded;
   bool get isSliding => _isSliding;
   bool get isHit => _isHit;
+  bool get isBinbinActive => _isBinbinActive;
   PlayerAnimState get animState => _animState;
 
   double get effectiveHeight => _isSliding
       ? GameConstants.playerSlideHeight
       : GameConstants.playerStandHeight;
 
-  /// Binds run, jump, slide, and hit [SpriteAnimation]s from [assets].
+  /// Binds run, jump, slide, hit, and binbin [SpriteAnimation]s from [assets].
   void bindAnimations(AssetRegistry assets) {
     _animTickers.clear();
     final mapping = <PlayerAnimState, String>{
@@ -60,6 +63,7 @@ class PlayerEntity {
       PlayerAnimState.jump: GameConstants.playerAnimJumpKey,
       PlayerAnimState.slide: GameConstants.playerAnimSlideKey,
       PlayerAnimState.hit: GameConstants.playerAnimHitKey,
+      PlayerAnimState.binbin: GameConstants.playerAnimBinbinKey,
     };
 
     for (final entry in mapping.entries) {
@@ -68,6 +72,11 @@ class PlayerEntity {
         _animTickers[entry.key] = animation.createTicker();
       }
     }
+  }
+
+  /// Syncs whether the BinBin scooter power-up is currently active.
+  void setBinbinActive(bool active) {
+    _isBinbinActive = active;
   }
 
   /// Moves one lane left.
@@ -157,6 +166,8 @@ class PlayerEntity {
       _setAnimState(PlayerAnimState.jump);
     } else if (_isSliding) {
       _setAnimState(PlayerAnimState.slide);
+    } else if (_isBinbinActive) {
+      _setAnimState(PlayerAnimState.binbin);
     } else {
       _setAnimState(PlayerAnimState.run);
     }
@@ -171,7 +182,7 @@ class PlayerEntity {
     }
   }
 
-  /// Renders the player shadow and bottom-center anchored sprite/placeholder.
+  /// Renders the player shadow, optional BinBin shield aura, and anchored sprite.
   void render(
     Canvas canvas,
     PerspectiveProjector projector,
@@ -203,6 +214,31 @@ class PlayerEntity {
       Paint()..color = const Color(0x66000000),
     );
 
+    // Subtle green shield ring while BinBin is active.
+    if (_isBinbinActive) {
+      final auraRect = Rect.fromCenter(
+        center: Offset(
+          bodyPoint.screenX,
+          bodyPoint.screenY - effectiveHeight * 0.5 * bodyPoint.scale,
+        ),
+        width: GameConstants.playerSpriteBaseSize * 0.85 * bodyPoint.scale,
+        height: GameConstants.playerSpriteBaseSize * 0.92 * bodyPoint.scale,
+      );
+      canvas.drawOval(
+        auraRect,
+        Paint()
+          ..color = const Color(0x3310B981)
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawOval(
+        auraRect,
+        Paint()
+          ..color = const Color(0xCC34D399)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5 * bodyPoint.scale,
+      );
+    }
+
     final activeSprite = _animTickers[_animState]?.getSprite();
 
     assets.renderAnchoredEntity(
@@ -214,9 +250,11 @@ class PlayerEntity {
       spriteHeight: GameConstants.playerSpriteBaseSize,
       placeholderWidth: GameConstants.playerWidth,
       placeholderHeight: effectiveHeight,
-      placeholderColor: _isSliding
-          ? GameConstants.playerSlideColor
-          : GameConstants.playerColor,
+      placeholderColor: _isBinbinActive
+          ? GameConstants.playerBinbinColor
+          : (_isSliding
+              ? GameConstants.playerSlideColor
+              : GameConstants.playerColor),
       borderColor: GameConstants.playerBorderColor,
       label: GameConstants.playerLabel,
       scale: bodyPoint.scale,
@@ -235,6 +273,7 @@ class PlayerEntity {
     _slideRemaining = 0.0;
     _pendingSlideOnLanding = false;
     _isHit = false;
+    _isBinbinActive = false;
     _animState = PlayerAnimState.run;
     for (final ticker in _animTickers.values) {
       ticker.reset();
