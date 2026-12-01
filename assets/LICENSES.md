@@ -5,10 +5,10 @@ Harici varlıklar yalnızca **CC0 1.0 Universal** lisanslıdır; marka görselle
 
 > **ÖNEMLİ HUKUKİ NOT:** Marka görselleri (SKY LAB, BinBin, 21co) sahiplerine aittir, mağaza yayınından önce ilgili marka/kurum sahiplerinden yazılı izin gerekir.
 
-## Durum Özeti (142 Gerçek Varlık, 0 Placeholder)
-- **Toplam Varlık:** 142 (**142 gerçek**, **0 placeholder**)
-- **Orijinal Blender Varlıklar (104 dosya):**
-  - 3 oyuncu karakteri (`char_01..03`, 48 kare)
+## Durum Özeti (174 Gerçek Varlık, 0 Placeholder)
+- **Toplam Varlık:** 174 (**174 gerçek**, **0 placeholder**)
+- **Orijinal Blender Varlıklar (136 dosya):**
+  - 5 oyuncu karakteri (`char_01..05`, 80 kare)
   - 3 araç × 3 şerit görünümü (9 dosya, `#1B1F2A` dış hatlı, 30° perspektif)
   - 15 yüksek kontrastlı dış hatlı engel (`HIGH_BLOCK`, `LOW_JUMP`, `HIGH_DUCK`: `env_barrier_01`, `env_low_barrier_01`, `env_cone_row_01`, `env_overhead_beam_01`, `env_vending_01`, `env_bookshelf_01`, `env_gazebo_01`, `env_tree_01`, `env_railing_01`, `env_cat_01`, `env_desk_row_01`, `env_study_desk_01`, `env_bench_01`, `env_crowd_01`, `env_crowd_large_01`) + 2 kampüs dekoru (`env_metro_exit`, `env_stone_arch`)
   - 12 ortam öğrencisi (`crowd_01..05_walk_00..01`, `crowd_sit_01..02`)
