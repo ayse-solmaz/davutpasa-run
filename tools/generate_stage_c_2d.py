@@ -160,22 +160,19 @@ def build_ground(zone: int) -> Image.Image:
     rng = random.Random(300 + zone * 41)
 
     if zone == 1:
-        # Bölge 1: Mavi-gri asfalt + ince pürüz + derz/çatlak + sarı şerit vurgusu
+        # Bölge 1: Sade, dikişsiz mavi-gri asfalt + ince pürüz.
+        # Şerit çizgileri, derzler ve çatlaklar dokuya BASILMAZ: doku şerit başına
+        # yan yana döşendiği için bunlar yolda tekrar eden bozulmalar üretir.
+        # Şerit ayırıcılar oyun kodunda perspektife uygun olarak çizilir.
         img = Image.new("RGBA", (w, h), (68, 78, 94, 255))
         dr = ImageDraw.Draw(img)
         for _ in range(900):
             x, y = rng.randint(0, w - 1), rng.randint(0, h - 1)
-            c = rng.choice([(60, 70, 86, 255), (78, 88, 106, 255), (86, 98, 116, 255)])
-            dr.rectangle([x, y, x + 2, y + 2], fill=c)
-        # Yatay asfalt derz çizgileri
-        for y in (128, 384):
-            dr.line([(0, y), (w, y)], fill=(52, 60, 74, 220), width=2)
-        # Hafif çatlak detayı
-        for cx, cy in ((110, 64), (340, 290)):
-            dr.line([(cx, cy), (cx + 22, cy + 12), (cx + 40, cy + 6), (cx + 58, cy + 20)], fill=(48, 56, 68, 190), width=2)
-        # Kesikli sarı yol şeridi kenar vurgusu
-        for y in range(16, h, 64):
-            dr.rounded_rectangle([248, y, 264, y + 36], radius=3, fill=(242, 198, 48, 220))
+            c = rng.choice([(62, 72, 88, 255), (74, 84, 100, 255), (78, 88, 104, 255)])
+            # Kenardan taşan pürüzleri karşı kenara sar -> yatay & dikey dikişsiz.
+            for ox in (-w, 0, w):
+                for oy in (-h, 0, h):
+                    dr.rectangle([x + ox, y + oy, x + ox + 2, y + oy + 2], fill=c)
         return img
 
     if zone == 2:
