@@ -1,17 +1,68 @@
-# davutpasa_run
+# Davutpaşa Run
 
-A new Flutter project.
+YTÜ Davutpaşa kampüsünde geçen, Flutter + [Flame](https://flame-engine.org/) ile yazılmış 3 şeritli sonsuz koşu oyunu.
+Oyuncu dört bölgeden geçer (Kampüs Yolu & Metro → Orta Bahçe → Taş Bina → Kütüphane), engellerden kaçar,
+kulüp logoları toplar, BinBin scooter ve 21co kahve güçlendirmelerini kullanır, görevleri tamamlar.
 
-## Getting Started
+## Çalıştırma
 
-This project is a starting point for a Flutter application.
+```powershell
+flutter pub get
+flutter run                 # bağlı cihaz / emülatör
+flutter run -d windows      # masaüstü (Visual Studio "Desktop development with C++" gerekir)
+flutter run -d chrome       # web
+```
 
-A few resources to get you started if this is your first Flutter project:
+Ortam sorunlarını görmek için: `flutter doctor`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Kontroller
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Eylem | Klavye | Dokunmatik |
+|---|---|---|
+| Sola / sağa şerit | `A` `D` / `←` `→` | yatay kaydırma |
+| Zıpla | `W` / `↑` | yukarı kaydırma |
+| Kay | `S` / `↓` | aşağı kaydırma |
+| BinBin kullan | `Space` / `E` | HUD'daki BinBin düğmesi |
+| Duraklat / devam | `Esc` / `P` | HUD'daki duraklat düğmesi |
+| Başla / tekrar oyna | `Enter` / `Space` | menü düğmeleri |
+
+Yalnızca debug derlemelerinde: `1` `2` `3` karakter değiştir, `C` karakter seçimi, `N` sonraki bölge,
+`G` tüm güçlendirmeler, `V` araç vitrini, `O` engel vitrini.
+
+## Proje yapısı
+
+```
+lib/
+├─ main.dart                  Uygulama girişi, GameWidget ve overlay kayıtları
+├─ core/
+│  ├─ game.dart               Oyun döngüsü; sistemleri koordine eder, oyun komutlarını sunar
+│  ├─ game_state.dart         UI'nin izlediği anlık durum (ChangeNotifier) — diske yazmaz
+│  ├─ constants.dart          Ayar sabitleri ve UI metinleri
+│  ├─ perspective_projector.dart  (şerit, z) → ekran koordinatı
+│  ├─ render/world_renderer.dart  Gökyüzü, yol, sis, derinliğe göre sıralı çizim
+│  ├─ input/game_input.dart       Klavye ve swipe → oyun komutları
+│  └─ debug/game_debug.dart       Debug kısayolları (game.dart'ın `part`'ı)
+├─ data/                      Saf veri: bölgeler, engeller, karakterler, görev havuzu
+├─ entities/                  Oyuncu, engel, toplanabilir, güçlendirme, çevre nesnesi
+├─ systems/                   Spawner, çarpışma, bölge, zorluk, görev, ses, kayıt, parçacık, kalabalık, yol kenarı
+├─ services/
+│  ├─ asset_registry.dart     assets/manifest.json'u okur, sprite/animasyonları önbellekler
+│  └─ progression_service.dart  Sistemler ↔ GameState ↔ SaveSystem köprüsü (tek geçiş noktası)
+└─ ui/                        Flutter overlay'leri: menü, karakter seçimi, HUD (ui/hud/), duraklat, oyun sonu
+```
+
+Diğer klasörler:
+- `assets/`: görseller, sesler ve `manifest.json` (asset anahtarları buradan okunur)
+- `tools/`: asset üretim ve doğrulama betikleri (Blender/Python), bkz. [tools/README.md](tools/README.md)
+- `docs/screenshots/`: aşama aşama görsel doğrulama ekran görüntüleri
+- `test/`: birim, widget ve headless oyun döngüsü testleri
+
+## Test ve analiz
+
+```powershell
+flutter analyze
+flutter test
+flutter test test/game_loop_smoke_test.dart   # oyunu ekransız yükleyip ~10 sn oynatır
+```
+
+Asset'leri değiştirdikten sonra: `python tools/verify_assets.py`.
