@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../data/character_defs.dart';
 import '../data/zone_defs.dart';
 import '../systems/mission_system.dart';
 import 'constants.dart';
 
-/// Current lifecycle phase of a run.
+/// Current lifecycle phase of the application / active run.
 enum GamePhase {
+  menu,
   playing,
   paused,
   gameOver,
 }
 
-/// Observable runtime state for the active run and HUD/overlays.
+/// Observable runtime state for the active run, menus, and HUD/overlays.
 class GameState extends ChangeNotifier {
-  GamePhase _phase = GamePhase.playing;
+  GamePhase _phase = GamePhase.menu;
   double _distance = 0.0;
   double _accumulatedScore = 0.0;
   double _speed = GameConstants.baseSpeed;
@@ -25,6 +27,9 @@ class GameState extends ChangeNotifier {
   int _permanentMultiplier = GameConstants.initialPermanentMultiplier;
   int _activeMultiplier = GameConstants.initialPermanentMultiplier;
   int _multiplierGainedThisRun = 0;
+
+  String _selectedCharacterId = CharacterDefs.defaultId;
+  bool _soundEnabled = true;
 
   int _binbinInventory = GameConstants.binbinStartingInventory;
   bool _isBinbinActive = false;
@@ -44,9 +49,10 @@ class GameState extends ChangeNotifier {
 
   String _bannerTitle = ZoneDefs.orderedZones.first.name;
   String _bannerSubtitle = ZoneDefs.orderedZones.first.subtitle;
-  double _bannerOpacity = 1.0;
+  double _bannerOpacity = 0.0;
 
   GamePhase get phase => _phase;
+  bool get isInMenu => _phase == GamePhase.menu;
   bool get isPlaying => _phase == GamePhase.playing;
   bool get isPaused => _phase == GamePhase.paused;
   bool get isGameOver => _phase == GamePhase.gameOver;
@@ -63,6 +69,10 @@ class GameState extends ChangeNotifier {
   int get permanentMultiplier => _permanentMultiplier;
   int get activeMultiplier => _activeMultiplier;
   int get multiplierGainedThisRun => _multiplierGainedThisRun;
+
+  String get selectedCharacterId => _selectedCharacterId;
+  CharacterDef get selectedCharacter => CharacterDefs.byId(_selectedCharacterId);
+  bool get soundEnabled => _soundEnabled;
 
   int get binbinInventory => _binbinInventory;
   bool get isBinbinActive => _isBinbinActive;
@@ -91,6 +101,8 @@ class GameState extends ChangeNotifier {
     required int highScore,
     required int permanentMultiplier,
     required int binbinInventory,
+    required String selectedCharacterId,
+    required bool soundEnabled,
     required List<MissionProgress> missions,
   }) {
     _walletLogos = walletLogos;
@@ -98,7 +110,21 @@ class GameState extends ChangeNotifier {
     _permanentMultiplier = permanentMultiplier;
     _activeMultiplier = permanentMultiplier;
     _binbinInventory = binbinInventory;
+    _selectedCharacterId = CharacterDefs.byId(selectedCharacterId).id;
+    _soundEnabled = soundEnabled;
     _activeMissions = List<MissionProgress>.of(missions);
+    notifyListeners();
+  }
+
+  /// Updates the active selected character id.
+  void setSelectedCharacter(String characterId) {
+    _selectedCharacterId = CharacterDefs.byId(characterId).id;
+    notifyListeners();
+  }
+
+  /// Updates the sound enabled toggle state.
+  void setSoundEnabled(bool enabled) {
+    _soundEnabled = enabled;
     notifyListeners();
   }
 
@@ -190,6 +216,14 @@ class GameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Transitions back to the main menu.
+  void enterMenu() {
+    _phase = GamePhase.menu;
+    _bannerOpacity = 0.0;
+    _startMissionsRemaining = 0.0;
+    notifyListeners();
+  }
+
   /// Pauses an active run.
   void pause() {
     if (!isPlaying) {
@@ -223,8 +257,7 @@ class GameState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Resets run-scoped metrics while preserving persistent wallet, highScore,
-  /// permanentMultiplier, and binbinInventory.
+  /// Resets run-scoped metrics and enters [GamePhase.playing].
   void resetRun({
     required int permanentMultiplier,
     required int binbinInventory,

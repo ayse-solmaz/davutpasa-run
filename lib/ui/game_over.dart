@@ -139,6 +139,20 @@ class GameOverOverlay extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: game.returnToMainMenu,
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF94A3B8),
+                  ),
+                  child: const Text(
+                    GameConstants.menuMainMenuButton,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

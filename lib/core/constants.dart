@@ -162,6 +162,15 @@ abstract final class GameConstants {
 
   // User-facing Turkish strings
   static const String appTitle = 'Davutpaşa Run';
+  static const String appSubtitle = 'YTÜ Kampüs Koşusu';
+  static const String menuPlayButton = 'Oyna';
+  static const String menuCharacterSelectButton = 'Karakter Seç';
+  static const String menuSoundOn = 'Ses: Açık';
+  static const String menuSoundOff = 'Ses: Kapalı';
+  static const String menuMainMenuButton = 'Ana Menü';
+  static const String characterSelectTitle = 'Karakter Seçimi';
+  static const String characterSelectedBadge = 'Seçili';
+  static const String characterBackButton = 'Geri';
   static const String playerLabel = 'Öğrenci';
   static const String hudScoreLabel = 'SKOR';
   static const String hudDistanceLabel = 'MESAFE';

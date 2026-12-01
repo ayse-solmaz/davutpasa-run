@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants.dart';
+import '../data/character_defs.dart';
 
-/// Immutable snapshot of all locally persisted player progression data.
+/// Immutable snapshot of all locally persisted player progression and settings.
 class SaveData {
   const SaveData({
     required this.walletLogos,
@@ -12,6 +13,8 @@ class SaveData {
     required this.permanentMultiplier,
     required this.binbinInventory,
     required this.activeMissions,
+    this.selectedCharacterId = CharacterDefs.defaultId,
+    this.soundEnabled = true,
   });
 
   factory SaveData.initial() => const SaveData(
@@ -20,6 +23,8 @@ class SaveData {
         permanentMultiplier: GameConstants.initialPermanentMultiplier,
         binbinInventory: GameConstants.binbinStartingInventory,
         activeMissions: [],
+        selectedCharacterId: CharacterDefs.defaultId,
+        soundEnabled: true,
       );
 
   final int walletLogos;
@@ -27,10 +32,12 @@ class SaveData {
   final int permanentMultiplier;
   final int binbinInventory;
   final List<Map<String, dynamic>> activeMissions;
+  final String selectedCharacterId;
+  final bool soundEnabled;
 }
 
-/// Persists wallet, high score, permanent multiplier, active missions, and
-/// BinBin inventory locally via [SharedPreferences].
+/// Persists wallet, high score, permanent multiplier, active missions,
+/// BinBin inventory, selected character, and sound setting via [SharedPreferences].
 class SaveSystem {
   SaveSystem({SharedPreferences? preferences}) {
     _preferences = preferences;
@@ -41,6 +48,8 @@ class SaveSystem {
   static const String _keyPermanentMultiplier = 'davutpasa_permanent_multiplier';
   static const String _keyBinbinInventory = 'davutpasa_binbin_inventory';
   static const String _keyActiveMissions = 'davutpasa_active_missions';
+  static const String _keySelectedCharacter = 'davutpasa_selected_character';
+  static const String _keySoundEnabled = 'davutpasa_sound_enabled';
 
   SharedPreferences? _preferences;
 
@@ -57,6 +66,9 @@ class SaveSystem {
         GameConstants.initialPermanentMultiplier;
     final binbinInventory = prefs.getInt(_keyBinbinInventory) ??
         GameConstants.binbinStartingInventory;
+    final selectedCharacterId =
+        CharacterDefs.byId(prefs.getString(_keySelectedCharacter) ?? CharacterDefs.defaultId).id;
+    final soundEnabled = prefs.getBool(_keySoundEnabled) ?? true;
 
     final rawMissions = prefs.getString(_keyActiveMissions);
     final missions = <Map<String, dynamic>>[];
@@ -81,10 +93,12 @@ class SaveSystem {
       permanentMultiplier: permanentMultiplier < 1 ? 1 : permanentMultiplier,
       binbinInventory: binbinInventory < 0 ? 0 : binbinInventory,
       activeMissions: missions,
+      selectedCharacterId: selectedCharacterId,
+      soundEnabled: soundEnabled,
     );
   }
 
-  /// Saves all progression fields atomically to [SharedPreferences].
+  /// Saves all progression and setting fields to [SharedPreferences].
   Future<void> save(SaveData data) async {
     final prefs = await _getPrefs();
     await Future.wait([
@@ -93,6 +107,8 @@ class SaveSystem {
       prefs.setInt(_keyPermanentMultiplier, data.permanentMultiplier),
       prefs.setInt(_keyBinbinInventory, data.binbinInventory),
       prefs.setString(_keyActiveMissions, jsonEncode(data.activeMissions)),
+      prefs.setString(_keySelectedCharacter, data.selectedCharacterId),
+      prefs.setBool(_keySoundEnabled, data.soundEnabled),
     ]);
   }
 }

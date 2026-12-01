@@ -5,6 +5,7 @@ import 'package:flame/sprite.dart';
 import '../assets/asset_registry.dart';
 import '../core/constants.dart';
 import '../core/perspective_projector.dart';
+import '../data/character_defs.dart';
 import '../systems/lane_system.dart';
 
 /// Visual animation state of the player.
@@ -28,6 +29,7 @@ class PlayerEntity {
 
   final LaneSystem laneSystem;
 
+  CharacterDef _character = CharacterDefs.engineer;
   double _jumpHeight = 0.0;
   double _verticalVelocity = 0.0;
   bool _isGrounded = true;
@@ -55,15 +57,21 @@ class PlayerEntity {
       ? GameConstants.playerSlideHeight
       : GameConstants.playerStandHeight;
 
-  /// Binds run, jump, slide, hit, and binbin [SpriteAnimation]s from [assets].
-  void bindAnimations(AssetRegistry assets) {
+  /// Binds run, jump, slide, hit, and binbin [SpriteAnimation]s for [character].
+  void bindAnimations(
+    AssetRegistry assets, {
+    CharacterDef? character,
+  }) {
+    if (character != null) {
+      _character = character;
+    }
     _animTickers.clear();
     final mapping = <PlayerAnimState, String>{
-      PlayerAnimState.run: GameConstants.playerAnimRunKey,
-      PlayerAnimState.jump: GameConstants.playerAnimJumpKey,
-      PlayerAnimState.slide: GameConstants.playerAnimSlideKey,
-      PlayerAnimState.hit: GameConstants.playerAnimHitKey,
-      PlayerAnimState.binbin: GameConstants.playerAnimBinbinKey,
+      PlayerAnimState.run: _character.runAnimKey,
+      PlayerAnimState.jump: _character.jumpAnimKey,
+      PlayerAnimState.slide: _character.slideAnimKey,
+      PlayerAnimState.hit: _character.hitAnimKey,
+      PlayerAnimState.binbin: _character.binbinAnimKey,
     };
 
     for (final entry in mapping.entries) {
@@ -243,7 +251,7 @@ class PlayerEntity {
 
     assets.renderAnchoredEntity(
       canvas: canvas,
-      assetKey: assetKey,
+      assetKey: _character.defaultSpriteKey,
       anchorX: bodyPoint.screenX,
       anchorY: bodyPoint.screenY,
       spriteWidth: GameConstants.playerSpriteBaseSize,

@@ -8,12 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../assets/asset_registry.dart';
+import '../data/character_defs.dart';
 import '../data/zone_defs.dart';
 import '../entities/collectible.dart';
 import '../entities/environment_prop.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
 import '../entities/powerup.dart';
+import '../systems/audio_system.dart';
 import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
 import '../systems/lane_system.dart';
@@ -25,10 +27,13 @@ import 'constants.dart';
 import 'game_state.dart';
 import 'perspective_projector.dart';
 
-/// Core Flame game loop for Davutpasa Run (Phase 1 + Phase 2 + Phase 3).
+/// Core Flame game loop for Davutpasa Run (MVP Phases 1–4).
 class DavutpasaRunGame extends FlameGame with KeyboardEvents {
-  DavutpasaRunGame({SaveSystem? saveSystem})
-      : _saveSystem = saveSystem ?? SaveSystem() {
+  DavutpasaRunGame({
+    SaveSystem? saveSystem,
+    AudioSystem? audioSystem,
+  })  : _saveSystem = saveSystem ?? SaveSystem(),
+        _audio = audioSystem ?? AudioSystem() {
     _laneSystem = LaneSystem();
     _player = PlayerEntity(laneSystem: _laneSystem);
     _collisionHandler = CollisionHandler(
@@ -39,6 +44,8 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     );
   }
 
+  static const String mainMenuOverlayId = 'main_menu';
+  static const String characterSelectOverlayId = 'character_select';
   static const String hudOverlayId = 'hud';
   static const String zoneBannerOverlayId = 'zone_banner';
   static const String pauseMenuOverlayId = 'pause_menu';
@@ -53,6 +60,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final PowerUpManager _powerUps = PowerUpManager();
   final MissionSystem _missions = MissionSystem();
   final SaveSystem _saveSystem;
+  final AudioSystem _audio;
   final math.Random _propRandom = math.Random();
 
   late final LaneSystem _laneSystem;
@@ -66,6 +74,8 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   double _groundTileScrollOffset = 0.0;
   double _distanceUntilNextSideProp = 0.0;
   ZoneId _lastRecordedZoneId = ZoneDefs.orderedZones.first.id;
+
+  AudioSystem get audioSystem => _audio;
 
   int get _activeMultiplier =>
       _missions.permanentMultiplier * _powerUps.scoreMultiplier;
@@ -81,11 +91,35 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     await super.onLoad();
     projector.updateViewport(Size(size.x, size.y));
     await assetRegistry.loadFromManifest();
-    _player.bindAnimations(assetRegistry);
     await _loadPersistedProgress();
+    _player.bindAnimations(
+      assetRegistry,
+      character: gameState.selectedCharacter,
+    );
+    unawaited(_audio.initialize());
     _seedInitialSideProps();
-    overlays.add(hudOverlayId);
-    overlays.add(zoneBannerOverlayId);
+
+    // Launch directly into the Main Menu.
+    overlays.add(mainMenuOverlayId);
+  }
+
+  @override
+  void onRemove() {
+    unawaited(_audio.dispose());
+    super.onRemove();
+  }
+
+  /// Stops audio and pauses any active run when the app goes to background.
+  void onAppPaused() {
+    _audio.onAppPaused();
+    if (gameState.isPlaying) {
+      pauseGame(playClickSfx: false);
+    }
+  }
+
+  /// Re-enables audio when the app returns to foreground.
+  void onAppResumed() {
+    _audio.onAppResumed();
   }
 
   Future<void> _loadPersistedProgress() async {
@@ -95,18 +129,18 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
         permanentMultiplier: saved.permanentMultiplier,
         savedMissions: saved.activeMissions,
       );
-      _missions.onRunStart();
       _powerUps.setBinbinInventory(saved.binbinInventory);
+      _audio.setEnabled(saved.soundEnabled);
       gameState.applyLoadedSave(
         walletLogos: saved.walletLogos,
         highScore: saved.highScore,
         permanentMultiplier: _missions.permanentMultiplier,
         binbinInventory: _powerUps.binbinInventory,
+        selectedCharacterId: saved.selectedCharacterId,
+        soundEnabled: saved.soundEnabled,
         missions: _missions.activeMissions,
       );
     } catch (_) {
-      // Fallback safely to default initial state if storage is unavailable.
-      _missions.onRunStart();
       _syncProgressionToState();
     }
   }
@@ -118,6 +152,8 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       permanentMultiplier: _missions.permanentMultiplier,
       binbinInventory: _powerUps.binbinInventory,
       activeMissions: _missions.serializeMissions(),
+      selectedCharacterId: gameState.selectedCharacterId,
+      soundEnabled: gameState.soundEnabled,
     );
     unawaited(_saveSystem.save(data));
   }
@@ -176,7 +212,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     super.update(dt);
     final clampedDt = dt.clamp(0.0, 0.05);
 
-    if (gameState.isPaused) {
+    if (gameState.isInMenu || gameState.isPaused) {
       return;
     }
 
@@ -201,6 +237,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final activeZone = _zoneManager.currentZone;
     if (activeZone.id != _lastRecordedZoneId) {
       _lastRecordedZoneId = activeZone.id;
+      unawaited(_audio.play(SfxType.zone));
       final leveledUp = _missions.recordZoneReached(activeZone.id);
       if (leveledUp) {
         _persistProgress();
@@ -486,11 +523,14 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   void _handleCollectiblePickup(CollectibleEntity item) {
     switch (item.type) {
       case CollectibleType.clubLogo:
+        unawaited(_audio.play(SfxType.collectLogo));
         gameState.recordLogoPickup();
         _missions.recordLogoCollected();
       case CollectibleType.binbin:
+        unawaited(_audio.play(SfxType.collectLogo));
         _powerUps.addBinbinToInventory();
       case CollectibleType.coffee21co:
+        unawaited(_audio.play(SfxType.coffee));
         _powerUps.activateCoffee();
         _missions.recordCoffeeCollected();
     }
@@ -505,11 +545,13 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   void _handleShieldAbsorb(ObstacleEntity obstacle) {
+    unawaited(_audio.play(SfxType.binbinBreak));
     _player.setBinbinActive(false);
     _syncProgressionToState();
   }
 
   void _handleFatalCollision(ObstacleEntity obstacle) {
+    unawaited(_audio.play(SfxType.hit));
     _player.triggerHit();
     gameState.triggerGameOver(hitObstacleLabel: obstacle.def.label);
     _syncProgressionToState();
@@ -519,12 +561,79 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
   }
 
+  // --- Menu, Character Select & Audio actions ---
+
+  /// Starts a fresh run from the Main Menu.
+  void startNewRunFromMenu() {
+    unawaited(_audio.play(SfxType.uiClick));
+    overlays.remove(mainMenuOverlayId);
+    overlays.remove(characterSelectOverlayId);
+    restartGame(playClickSfx: false);
+  }
+
+  /// Opens the Character Select screen from the Main Menu.
+  void openCharacterSelect() {
+    unawaited(_audio.play(SfxType.uiClick));
+    overlays.remove(mainMenuOverlayId);
+    if (!overlays.isActive(characterSelectOverlayId)) {
+      overlays.add(characterSelectOverlayId);
+    }
+  }
+
+  /// Closes Character Select and returns to the Main Menu.
+  void closeCharacterSelect() {
+    unawaited(_audio.play(SfxType.uiClick));
+    overlays.remove(characterSelectOverlayId);
+    if (!overlays.isActive(mainMenuOverlayId)) {
+      overlays.add(mainMenuOverlayId);
+    }
+  }
+
+  /// Selects a character (`char_01..03`), rebinds player animations, and persists.
+  void selectCharacter(String characterId) {
+    unawaited(_audio.play(SfxType.uiClick));
+    final character = CharacterDefs.byId(characterId);
+    gameState.setSelectedCharacter(character.id);
+    _player.bindAnimations(assetRegistry, character: character);
+    _persistProgress();
+  }
+
+  /// Toggles SFX on/off and persists the setting.
+  void toggleSound() {
+    final enabled = _audio.toggleEnabled();
+    gameState.setSoundEnabled(enabled);
+    if (enabled) {
+      unawaited(_audio.play(SfxType.uiClick));
+    }
+    _persistProgress();
+  }
+
+  /// Returns to the Main Menu from Pause or Game Over.
+  void returnToMainMenu() {
+    unawaited(_audio.play(SfxType.uiClick));
+    _obstacles.clear();
+    _collectibles.clear();
+    _powerUps.resetRunTimers();
+    _player.reset();
+    _zoneManager.reset();
+    _seedInitialSideProps();
+    gameState.enterMenu();
+    overlays.remove(pauseMenuOverlayId);
+    overlays.remove(gameOverOverlayId);
+    overlays.remove(hudOverlayId);
+    overlays.remove(zoneBannerOverlayId);
+    if (!overlays.isActive(mainMenuOverlayId)) {
+      overlays.add(mainMenuOverlayId);
+    }
+  }
+
   /// Activates a BinBin scooter from inventory (double-tap / Space / E / HUD button).
   void activateBinbin() {
     if (!gameState.isPlaying) {
       return;
     }
     if (_powerUps.activateBinbin()) {
+      unawaited(_audio.play(SfxType.binbinOn));
       _player.setBinbinActive(true);
       _missions.recordBinbinUsed();
       _syncProgressionToState();
@@ -533,9 +642,12 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   /// Pauses the run and opens the pause menu overlay.
-  void pauseGame() {
+  void pauseGame({bool playClickSfx = true}) {
     if (!gameState.isPlaying) {
       return;
+    }
+    if (playClickSfx) {
+      unawaited(_audio.play(SfxType.uiClick));
     }
     gameState.pause();
     if (!overlays.isActive(pauseMenuOverlayId)) {
@@ -548,6 +660,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     if (!gameState.isPaused) {
       return;
     }
+    unawaited(_audio.play(SfxType.uiClick));
     overlays.remove(pauseMenuOverlayId);
     gameState.resume();
   }
@@ -568,6 +681,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final activeZone = _zoneManager.currentZone;
     if (activeZone.id != _lastRecordedZoneId) {
       _lastRecordedZoneId = activeZone.id;
+      unawaited(_audio.play(SfxType.zone));
       _missions.recordZoneReached(activeZone.id);
     }
 
@@ -605,13 +719,20 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _syncProgressionToState();
   }
 
-  /// Restarts the run from M1A Davutpaşa Metro Çıkışı while preserving persistent data.
-  void restartGame() {
+  /// Restarts directly into a fresh run (used by Tekrar Oyna and Play).
+  void restartGame({bool playClickSfx = true}) {
+    if (playClickSfx) {
+      unawaited(_audio.play(SfxType.uiClick));
+    }
     _obstacles.clear();
     _collectibles.clear();
     _groundScrollOffset = 0.0;
     _groundTileScrollOffset = 0.0;
     _player.reset();
+    _player.bindAnimations(
+      assetRegistry,
+      character: gameState.selectedCharacter,
+    );
     _spawner.reset();
     _zoneManager.reset();
     _powerUps.resetRunTimers();
@@ -624,6 +745,8 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       missions: _missions.activeMissions,
     );
     _persistProgress();
+    overlays.remove(mainMenuOverlayId);
+    overlays.remove(characterSelectOverlayId);
     overlays.remove(gameOverOverlayId);
     overlays.remove(pauseMenuOverlayId);
     if (!overlays.isActive(hudOverlayId)) {
@@ -650,13 +773,18 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
   void jump() {
     if (gameState.isPlaying) {
+      final wasGrounded = _player.isGrounded;
       _player.jump();
+      if (wasGrounded) {
+        unawaited(_audio.play(SfxType.jump));
+      }
     }
   }
 
   void slide() {
     if (gameState.isPlaying) {
       _player.slide();
+      unawaited(_audio.play(SfxType.slide));
     }
   }
 
@@ -700,6 +828,39 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
 
     final key = event.logicalKey;
+
+    // Debug character switch shortcuts (1, 2, 3) available in debug builds only.
+    if (kDebugMode) {
+      if (key == LogicalKeyboardKey.digit1) {
+        selectCharacter('char_01');
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.digit2) {
+        selectCharacter('char_02');
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.digit3) {
+        selectCharacter('char_03');
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.keyC && gameState.isInMenu) {
+        if (overlays.isActive(characterSelectOverlayId)) {
+          closeCharacterSelect();
+        } else {
+          openCharacterSelect();
+        }
+        return KeyEventResult.handled;
+      }
+    }
+
+    if (gameState.isInMenu) {
+      if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
+        startNewRunFromMenu();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+
     if (gameState.isGameOver) {
       if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
         restartGame();

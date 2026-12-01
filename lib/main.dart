@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import 'core/constants.dart';
 import 'core/game.dart';
+import 'ui/character_select.dart';
 import 'ui/game_over.dart';
 import 'ui/hud.dart';
+import 'ui/main_menu.dart';
 import 'ui/pause_menu.dart';
 import 'ui/zone_banner.dart';
 
@@ -35,7 +37,7 @@ class _GameScreen extends StatefulWidget {
   State<_GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<_GameScreen> {
+class _GameScreenState extends State<_GameScreen> with WidgetsBindingObserver {
   late final DavutpasaRunGame _game;
   Offset _panStart = Offset.zero;
   bool _swipeConsumed = false;
@@ -43,7 +45,26 @@ class _GameScreenState extends State<_GameScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _game = DavutpasaRunGame();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _game.onAppPaused();
+    } else if (state == AppLifecycleState.resumed) {
+      _game.onAppResumed();
+    }
   }
 
   void _onPanStart(DragStartDetails details) {
@@ -83,6 +104,10 @@ class _GameScreenState extends State<_GameScreen> {
         child: GameWidget<DavutpasaRunGame>(
           game: _game,
           overlayBuilderMap: {
+            DavutpasaRunGame.mainMenuOverlayId: (context, game) =>
+                MainMenuOverlay(game: game),
+            DavutpasaRunGame.characterSelectOverlayId: (context, game) =>
+                CharacterSelectOverlay(game: game),
             DavutpasaRunGame.hudOverlayId: (context, game) =>
                 HudOverlay(game: game),
             DavutpasaRunGame.zoneBannerOverlayId: (context, game) =>
