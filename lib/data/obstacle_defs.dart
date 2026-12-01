@@ -414,10 +414,15 @@ abstract final class ObstacleDefs {
   );
 
   /// Balanced common obstacle pool with higher weight for campus student crowds.
+  ///
+  /// Includes the overhead beam (twice, for weight) so every zone has
+  /// obstacles to slide under, not only to jump over or dodge.
   static const List<ObstacleDef> commonObstacles = [
     highBlockBarrier,
     lowBarrier,
     coneRow,
+    highDuckBeam,
+    highDuckBeam,
     studentCrowd,
     studentCrowdLarge,
     studentCrowdLarge,
