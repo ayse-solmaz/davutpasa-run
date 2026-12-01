@@ -408,11 +408,226 @@ def draw_davutpasa_kisla(w: int, h: int, cx: int) -> Image.Image:
     return layer.resize((w, h), Image.Resampling.LANCZOS)
 
 
+def draw_orta_bahce(w: int, h: int) -> Image.Image:
+    """Orta Bahçe (kullanıcının paylaştığı referans foto): geniş çim avlunun
+    ardında uzanan Kışla kanadı — açık sarı cephe, kırmızı kiremitli kırma
+    çatı, sıra sıra pencereler — önünde uzun yapraklı ağaçlar ve direkler.
+
+    1024x256, yatayda dikişsiz (tüm tekrarlar 1024'ü tam böler).
+    """
+    ss = 2
+    W, H = w * ss, h * ss
+    s = float(ss)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    rng = random.Random(4242)
+
+    haze = (206, 226, 240)
+    wall = _haze((238, 222, 168), haze, 0.12)
+    wall_shade = _haze((214, 196, 142), haze, 0.14)
+    roof = _haze((190, 84, 50), haze, 0.12)
+    roof_dark = _haze((150, 64, 40), haze, 0.14)
+    sill = _haze((248, 240, 214), haze, 0.10)
+    glass = _haze((86, 96, 108), haze, 0.16)
+    lawn = (104, 168, 72, 255)
+    lawn_far = (122, 176, 86, 255)
+
+    roof_top = 92 * s
+    eave = 120 * s
+    base = 226 * s
+
+    # 1. Kırma çatı (kiremit sıraları) ve saçak.
+    dr.rectangle([0, roof_top, W, eave], fill=roof)
+    for y in range(int(roof_top), int(eave), int(5 * s)):
+        dr.line([(0, y), (W, y)], fill=roof_dark, width=max(1, int(s)))
+    dr.rectangle([0, roof_top - 2 * s, W, roof_top + 2 * s], fill=roof_dark)
+    dr.rectangle([0, eave, W, eave + 4 * s], fill=sill)
+
+    # 2. Cephe: üç kat, katlar arası silme, pencere aksları her 32 px.
+    dr.rectangle([0, eave + 4 * s, W, base], fill=wall)
+    for fy in (156, 192):
+        dr.rectangle([0, fy * s, W, (fy + 3) * s], fill=wall_shade)
+    for x in range(0, w, 32):
+        for ox in (0, w):
+            px = (x + ox + 10) * s
+            if px > W:
+                continue
+            # Üst iki kat dikdörtgen, zemin kat kemerli pencere.
+            for wy, wh in ((128, 22), (163, 22)):
+                dr.rectangle([px - 1 * s, (wy - 1) * s, px + 13 * s, (wy + wh + 2) * s], fill=sill)
+                dr.rectangle([px, wy * s, px + 12 * s, (wy + wh) * s], fill=glass)
+            _arched_window(dr, px, 198 * s, 12 * s, 24 * s, glass, sill)
+    # Hafif köşe/çıkıntı gölgeleri (256 px'de bir) cepheyi böler.
+    for x in range(0, w, 256):
+        dr.rectangle([x * s, eave + 4 * s, (x + 5) * s, base], fill=wall_shade)
+
+    # 3. Çim avlu (uzaktan yakına iki ton) ve patika.
+    dr.rectangle([0, base, W, H], fill=lawn_far)
+    dr.rectangle([0, base + 12 * s, W, H], fill=lawn)
+    dr.rectangle([0, base + 6 * s, W, base + 9 * s], fill=(214, 206, 186, 255))
+
+    # 4. Uzun yapraklı ağaçlar (çınar/akasya), gövdeli; dikişsiz.
+    def tree(cx: float, height: float, spread: float, sparse: bool) -> None:
+        ground = base + 10 * s
+        trunk = (94, 78, 62, 255)
+        dr.line([(cx, ground), (cx + 3 * s, ground - height * 0.72)], fill=trunk, width=int(3 * s))
+        dr.line([(cx + 2 * s, ground - height * 0.45), (cx + spread * 0.35, ground - height * 0.8)], fill=trunk, width=int(2 * s))
+        dr.line([(cx + 2 * s, ground - height * 0.5), (cx - spread * 0.3, ground - height * 0.85)], fill=trunk, width=int(2 * s))
+        greens = [(84, 132, 62), (104, 150, 70), (70, 116, 54)]
+        blobs = 5 if sparse else 9
+        for i in range(blobs):
+            bx = cx + rng.uniform(-spread * 0.5, spread * 0.5)
+            by = ground - height * rng.uniform(0.62, 0.98)
+            r = spread * rng.uniform(0.16, 0.28)
+            dr.ellipse([bx - r, by - r * 0.85, bx + r, by + r * 0.85], fill=(*rng.choice(greens), 255))
+
+    for tx in (40, 150, 236, 330, 452, 560, 650, 760, 868, 960):
+        th = rng.uniform(120, 168) * s
+        sp = rng.uniform(60, 96) * s
+        sparse = rng.random() < 0.35
+        for ox in (-w, 0, w):
+            tree((tx + ox) * s, th, sp, sparse)
+
+    # 5. Aydınlatma direkleri.
+    for lx in (100, 612):
+        for ox in (-w, 0, w):
+            x = (lx + ox) * s
+            dr.rectangle([x, base - 96 * s, x + 2 * s, base + 10 * s], fill=(70, 76, 84, 255))
+            dr.rectangle([x - 3 * s, base - 99 * s, x + 6 * s, base - 95 * s], fill=(70, 76, 84, 255))
+
+    # 6. Çimde oturan öğrenci grupları (küçük siluetler).
+    shirts = [(226, 74, 60), (238, 236, 230), (60, 70, 96), (214, 120, 140), (52, 60, 70)]
+    for gx in (190, 520, 840):
+        for i in range(3):
+            x = (gx + i * 11) * s
+            y = base + 16 * s
+            dr.ellipse([x - 3 * s, y - 15 * s, x + 3 * s, y - 9 * s], fill=(70, 52, 42, 255))
+            dr.rounded_rectangle([x - 5 * s, y - 10 * s, x + 5 * s, y], radius=int(2 * s), fill=(*shirts[(gx + i) % len(shirts)], 255))
+            dr.rectangle([x - 7 * s, y - 2 * s, x + 7 * s, y + 1 * s], fill=(48, 56, 72, 255))
+
+    return img.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def _gate_font(size: int):
+    """Kapı yazısı için Türkçe karakter destekli bir font (yoksa Pillow varsayılanı)."""
+    from PIL import ImageFont
+    for name in ("arialbd.ttf", "arial.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=size)
+
+
+def _star(cx: float, cy: float, r: float) -> list[tuple[float, float]]:
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        rr = r if i % 2 == 0 else r * 0.42
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+    return pts
+
+
+def draw_campus_gate(w: int, h: int) -> Image.Image:
+    """Kampüs Yolu & Metro (kullanıcının paylaştığı referans foto): YTÜ
+    Davutpaşa kampüs girişi — brüt beton anıtsal kapı, eğimli çatı plağı,
+    üst kirişte "YILDIZ TEKNİK ÜNİVERSİTESİ" yazısı, altında renkli
+    turnikeler ve önünde geniş merdiven. Arkada ağaç hattı ve alçak binalar.
+
+    Resmi YTÜ logosu kopyalanmaz; yerine sade bir yıldız amblemi çizilir.
+    1024x256, yatayda dikişsiz (kapı ortada tek, ağaçlar/binalar sarılır).
+    """
+    ss = 2
+    W, H = w * ss, h * ss
+    s = float(ss)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    rng = random.Random(1907)
+    haze = (196, 214, 232)
+
+    ground = 236 * s
+    # 1. Arka plan: alçak kampüs binaları ve ağaç hattı (dikişsiz).
+    for bx, bw, bh in ((20, 120, 46), (260, 90, 38), (760, 150, 52), (930, 80, 40)):
+        for ox in (-w, 0, w):
+            x0 = (bx + ox) * s
+            dr.rectangle([x0, ground - bh * s, x0 + bw * s, ground], fill=_haze((176, 182, 190), haze, 0.35))
+            for ry in range(int(bh - 10), 6, -12):
+                dr.rectangle([x0 + 6 * s, ground - ry * s, x0 + (bw - 6) * s, ground - (ry - 4) * s], fill=_haze((120, 132, 146), haze, 0.35))
+    for tx in range(0, w, 26):
+        r = rng.uniform(16, 30)
+        for ox in (-w, 0, w):
+            cx = (tx + ox) * s
+            dr.ellipse([cx - r * s, ground - (r * 1.9) * s, cx + r * s, ground - 2 * s], fill=_haze((60, 96, 58), haze, 0.30))
+    dr.rectangle([0, ground - 6 * s, W, H], fill=(118, 150, 92, 255))
+
+    concrete = (198, 196, 190, 255)
+    concrete_dark = (164, 162, 156, 255)
+    concrete_light = (216, 214, 208, 255)
+    seam = (178, 176, 170, 255)
+
+    def board_lines(x0: float, y0: float, x1: float, y1: float) -> None:
+        # Ahşap kalıp izi (brüt beton yatay çizgileri).
+        y = y0 + 7 * s
+        while y < y1:
+            dr.line([(x0, y), (x1, y)], fill=seam, width=max(1, int(s)))
+            y += 9 * s
+
+    left_x0, left_x1 = 300 * s, 346 * s
+    right_x0, right_x1 = 652 * s, 718 * s
+    head_y0, head_y1 = 104 * s, 154 * s
+
+    # 2. Eğimli çatı plağı (soldan sağa yükselen).
+    slab = [(286 * s, 104 * s), (724 * s, 46 * s), (724 * s, 70 * s), (286 * s, 120 * s)]
+    dr.polygon(slab, fill=concrete_light)
+    dr.polygon([(286 * s, 114 * s), (724 * s, 62 * s), (724 * s, 70 * s), (286 * s, 120 * s)], fill=concrete_dark)
+
+    # 3. Sağ ana ayak (yüksek kutu) ve sol ayak.
+    dr.rectangle([right_x0, 64 * s, right_x1, ground], fill=concrete)
+    dr.rectangle([right_x0, 64 * s, right_x0 + 10 * s, ground], fill=concrete_dark)
+    board_lines(right_x0, 64 * s, right_x1, ground)
+    dr.rectangle([left_x0, head_y1, left_x1, ground], fill=concrete)
+    dr.rectangle([left_x1 - 8 * s, head_y1, left_x1, ground], fill=concrete_dark)
+    board_lines(left_x0, head_y1, left_x1, ground)
+
+    # 4. Üst kiriş: yazı ve amblem.
+    dr.rectangle([left_x0, head_y0 + 6 * s, right_x0, head_y1], fill=concrete)
+    board_lines(left_x0, head_y0 + 6 * s, right_x0, head_y1)
+    dr.rectangle([left_x0, head_y1 - 6 * s, right_x0, head_y1], fill=concrete_dark)
+    ink = (112, 110, 106, 255)
+    ex, ey, er = 384 * s, 130 * s, 16 * s
+    dr.ellipse([ex - er, ey - er, ex + er, ey + er], outline=ink, width=int(2 * s))
+    dr.polygon(_star(ex, ey, er * 0.7), fill=ink)
+    font = _gate_font(int(15 * s))
+    dr.text((410 * s, 122 * s), "YILDIZ TEKNİK ÜNİVERSİTESİ", font=font, fill=ink)
+
+    # 5. Geçit altı: gölgeli iç, ince sundurma, renkli turnikeler.
+    dr.rectangle([left_x1, head_y1, right_x0, ground], fill=(92, 98, 104, 255))
+    # Arkadaki kampüs görüntüsü (geçidin içinden).
+    dr.rectangle([left_x1, 172 * s, right_x0, ground], fill=_haze((96, 130, 84), haze, 0.25))
+    dr.rectangle([left_x1, 200 * s, right_x0, 204 * s], fill=concrete_light)
+    for i, col in enumerate([(40, 110, 200), (40, 110, 200), (232, 196, 40), (220, 64, 56), (60, 160, 90),
+                             (40, 110, 200), (232, 196, 40), (220, 64, 56), (60, 160, 90), (40, 110, 200)]):
+        tx = (400 + i * 24) * s
+        dr.rectangle([tx, 212 * s, tx + 9 * s, ground], fill=(*col, 255))
+        dr.rectangle([tx, 212 * s, tx + 9 * s, 215 * s], fill=(240, 240, 236, 255))
+
+    # 6. Önde geniş merdiven.
+    for i, y in enumerate(range(int(ground), H, int(5 * s))):
+        shade = (186, 184, 178, 255) if i % 2 == 0 else (168, 166, 160, 255)
+        dr.rectangle([272 * s, y, 740 * s, y + 5 * s], fill=shade)
+
+    return img.resize((w, h), Image.Resampling.LANCZOS)
+
+
 def build_skyline(zone: int) -> Image.Image:
     """1024x256 şeffaf, yatayda dikişsiz atmosferik perspektifli ufuk silüeti."""
     w, h = 1024, 256
     if zone == 4:
         return draw_library_window_wall(w, h)
+    if zone == 2:
+        return draw_orta_bahce(w, h)
+    if zone == 1:
+        return draw_campus_gate(w, h)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
 
@@ -448,15 +663,6 @@ def build_skyline(zone: int) -> Image.Image:
         for tx in range(0, w, 46):
             r = rng.randint(20, 32)
             draw_wrapped_ellipse(dr, tx, h - r - 12, r, r, w, near_c)
-
-    elif zone == 2:
-        # Fakülte binaları (geniş yatay kampüs blokları) + gür ağaç kümeleri
-        for fx, fw, fh in ((40, 190, 118), (340, 220, 132), (680, 180, 112)):
-            draw_wrapped_rect(dr, fx, h - fh, fx + fw, h, w, near_c)
-            draw_wrapped_rect(dr, fx - 8, h - fh - 10, fx + fw + 8, h - fh, w, near_c)
-        for tx in range(0, w, 38):
-            r = rng.randint(24, 42)
-            draw_wrapped_ellipse(dr, tx, h - r - 8, r * 1.1, r, w, near_c)
 
     elif zone == 3:
         # Gerçek referans: Davutpaşa Kışlası (Taş Bina, 1826-1832). Uzun iki katlı
