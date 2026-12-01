@@ -38,8 +38,217 @@ def draw_wrapped_rect(draw: ImageDraw.ImageDraw, x0: float, y0: float, x1: float
         draw.rectangle([x0 + ox, y0, x1 + ox, y1], fill=fill, outline=outline)
 
 
+# ---------------------------------------------------------------------------
+# Bölge 4: YTÜ Merkez Kütüphane İÇİ (kullanıcının paylaştığı referans foto):
+# koyu açık tavan, gümüş spiral havalandırma kanalı, turuncu-kırmızı borular,
+# uzun asma lambalar; siyah çerçeveli yerden tavana camlar ve dışarıda çim +
+# beyaz modern kampüs binası; turuncu bölmeli çalışma masaları; beyaz kolonlar;
+# açık renk laminat zemin.
+# ---------------------------------------------------------------------------
+
+def _ceiling_depth_y(k: float, h: int) -> float:
+    """Tavanda k. derinlik adımının ekran y'si (ufuk = h, kamera üstü = 0)."""
+    return h * (1.0 - 1.0 / (1.0 + 0.32 * k))
+
+
+def _to_vp(x_top: float, y: float, vp: tuple[float, float]) -> float:
+    """Üst kenarda x_top'tan kaçış noktasına giden çizginin y'deki x'i."""
+    t = y / vp[1]
+    return x_top + (vp[0] - x_top) * t
+
+
+def draw_library_ceiling(w: int, h: int) -> Image.Image:
+    """1024x512 tavan: kaçış noktası ufuk ortasında, her şey perspektifte."""
+    ss = 2
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    dr = ImageDraw.Draw(img)
+    vp = (W / 2.0, float(H))
+
+    # 1. Koyu tavan zemini; uzak uç cam duvardan gelen ışıkla hafif açık.
+    for y in range(H):
+        t = y / (H - 1)
+        col = lerp_rgb((24, 27, 32), (78, 84, 92), t ** 2.2)
+        dr.line([(0, y), (W, y)], fill=(*col, 255))
+
+    # 2. Enine kirişler (derinlikle sıklaşır, incelir).
+    for k in range(1, 40):
+        y = _ceiling_depth_y(k, H)
+        thick = max(1.0, 26.0 * ss * (1.0 - y / H))
+        shade = lerp_rgb((12, 14, 18), (60, 64, 72), (y / H) ** 2)
+        dr.rectangle([0, y - thick / 2, W, y + thick / 2], fill=(*shade, 255))
+
+    # 3. Boyuna kirişler (kaçış noktasına koşar).
+    for x_top in range(-1400 * ss, 2600 * ss, 260 * ss):
+        dr.line([(x_top, 0), vp], fill=(10, 12, 16, 255), width=int(7 * ss))
+
+    # 4. Turuncu-kırmızı sprinkler boruları.
+    for x_top, col in ((-260 * ss, (214, 74, 50)), (380 * ss, (226, 92, 58)), (1300 * ss, (214, 74, 50))):
+        dr.line([(x_top, 0), vp], fill=(*col, 255), width=int(5 * ss))
+
+    # 5. Uzun asma lambalar: iki boyuna hat üzerinde, derinlik aralıklı.
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gdr = ImageDraw.Draw(glow)
+    for x_top in (-700 * ss, 160 * ss, 900 * ss, 1760 * ss):
+        for k in range(0, 16, 2):
+            y0 = _ceiling_depth_y(k + 0.25, H)
+            y1 = _ceiling_depth_y(k + 1.35, H)
+            half0 = 7 * ss * (1.0 - y0 / H)
+            half1 = 7 * ss * (1.0 - y1 / H)
+            x0 = _to_vp(x_top, y0, vp)
+            x1 = _to_vp(x_top, y1, vp)
+            # Asma tel.
+            dr.line([(x0, y0 - 20 * ss * (1 - y0 / H)), (x0, y0)], fill=(20, 22, 26, 255), width=max(1, int(2 * ss * (1 - y0 / H))))
+            quad = [(x0 - half0 * 4, y0), (x0 + half0 * 4, y0), (x1 + half1 * 4, y1), (x1 - half1 * 4, y1)]
+            gdr.polygon(quad, fill=(255, 244, 214, 150))
+            dr.polygon(quad, fill=(250, 250, 246, 255))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=10 * ss))
+    img.alpha_composite(glow)
+
+    # 6. Büyük gümüş spiral havalandırma kanalı (sağ üstten içeri doğru).
+    duct_top_l, duct_top_r = 700 * ss, 960 * ss
+    dl = lambda y: _to_vp(duct_top_l, y, vp)
+    drr = lambda y: _to_vp(duct_top_r, y, vp)
+    y_end = _ceiling_depth_y(22, H)
+    dr.polygon([(duct_top_l, 0), (duct_top_r, 0), (drr(y_end), y_end), (dl(y_end), y_end)], fill=(150, 156, 164, 255))
+    # Silindir gölgelemesi: üst kenar parlak, alt kenar koyu şeritler.
+    for frac, col in ((0.12, (206, 212, 218)), (0.28, (182, 188, 196)), (0.72, (118, 124, 132)), (0.88, (92, 98, 106))):
+        x_a = duct_top_l + (duct_top_r - duct_top_l) * frac
+        x_b = duct_top_l + (duct_top_r - duct_top_l) * min(1.0, frac + 0.12)
+        dr.polygon([(x_a, 0), (x_b, 0), (_to_vp(x_b, y_end, vp), y_end), (_to_vp(x_a, y_end, vp), y_end)], fill=(*col, 255))
+    # Spiral dikiş halkaları.
+    k = 0.0
+    while True:
+        y = _ceiling_depth_y(k, H)
+        if y >= y_end:
+            break
+        dr.line([(dl(y), y + 6 * ss * (1 - y / H)), (drr(y), y - 6 * ss * (1 - y / H))], fill=(96, 102, 110, 255), width=max(1, int(3 * ss * (1 - y / H))))
+        k += 0.35
+
+    # 7. Uzak uçta cam duvarın üstündeki aydınlık bant (ufka yakın).
+    for y in range(int(H * 0.9), H):
+        t = (y - H * 0.9) / (H * 0.1)
+        dr.line([(0, y), (W, y)], fill=(*lerp_rgb((84, 90, 98), (150, 160, 168), t), 255))
+
+    return img.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def draw_library_window_wall(w: int, h: int) -> Image.Image:
+    """1024x256 ufuk: yerden tavana cam duvar + dışarısı + çalışma masaları.
+
+    Yatayda dikişsiz (tüm tekrarlar 1024'ü tam böler).
+    """
+    ss = 2
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    s = float(ss)
+    # Geniş ekranlarda ufuk resmi büyür; cam duvar alt kısımda kalsın ki
+    # tavan her ekranda görünsün.
+    top = 96 * s          # Cam duvar üst kenarı (üstü tavana açık)
+    lawn_y = 184 * s      # Dışarıdaki çim hattı
+
+    # 1. Dışarısı: açık gök, beyaz modern kampüs binası, ağaçlar, çim.
+    for y in range(int(top), H):
+        t = (y - top) / (lawn_y - top)
+        col = lerp_rgb((214, 228, 238), (236, 240, 242), min(1.0, t))
+        dr.line([(0, y), (W, y)], fill=(*col, 255))
+    # Beyaz bina: uzun yatay şerit pencereli (referans fotoğraftaki gibi).
+    for bx, bw, bt in ((60, 420, 126), (560, 380, 132)):
+        x0, x1 = bx * s, (bx + bw) * s
+        dr.rectangle([x0, bt * s, x1, lawn_y], fill=(232, 234, 236, 255))
+        for ry in range(int(bt + 7), 180, 9):
+            dr.rectangle([x0 + 6 * s, ry * s, x1 - 6 * s, (ry + 4) * s], fill=(150, 162, 174, 255))
+        dr.rectangle([x0 - 4 * s, (bt - 5) * s, x1 + 4 * s, bt * s], fill=(204, 208, 212, 255))
+    # Ağaç kümeleri (dikişsiz).
+    for tx in range(0, w, 64):
+        r = 12 + (tx * 13 % 8)
+        for ox in (-w, 0, w):
+            cx = (tx + ox + 20) * s
+            dr.ellipse([cx - r * s, (lawn_y / s - r * 1.5) * s, cx + r * s, lawn_y + 4 * s], fill=(92, 138, 84, 255))
+    dr.rectangle([0, lawn_y, W, H], fill=(112, 176, 84, 255))
+    dr.rectangle([0, lawn_y, W, lawn_y + 6 * s], fill=(96, 156, 72, 255))
+
+    # 2. Cam yansıması: hafif serin ton.
+    tint = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(tint).rectangle([0, top, W, H], fill=(180, 200, 214, 38))
+    img.alpha_composite(tint)
+
+    # 3. Siyah doğrama: dikmeler (64 px), kalın ana dikmeler (128 px), kayıtlar.
+    for x in range(0, w + 1, 64):
+        thick = 7 if x % 128 == 0 else 4
+        dr.rectangle([(x - thick / 2) * s, top, (x + thick / 2) * s, H], fill=(22, 24, 28, 255))
+    for y in (top, 142 * s):
+        dr.rectangle([0, y - 3 * s, W, y + 3 * s], fill=(22, 24, 28, 255))
+    # Tavan alt kenarı / kiriş bandı.
+    dr.rectangle([0, top - 10 * s, W, top - 2 * s], fill=(34, 36, 42, 255))
+
+    # 4. Beyaz kolonlar (512 px aralık).
+    for cx in (160, 672):
+        dr.rectangle([(cx - 18) * s, top - 10 * s, (cx + 18) * s, H], fill=(236, 236, 232, 255))
+        dr.rectangle([(cx + 10) * s, top - 10 * s, (cx + 18) * s, H], fill=(206, 206, 202, 255))
+
+    # 5. Turuncu bölmeli çalışma masası sıraları (önde, dikişsiz).
+    desk_y = 220 * s
+    for x in range(0, w, 48):
+        for ox in (-w, 0, w):
+            px = (x + ox) * s
+            # Bölme paneli (turuncu, koyu çerçeve).
+            dr.rectangle([px + 2 * s, 186 * s, px + 44 * s, desk_y], fill=(36, 38, 42, 255))
+            dr.rectangle([px + 4 * s, 188 * s, px + 42 * s, desk_y - 2 * s], fill=(234, 92, 40, 255))
+            dr.rectangle([px + 4 * s, 188 * s, px + 42 * s, 192 * s], fill=(248, 128, 72, 255))
+    # Masa tablası ve ayakları.
+    dr.rectangle([0, desk_y, W, desk_y + 6 * s], fill=(238, 234, 226, 255))
+    dr.rectangle([0, desk_y + 6 * s, W, desk_y + 8 * s], fill=(176, 170, 160, 255))
+    for x in range(10, w, 96):
+        for ox in (-w, 0, w):
+            lx = (x + ox) * s
+            dr.rectangle([lx, desk_y + 8 * s, lx + 3 * s, H], fill=(46, 48, 52, 255))
+    # Dizüstüler (ekran ışığı) ve oturan öğrenci siluetleri.
+    for x in range(30, w, 144):
+        for ox in (-w, 0, w):
+            lx = (x + ox) * s
+            dr.polygon([(lx, desk_y), (lx + 22 * s, desk_y), (lx + 18 * s, desk_y - 14 * s), (lx + 4 * s, desk_y - 14 * s)], fill=(196, 206, 216, 255))
+            hx = lx + 58 * s
+            dr.ellipse([hx - 8 * s, 196 * s, hx + 8 * s, 212 * s], fill=(58, 46, 42, 255))
+            dr.rounded_rectangle([hx - 15 * s, 210 * s, hx + 15 * s, desk_y + 30 * s], radius=int(8 * s), fill=(54, 62, 84, 255))
+    # Gri sandalye sırtları (en önde).
+    for x in range(20, w, 72):
+        for ox in (-w, 0, w):
+            cx = (x + ox) * s
+            dr.rounded_rectangle([cx, 232 * s, cx + 26 * s, 252 * s], radius=int(4 * s), fill=(112, 116, 122, 255))
+            dr.rectangle([cx + 2 * s, 252 * s, cx + 4 * s, H], fill=(70, 72, 78, 255))
+            dr.rectangle([cx + 22 * s, 252 * s, cx + 24 * s, H], fill=(70, 72, 78, 255))
+
+    return img.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def draw_library_floor(w: int, h: int, light: bool) -> Image.Image:
+    """Açık renk laminat parke (dikişsiz): 32 px tahtalar, kaydırmalı ekler."""
+    img = Image.new("RGBA", (w, h), (170, 158, 140, 255))
+    dr = ImageDraw.Draw(img)
+    plank_h = 32
+    tones = [(198, 186, 166), (188, 176, 156), (206, 194, 174), (182, 170, 152)]
+    if not light:
+        tones = [lerp_rgb(t, (120, 112, 104), 0.25) for t in tones]
+    for row in range(h // plank_h):
+        y0 = row * plank_h
+        c = tones[row % len(tones)]
+        dr.rectangle([0, y0, w, y0 + plank_h - 2], fill=(*c, 255))
+        dr.line([(0, y0 + plank_h - 1), (w, y0 + plank_h - 1)], fill=(150, 138, 122, 200), width=2)
+        for j in range(2):
+            jx = (row * 176 + 60 + j * (w // 2)) % w
+            dr.line([(jx, y0), (jx, y0 + plank_h - 2)], fill=(150, 138, 122, 220), width=2)
+        for gy in (8, 19):
+            dr.line([(0, y0 + gy), (w, y0 + gy)], fill=(*lerp_rgb(c, (150, 136, 118), 0.4), 90), width=1)
+    return img
+
+
+
 def build_sky(zone: int) -> Image.Image:
     w, h = 1024, 512
+    if zone == 4:
+        return draw_library_ceiling(w, h)
     palettes = {
         # (top, mid, horizon, cloud_main, cloud_hi, sun_opt)
         1: ((72, 134, 212), (132, 184, 236), (206, 228, 246), (242, 248, 255, 215), (255, 255, 255, 235), None),
@@ -202,6 +411,8 @@ def draw_davutpasa_kisla(w: int, h: int, cx: int) -> Image.Image:
 def build_skyline(zone: int) -> Image.Image:
     """1024x256 şeffaf, yatayda dikişsiz atmosferik perspektifli ufuk silüeti."""
     w, h = 1024, 256
+    if zone == 4:
+        return draw_library_window_wall(w, h)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
 
@@ -254,15 +465,6 @@ def build_skyline(zone: int) -> Image.Image:
         # Bkz. commons.wikimedia.org/wiki/Category:Davutpaşa_Barracks
         img.alpha_composite(draw_davutpasa_kisla(w, h, cx=512))
         return img
-
-    elif zone == 4:
-        # Kütüphane cephesi (uzun kemerli pencereli kütle + kubbe/alınlık)
-        for fx, fw, fh in ((24, 280, 134), (360, 300, 148), (720, 250, 130)):
-            draw_wrapped_rect(dr, fx, h - fh, fx + fw, h, w, near_c)
-            draw_wrapped_ellipse(dr, fx + fw / 2, h - fh, fw * 0.24, 28, w, near_c)
-            # Hafif sıcak pencere ışıltısı
-            for wx in range(fx + 22, fx + fw - 22, 34):
-                draw_wrapped_rect(dr, wx, h - fh + 26, wx + 14, h - 42, w, (218, 198, 158, 110))
 
     return img
 
@@ -320,23 +522,8 @@ def build_ground(zone: int) -> Image.Image:
                 dr.line([(x0 + 6, y0 + 5), (x0 + tw - 8, y0 + 5)], fill=(238, 218, 182, 160), width=2)
         return img
 
-    # Bölge 4: Sıcak koyu ahşap / krem kütüphane parkesi (dikişsiz)
-    img = Image.new("RGBA", (w, h), (96, 64, 42, 255))
-    dr = ImageDraw.Draw(img)
-    plank_h = 32
-    tones = [(126, 86, 56), (114, 76, 48), (138, 96, 64), (108, 72, 46)]
-    for row in range(h // plank_h):
-        y0 = row * plank_h
-        c = tones[row % len(tones)]
-        dr.rectangle([0, y0, w, y0 + plank_h - 2], fill=(*c, 255))
-        # Krem ince derz çizgisi
-        dr.line([(0, y0 + plank_h - 1), (w, y0 + plank_h - 1)], fill=(224, 206, 176, 120), width=2)
-        # Ahşap tahta birleşim ekleri
-        jx = (row * 128 + 48) % w
-        dr.line([(jx, y0), (jx, y0 + plank_h - 2)], fill=(72, 46, 30, 220), width=2)
-        # Hafif ahşap damar çizgisi
-        dr.line([(0, y0 + 10), (w, y0 + 10)], fill=(154, 112, 76, 60), width=1)
-    return img
+    # Bölge 4: kütüphane içi açık renk laminat parke.
+    return draw_library_floor(w, h, light=True)
 
 
 def build_sidewalk(zone: int) -> Image.Image:
@@ -348,6 +535,13 @@ def build_sidewalk(zone: int) -> Image.Image:
         3: ((216, 194, 158), (232, 212, 178), (174, 152, 120), (186, 136, 82)),   # Sıcak taş kaldırım + altın bordür
         4: ((218, 204, 178), (234, 222, 198), (166, 146, 118), (104, 68, 44)),    # Krem kütüphane kenarı + koyu ahşap bordür
     }
+    if zone == 4:
+        # Kütüphane içi: koridor parkesi + koyu süpürgelik "bordür".
+        img = draw_library_floor(w, h, light=False)
+        dr = ImageDraw.Draw(img)
+        dr.rectangle([0, h - 24, w, h], fill=(64, 66, 72, 255))
+        dr.line([(0, h - 24), (w, h - 24)], fill=(200, 200, 204, 140), width=2)
+        return img
     base, hi, grout, curb = palettes[zone]
     img = Image.new("RGBA", (w, h), (*base, 255))
     dr = ImageDraw.Draw(img)
