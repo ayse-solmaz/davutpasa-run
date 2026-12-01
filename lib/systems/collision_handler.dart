@@ -155,7 +155,11 @@ class CollisionHandler {
   bool _overlapsHeight(PlayerEntity player, ObstacleEntity obstacle) {
     switch (obstacle.def.heightType) {
       case ObstacleHeightType.highBlock:
-        return true;
+        // Taller than the jump apex, so from the road this always hits; only
+        // a player already up on a roof can be above it.
+        final topY =
+            obstacle.def.height - GameConstants.jumpClearanceForgiveness;
+        return player.jumpHeight < topY;
       case ObstacleHeightType.lowJump:
         final clearedHeight =
             obstacle.def.height - GameConstants.jumpClearanceForgiveness;

@@ -5,6 +5,7 @@ import '../data/obstacle_defs.dart';
 import '../services/asset_registry.dart';
 import '../shared/constants.dart';
 import '../shared/perspective_projector.dart';
+import 'parked_vehicle_painter.dart';
 
 /// Active obstacle instance moving toward the player as [z] decreases.
 class ObstacleEntity {
@@ -13,6 +14,7 @@ class ObstacleEntity {
     required this.lane,
     required this.z,
     this._approachRatio,
+    this.rampDepth = 0.0,
   }) : preferredAssetKey = preferredAssetKeyForLane(def: def, lane: lane);
 
   final ObstacleDef def;
@@ -25,6 +27,20 @@ class ObstacleEntity {
   /// if the world speeds up or slows down (21co coffee), so it arrives at the
   /// player together with the row it was spawned in.
   final double? _approachRatio;
+
+  /// Depth of the boarding ramp in front of a walkable parked vehicle
+  /// (0 = no ramp). The ramp rises from the road to the roof.
+  final double rampDepth;
+
+  /// Near (player-facing) end of the obstacle body.
+  double get nearZ => z - def.depth * 0.5;
+
+  /// Far end of the obstacle body.
+  double get farZ => z + def.depth * 0.5;
+
+  /// Depth used to order drawing. Long walkable vehicles sort by their far end
+  /// so the player and logos on the roof are drawn on top of the roof.
+  double get sortZ => def.walkableRoof ? farZ : z;
 
   /// Lane-specific asset key chosen once at spawn time and kept fixed for the
   /// obstacle's lifetime (never changes when the player switches lanes).
@@ -89,6 +105,19 @@ class ObstacleEntity {
     double fogFactor = 0.0,
   }) {
     if (opacity <= 0.01) {
+      return;
+    }
+
+    if (def.walkableRoof) {
+      ParkedVehiclePainter(
+        canvas: canvas,
+        projector: projector,
+        assets: assets,
+        obstacle: this,
+        opacity: opacity,
+        fogColor: fogColor,
+        fogFactor: fogFactor,
+      ).paint();
       return;
     }
 

@@ -87,10 +87,15 @@ void main() {
           if (spawned.isEmpty) {
             continue;
           }
-          final highBlockCount = spawned
-              .where((o) => o.def.heightType == ObstacleHeightType.highBlock)
-              .length;
-          expect(highBlockCount, lessThan(3));
+          // Count lanes, not obstacles: a parked chain puts several buses
+          // in one lane. Lanes still covered by an earlier chain are blocked
+          // on the road too.
+          final blockedLanes = {
+            for (final o in spawned)
+              if (o.def.heightType == ObstacleHeightType.highBlock) o.lane,
+            ...spawner.occupiedLanes,
+          };
+          expect(blockedLanes.length, lessThan(3));
         }
       }
     });

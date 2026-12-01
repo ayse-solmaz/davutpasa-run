@@ -44,6 +44,7 @@ class ParticleSystem {
     required double z,
     required bool isGrounded,
     required bool isSliding,
+    double baseHeight = 0.0,
   }) {
     if (!isGrounded) {
       return;
@@ -63,7 +64,7 @@ class ParticleSystem {
       ..kind = _ParticleKind.dust
       ..lane = lane + (_random.nextDouble() - 0.5) * 0.22
       ..z = z - 0.4
-      ..jumpHeight = 4.0 + _random.nextDouble() * 6.0
+      ..jumpHeight = baseHeight + 4.0 + _random.nextDouble() * 6.0
       ..velLane = (_random.nextDouble() - 0.5) * 0.6
       ..velZ = -8.0 - _random.nextDouble() * 6.0
       ..velHeight = 24.0 + _random.nextDouble() * 24.0

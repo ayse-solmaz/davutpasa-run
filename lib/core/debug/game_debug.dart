@@ -1,6 +1,6 @@
 part of '../game.dart';
 
-/// Debug-only shortcuts (keyboard N/G/V/O and HUD debug chips).
+/// Debug-only shortcuts (keyboard N/G/V/B/O and HUD debug chips).
 /// Every method is a no-op in release builds or outside an active run.
 extension DavutpasaRunGameDebug on DavutpasaRunGame {
   /// Advances 400m to the next zone.
@@ -85,6 +85,54 @@ extension DavutpasaRunGameDebug on DavutpasaRunGame {
         ObstacleEntity(def: vehicleDef, lane: GameConstants.maxLane, z: 16.0),
       ]);
     _collectibles.clear();
+  }
+
+  /// Parked bus showcase (KEYCODE_B): while the run keeps going, places a
+  /// ramped chain in the player's lane and a chain without ramp next to it,
+  /// to try climbing, running on roofs and hopping across.
+  void debugSpawnParkedBusShowcase() {
+    if (!kDebugMode || !gameState.isPlaying) {
+      return;
+    }
+    final lane = _player.targetLane;
+    final sideLane = lane == GameConstants.maxLane ? lane - 1 : lane + 1;
+    const bus = ObstacleDefs.parkedBus41AT;
+    const ring = ObstacleDefs.parkedRing;
+    const gap = GameConstants.parkedBusCouplingGapZ;
+    const ramp = GameConstants.parkedBusRampDepth;
+
+    List<ObstacleEntity> chain(
+      int chainLane,
+      double nearZ,
+      List<ObstacleDef> defs, {
+      required double rampDepth,
+    }) {
+      var z = nearZ;
+      return [
+        for (var i = 0; i < defs.length; i++)
+          () {
+            final entity = ObstacleEntity(
+              def: defs[i],
+              lane: chainLane,
+              z: z + defs[i].depth * 0.5,
+              rampDepth: i == 0 ? rampDepth : 0.0,
+            );
+            z += defs[i].depth + gap;
+            return entity;
+          }(),
+      ];
+    }
+
+    _obstacles
+      ..clear()
+      ..addAll(
+        chain(lane, 40.0 + ramp, const [bus, ring, bus], rampDepth: ramp),
+      )
+      ..addAll(
+        chain(sideLane, 62.0, const [ring, bus, ring, bus], rampDepth: 0.0),
+      );
+    _collectibles.clear();
+    _spawner.reset();
   }
 
   /// Obstacle showcase (KEYCODE_O): places HIGH_BLOCK barrier, LOW_JUMP

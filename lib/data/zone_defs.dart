@@ -112,6 +112,7 @@ class ZoneDef {
     required this.sideProps,
     required this.transitionGate,
     this.crowdDensityMultiplier = 1.0,
+    this.parkedBusDefs = const [],
   });
 
   final ZoneId id;
@@ -129,6 +130,10 @@ class ZoneDef {
 
   /// Relative sidewalk student crowd density for this zone (densest in Zones 2 & 4).
   final double crowdDensityMultiplier;
+
+  /// Parked vehicles with walkable roofs that can form chains in this zone.
+  /// Empty means the zone never spawns parked chains.
+  final List<ObstacleDef> parkedBusDefs;
 }
 
 /// Ordered Davutpasa Campus zone definitions with dedicated `deco_*` roadside catalogs.
@@ -242,6 +247,10 @@ abstract final class ZoneDefs {
       ObstacleDefs.metroM1A,
     ],
     commonObstacles: ObstacleDefs.commonObstacles,
+    parkedBusDefs: [
+      ObstacleDefs.parkedBus41AT,
+      ObstacleDefs.parkedRing,
+    ],
     sideProps: [
       EnvironmentPropDef(
         id: 'deco_metro_sign_01',

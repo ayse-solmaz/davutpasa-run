@@ -34,6 +34,7 @@ class ObstacleDef {
     this.isMovingVehicle = false,
     this.approachSpeedMultiplier = 1.0,
     this.vehicleSlotLabel,
+    this.walkableRoof = false,
   });
 
   final String id;
@@ -68,6 +69,13 @@ class ObstacleDef {
 
   /// Optional short text stamped onto a vehicle sprite's `label_slot`.
   final String? vehicleSlotLabel;
+
+  /// True for parked vehicles whose roof (at [height]) can be walked on.
+  ///
+  /// The roof is taller than the jump apex, so it is reached by a ramp or by
+  /// jumping across from another roof. Hitting the front or side from below
+  /// still ends the run like any HIGH_BLOCK.
+  final bool walkableRoof;
 }
 
 /// Obstacle catalog adhering strictly to the visual-logical contract:
@@ -199,6 +207,41 @@ abstract final class ObstacleDefs {
     borderColor: Color(0xFFE2E8F0),
     isMovingVehicle: true,
     approachSpeedMultiplier: 1.0 + GameConstants.vehicleRelativeSpeedFactor * 1.15,
+  );
+
+  // --- Zone 1: parked buses with walkable roofs (chained, optional ramp) ---
+  static const ObstacleDef parkedBus41AT = ObstacleDef(
+    id: 'parked_bus_41at',
+    assetKey: 'veh_parked_bus_41at',
+    label: '41AT',
+    vehicleSlotLabel: '41AT',
+    heightType: ObstacleHeightType.highBlock,
+    width: 96.0,
+    height: 184.0,
+    clearanceY: 0.0,
+    depth: GameConstants.parkedBusDepth,
+    spriteWidth: GameConstants.vehicleSpriteBaseSize,
+    spriteHeight: GameConstants.vehicleSpriteBaseSize,
+    placeholderColor: Color(0xFFEAB308),
+    borderColor: Color(0xFFFEF9C3),
+    walkableRoof: true,
+  );
+
+  static const ObstacleDef parkedRing = ObstacleDef(
+    id: 'parked_ring',
+    assetKey: 'veh_parked_ring',
+    label: 'Kampüs İçi Ring',
+    vehicleSlotLabel: 'RİNG',
+    heightType: ObstacleHeightType.highBlock,
+    width: 96.0,
+    height: 184.0,
+    clearanceY: 0.0,
+    depth: GameConstants.parkedBusDepth,
+    spriteWidth: GameConstants.vehicleSpriteBaseSize,
+    spriteHeight: GameConstants.vehicleSpriteBaseSize,
+    placeholderColor: Color(0xFF1D4ED8),
+    borderColor: Color(0xFFBFDBFE),
+    walkableRoof: true,
   );
 
   // --- Zone 2: Orta Bahçe ---
@@ -389,6 +432,8 @@ abstract final class ObstacleDefs {
     bus41AT,
     campusRing,
     metroM1A,
+    parkedBus41AT,
+    parkedRing,
     gardenTree,
     gardenGazebo,
     campusCat,

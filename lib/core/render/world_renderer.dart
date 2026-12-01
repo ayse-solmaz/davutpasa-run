@@ -532,7 +532,7 @@ class WorldRenderer {
           ),
       for (final obstacle in obstacles)
         _DepthDrawItem(
-          z: obstacle.z,
+          z: obstacle.sortZ,
           draw: () => obstacle.render(
             canvas,
             projector,

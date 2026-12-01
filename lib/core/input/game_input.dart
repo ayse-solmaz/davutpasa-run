@@ -140,6 +140,10 @@ class GameInputHandler {
       game.debugCycleVehicleShowcase();
       return KeyEventResult.handled;
     }
+    if (kDebugMode && key == LogicalKeyboardKey.keyB) {
+      game.debugSpawnParkedBusShowcase();
+      return KeyEventResult.handled;
+    }
     if (kDebugMode && key == LogicalKeyboardKey.keyO) {
       game.debugShowObstacleShowcase();
       return KeyEventResult.handled;

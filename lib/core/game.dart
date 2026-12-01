@@ -26,6 +26,7 @@ import '../systems/particle_system.dart';
 import '../systems/power_up_manager.dart';
 import '../systems/side_prop_system.dart';
 import '../systems/spawner.dart';
+import '../systems/walkable_surface.dart';
 import '../systems/zone_manager.dart';
 import 'game_state.dart';
 import 'input/game_input.dart';
@@ -249,6 +250,13 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       _collectibles.addAll(batch.collectibles);
     }
 
+    final surface = WalkableSurface.sampleAt(
+      lane: _player.lane,
+      z: _player.z,
+      obstacles: _obstacles,
+    );
+    _player.applySurface(surface.height, isRamp: surface.isRamp);
+
     _collisionHandler.checkCollectibles(
       player: _player,
       collectibles: _collectibles,
@@ -268,6 +276,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       z: _player.z,
       isGrounded: _player.isGrounded,
       isSliding: _player.isSliding,
+      baseHeight: _player.surfaceHeight,
     );
     _particles.update(dt);
   }

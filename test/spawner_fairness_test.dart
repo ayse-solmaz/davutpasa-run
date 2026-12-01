@@ -60,12 +60,17 @@ void main() {
         rowsGenerated++;
 
         // 1. Verify no row blocks all 3 lanes with HIGH_BLOCK.
-        final blockedLanes = <int>{};
+        //    Lanes still covered by a parked bus chain are blocked on the road.
+        final blockedLanes = <int>{...spawner.occupiedLanes};
         final obstacleByLane = <int, ObstacleHeightType>{};
+        final walkableLanes = <int>{};
         for (final obstacle in row) {
           obstacleByLane[obstacle.lane] = obstacle.def.heightType;
           if (obstacle.def.heightType == ObstacleHeightType.highBlock) {
             blockedLanes.add(obstacle.lane);
+          }
+          if (obstacle.def.walkableRoof) {
+            walkableLanes.add(obstacle.lane);
           }
         }
         final passableLanes = {
@@ -116,6 +121,10 @@ void main() {
         for (final item in batch.collectibles) {
           if (item.type == CollectibleType.clubLogo) {
             totalLogosSpawned++;
+          }
+          if (walkableLanes.contains(item.lane) && item.jumpHeight > 0.0) {
+            // Logos up the ramp and along the roofs of a parked chain.
+            continue;
           }
           final laneObstacle = obstacleByLane[item.lane];
           expect(
