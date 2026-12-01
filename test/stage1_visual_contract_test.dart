@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:davutpasa_run/assets/asset_registry.dart';
+import 'package:davutpasa_run/services/asset_registry.dart';
 import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';

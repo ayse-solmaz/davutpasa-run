@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flame/sprite.dart';
 
-import '../assets/asset_registry.dart';
+import '../services/asset_registry.dart';
 import '../core/constants.dart';
 import '../core/perspective_projector.dart';
 import '../data/character_defs.dart';

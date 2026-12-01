@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../assets/asset_registry.dart';
 import '../data/character_defs.dart';
 import '../data/obstacle_defs.dart';
 import '../data/zone_defs.dart';
@@ -14,6 +13,8 @@ import '../entities/collectible.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
 import '../entities/powerup.dart';
+import '../services/asset_registry.dart';
+import '../services/progression_service.dart';
 import '../systems/ambient_crowd_system.dart';
 import '../systems/audio_system.dart';
 import '../systems/collision_handler.dart';
@@ -40,12 +41,19 @@ part 'debug/game_debug.dart';
 /// - `input/game_input.dart`       maps keyboard/swipe to the commands below
 /// - `debug/game_debug.dart`       debug-only shortcuts (part of this library)
 /// - `../systems/*`                spawning, collisions, zones, missions, audio, saving
+/// - `../services/*`               asset loading, save <-> GameState progression
 class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   DavutpasaRunGame({
     SaveSystem? saveSystem,
     AudioSystem? audioSystem,
-  })  : _saveSystem = saveSystem ?? SaveSystem(),
-        _audio = audioSystem ?? AudioSystem() {
+  }) : _audio = audioSystem ?? AudioSystem() {
+    _progression = ProgressionService(
+      saveSystem: saveSystem ?? SaveSystem(),
+      missions: _missions,
+      powerUps: _powerUps,
+      audio: _audio,
+      gameState: gameState,
+    );
     _laneSystem = LaneSystem();
     _player = PlayerEntity(laneSystem: _laneSystem);
     _collisionHandler = CollisionHandler(
@@ -80,9 +88,9 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final ParticleSystem _particles = ParticleSystem();
   final AmbientCrowdSystem _ambientCrowd = AmbientCrowdSystem();
   final SidePropSystem _sideProps = SidePropSystem();
-  final SaveSystem _saveSystem;
   final AudioSystem _audio;
 
+  late final ProgressionService _progression;
   late final LaneSystem _laneSystem;
   late final PlayerEntity _player;
   late final CollisionHandler _collisionHandler;
@@ -96,9 +104,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
   AudioSystem get audioSystem => _audio;
 
-  int get _activeMultiplier =>
-      _missions.permanentMultiplier * _powerUps.scoreMultiplier;
-
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
@@ -110,7 +115,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     await super.onLoad();
     projector.updateViewport(Size(size.x, size.y));
     await assetRegistry.loadFromManifest();
-    await _loadPersistedProgress();
+    await _progression.load();
     _player.bindAnimations(
       assetRegistry,
       character: gameState.selectedCharacter,
@@ -142,60 +147,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   /// Re-enables audio when the app returns to foreground.
   void onAppResumed() {
     _audio.onAppResumed();
-  }
-
-  // --- Persistence ---
-
-  Future<void> _loadPersistedProgress() async {
-    try {
-      final saved = await _saveSystem.load();
-      _missions.restore(
-        permanentMultiplier: saved.permanentMultiplier,
-        savedMissions: saved.activeMissions,
-      );
-      _powerUps.setBinbinInventory(saved.binbinInventory);
-      _audio.setEnabled(saved.soundEnabled);
-      gameState.applyLoadedSave(
-        walletLogos: saved.walletLogos,
-        highScore: saved.highScore,
-        permanentMultiplier: _missions.permanentMultiplier,
-        binbinInventory: _powerUps.binbinInventory,
-        selectedCharacterId: saved.selectedCharacterId,
-        soundEnabled: saved.soundEnabled,
-        missions: _missions.activeMissions,
-      );
-    } catch (_) {
-      _syncProgressionToState();
-    }
-  }
-
-  void _persistProgress() {
-    final data = SaveData(
-      walletLogos: gameState.walletLogos,
-      highScore: gameState.highScore,
-      permanentMultiplier: _missions.permanentMultiplier,
-      binbinInventory: _powerUps.binbinInventory,
-      activeMissions: _missions.serializeMissions(),
-      selectedCharacterId: gameState.selectedCharacterId,
-      soundEnabled: gameState.soundEnabled,
-    );
-    unawaited(_saveSystem.save(data));
-  }
-
-  void _syncProgressionToState() {
-    gameState.syncProgression(
-      permanentMultiplier: _missions.permanentMultiplier,
-      activeMultiplier: _activeMultiplier,
-      multiplierGainedThisRun: _missions.multiplierGainedThisRun,
-      binbinInventory: _powerUps.binbinInventory,
-      isBinbinActive: _powerUps.isBinbinActive,
-      binbinProgress: _powerUps.binbinProgress,
-      binbinRemaining: _powerUps.binbinRemaining,
-      isCoffeeActive: _powerUps.isCoffeeActive,
-      coffeeProgress: _powerUps.coffeeProgress,
-      coffeeRemaining: _powerUps.coffeeRemaining,
-      missions: _missions.activeMissions,
-    );
   }
 
   // --- Game loop ---
@@ -239,7 +190,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       unawaited(_audio.play(SfxType.zone));
       final leveledUp = _missions.recordZoneReached(activeZone.id);
       if (leveledUp) {
-        _persistProgress();
+        _progression.persist();
       }
     }
 
@@ -247,7 +198,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       deltaDistance: deltaDistance,
       dt: clampedDt,
       currentSpeed: currentSpeed,
-      activeMultiplier: _activeMultiplier,
+      activeMultiplier: _progression.activeMultiplier,
       zoneName: activeZone.name,
       zoneSubtitle: activeZone.subtitle,
       zoneAccent: activeZone.palette.accent,
@@ -256,7 +207,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       bannerSubtitle: _zoneManager.bannerSubtitle,
       bannerOpacity: _zoneManager.bannerOpacity,
     );
-    _syncProgressionToState();
+    _progression.syncToState();
 
     _renderer.advanceScroll(deltaDistance);
     _updatePlayerAndParticles(clampedDt);
@@ -357,28 +308,28 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
         _powerUps.activateCoffee();
         _missions.recordCoffeeCollected();
     }
-    _syncProgressionToState();
-    _persistProgress();
+    _progression.syncToState();
+    _progression.persist();
   }
 
   void _handleObstacleJumpOver(ObstacleEntity obstacle) {
     _missions.recordObstacleJumpedOver();
-    _syncProgressionToState();
-    _persistProgress();
+    _progression.syncToState();
+    _progression.persist();
   }
 
   void _handleShieldAbsorb(ObstacleEntity obstacle) {
     unawaited(_audio.play(SfxType.binbinBreak));
     _player.setBinbinActive(false);
-    _syncProgressionToState();
+    _progression.syncToState();
   }
 
   void _handleFatalCollision(ObstacleEntity obstacle) {
     unawaited(_audio.play(SfxType.hit));
     _player.triggerHit();
     gameState.triggerGameOver(hitObstacleLabel: obstacle.def.label);
-    _syncProgressionToState();
-    _persistProgress();
+    _progression.syncToState();
+    _progression.persist();
     if (!overlays.isActive(gameOverOverlayId)) {
       overlays.add(gameOverOverlayId);
     }
@@ -418,7 +369,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final character = CharacterDefs.byId(characterId);
     gameState.setSelectedCharacter(character.id);
     _player.bindAnimations(assetRegistry, character: character);
-    _persistProgress();
+    _progression.persist();
   }
 
   /// Toggles SFX on/off and persists the setting.
@@ -428,7 +379,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     if (enabled) {
       unawaited(_audio.play(SfxType.uiClick));
     }
-    _persistProgress();
+    _progression.persist();
   }
 
   /// Returns to the Main Menu from Pause or Game Over.
@@ -461,8 +412,8 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       unawaited(_audio.play(SfxType.binbinOn));
       _player.setBinbinActive(true);
       _missions.recordBinbinUsed();
-      _syncProgressionToState();
-      _persistProgress();
+      _progression.syncToState();
+      _progression.persist();
     }
   }
 
@@ -517,7 +468,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       binbinInventory: _powerUps.binbinInventory,
       missions: _missions.activeMissions,
     );
-    _persistProgress();
+    _progression.persist();
     overlays.remove(mainMenuOverlayId);
     overlays.remove(characterSelectOverlayId);
     overlays.remove(gameOverOverlayId);

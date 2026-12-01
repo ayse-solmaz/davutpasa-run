@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../assets/asset_registry.dart';
+import '../../services/asset_registry.dart';
 import '../../data/zone_defs.dart';
 import '../../entities/collectible.dart';
 import '../../entities/environment_prop.dart';

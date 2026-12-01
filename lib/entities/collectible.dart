@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
-import '../assets/asset_registry.dart';
+import '../services/asset_registry.dart';
 import '../core/constants.dart';
 import '../core/perspective_projector.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-import '../assets/asset_registry.dart';
+import '../services/asset_registry.dart';
 import '../core/perspective_projector.dart';
 import '../data/zone_defs.dart';
 

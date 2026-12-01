@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../assets/asset_registry.dart';
+import '../services/asset_registry.dart';
 import '../core/constants.dart';
 import '../core/perspective_projector.dart';
 import '../data/obstacle_defs.dart';

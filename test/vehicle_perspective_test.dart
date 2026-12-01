@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:davutpasa_run/assets/asset_registry.dart';
+import 'package:davutpasa_run/services/asset_registry.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:flutter_test/flutter_test.dart';

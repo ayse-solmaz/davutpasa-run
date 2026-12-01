@@ -33,7 +33,7 @@ extension DavutpasaRunGameDebug on DavutpasaRunGame {
       deltaDistance: skipMeters,
       dt: 0.016,
       currentSpeed: currentSpeed,
-      activeMultiplier: _activeMultiplier,
+      activeMultiplier: _progression.activeMultiplier,
       zoneName: activeZone.name,
       zoneSubtitle: activeZone.subtitle,
       zoneAccent: activeZone.palette.accent,
@@ -42,7 +42,7 @@ extension DavutpasaRunGameDebug on DavutpasaRunGame {
       bannerSubtitle: _zoneManager.bannerSubtitle,
       bannerOpacity: _zoneManager.bannerOpacity,
     );
-    _syncProgressionToState();
+    _progression.syncToState();
   }
 
   /// Activates both BinBin and 21co simultaneously for HUD testing.
@@ -56,7 +56,7 @@ extension DavutpasaRunGameDebug on DavutpasaRunGame {
     _powerUps.activateBinbin();
     _powerUps.activateCoffee();
     _player.setBinbinActive(true);
-    _syncProgressionToState();
+    _progression.syncToState();
   }
 
   /// Places one vehicle archetype across all 3 lanes at clear viewing distance

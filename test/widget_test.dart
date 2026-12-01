@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:davutpasa_run/assets/asset_registry.dart';
+import 'package:davutpasa_run/services/asset_registry.dart';
 import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/core/perspective_projector.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
