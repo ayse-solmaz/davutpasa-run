@@ -99,6 +99,12 @@ def main() -> int:
                 if cat != "ground":
                     if im.getpixel((0, 0))[3] != 0:
                         errors.append(f"CORNER_NOT_TRANSPARENT: {rel}")
+                # Alt boşluk <= 2 px kontrolü (tüm zemine basan karakter/araç/çevre sprite'ları)
+                if cat in ("characters", "vehicles", "environment") and not item["key"].endswith("_portrait"):
+                    bbox = im.getbbox()
+                    bottom_gap = (im.height - bbox[3]) if bbox else im.height
+                    if bottom_gap > 2:
+                        errors.append(f"BOTTOM_GAP_TOO_LARGE ({bottom_gap}px > 2px): {rel}")
         elif item["type"] == "audio":
             max_ogg = max(max_ogg, sz)
             if sz > 100 * 1024:

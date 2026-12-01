@@ -1303,6 +1303,13 @@ def main() -> None:
             }
         )
 
+    # Sözleşmeye sonradan eklenen gerçek (placeholder:false) varlıkları da koru
+    seen_keys = {a["key"] for a in manifest_assets}
+    for pkey, pentry in protected.items():
+        if pkey not in seen_keys:
+            manifest_assets.append(pentry)
+            skipped_real += 1
+
     manifest = {
         "schema_version": 1,
         "project": "Davutpaşa Run",

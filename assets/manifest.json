@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Davutpaşa Run",
-  "phase": "4 (Complete Blender Characters, Vehicles & Custom Env)",
+  "phase": "4 (Complete Blender Characters, Vehicles, Custom Env & Foot Alignment)",
   "generated_at": "2026-12-01",
   "camera": {
     "angle_deg": 18,
@@ -1247,7 +1247,7 @@
       "placeholder": false,
       "label_slot": {
         "x": 165,
-        "y": 232,
+        "y": 259,
         "w": 182,
         "h": 36
       },
@@ -1273,9 +1273,9 @@
       "placeholder": false,
       "label_slot": {
         "x": 166,
-        "y": 225,
+        "y": 255,
         "w": 180,
-        "h": 34
+        "h": 35
       },
       "triangles": 1392
     },
@@ -1299,7 +1299,7 @@
       "placeholder": false,
       "label_slot": {
         "x": 157,
-        "y": 256,
+        "y": 269,
         "w": 198,
         "h": 30
       },
@@ -1906,6 +1906,44 @@
       "duration_sec": 0.015,
       "channels": 1,
       "source": "Kenney Interface Sounds (CC0)",
+      "placeholder": false
+    },
+    {
+      "key": "env_metro_exit",
+      "path": "assets/images/environment/env_metro_exit.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
+    },
+    {
+      "key": "env_stone_arch",
+      "path": "assets/images/environment/env_stone_arch.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          512
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
       "placeholder": false
     }
   ]

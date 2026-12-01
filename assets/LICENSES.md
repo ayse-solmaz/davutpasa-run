@@ -3,12 +3,12 @@
 Bu belge projedeki tüm görsel ve ses varlıklarının kaynağını ve lisans durumunu takip eder.
 Yalnızca **CC0 1.0 Universal** veya **orijinal üretim** varlıklar projeye eklenir.
 
-## Durum Özeti (Faz 4 Tamamlandı: Tüm Karakterler, Araçlar ve Çevre Nesneleri)
-- **Toplam Varlık:** 87 (**81 gerçek**, **6 placeholder**)
-- **Gerçek (Orijinal Blender) Varlıklar (55 dosya):**
+## Durum Özeti (Faz 4 Tamamlandı + Ayak Hizası & 2 Yeni Dekor)
+- **Toplam Varlık:** 89 (**83 gerçek**, **6 placeholder**)
+- **Gerçek (Orijinal Blender) Varlıklar (57 dosya):**
   - 3 karakter (`char_01`, `char_02`, `char_03`, her biri 16 kare = 48 dosya)
   - 3 araç (`veh_bus_41at_front`, `veh_bus_ring_front`, `veh_metro_m1a_front` = 3 dosya)
-  - 4 özel çevre nesnesi (`env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01` = 4 dosya)
+  - 6 özel çevre nesnesi (`env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01`, `env_metro_exit`, `env_stone_arch` = 6 dosya)
 - **Gerçek (CC0 Kenney) Varlıklar (26 dosya):** 7 çevre nesnesi, 6 UI varlığı, 4 zemin dokusu, 9 ses efekti.
 - **Placeholder Kalanlar (6 dosya — yalnızca marka/kulüp ikonları, Faz 5):**
   `col_club_logo`, `col_binbin`, `col_21co`, `ui_icon_logo`, `ui_icon_binbin`, `ui_icon_21co`.
@@ -19,7 +19,7 @@ Yalnızca **CC0 1.0 Universal** veya **orijinal üretim** varlıklar projeye ekl
 |---|---|---|---|---|
 | Karakterler | `assets/images/characters/char_01..03_*.png` (48 dosya) | `tools/blender_characters.py` (Blender 5.3, kemik tabanlı) | Original / Project Asset | 2026-12-01 |
 | Araçlar | `veh_bus_41at_front.png` (1760 tris), `veh_bus_ring_front.png` (1392 tris), `veh_metro_m1a_front.png` (1068 tris) | `tools/blender_vehicles.py` (Blender 5.3) | Original / Project Asset | 2026-12-01 |
-| Özel Çevre | `env_gazebo_01.png`, `env_cat_01.png`, `env_crowd_01.png`, `env_vending_01.png` (4 dosya) | `tools/blender_env_custom.py` (Blender 5.3) | Original / Project Asset | 2026-12-01 |
+| Özel Çevre | `env_gazebo_01`, `env_cat_01`, `env_crowd_01`, `env_vending_01`, `env_metro_exit`, `env_stone_arch` (6 dosya) | `tools/blender_env_custom.py` (Blender 5.3) | Original / Project Asset | 2026-12-01 |
 
 ## Harici CC0 Paketleri (Kenney.nl)
 

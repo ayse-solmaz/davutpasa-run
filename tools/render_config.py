@@ -20,9 +20,11 @@ BLENDER_EXE = Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe
 # --- Paylaşılan Kamera & Işık Ayarları ---
 CAMERA_ELEVATION_DEG = 18.0
 PORTRAIT_ELEVATION_DEG = 8.0
+BOTTOM_MARGIN_FRAC = 0.004  # Blender kadrajında alt-orta zemin payı
+BOTTOM_PAD_PX = 1           # Alpha kanalına göre alt kenar boşluğu hedefi (<= 2 px)
 
 ORTHO_SCALES = {
-    "character": 2.45,
+    "character": 2.35,
     "portrait": 0.92,
     "bus_41at": 4.65,
     "bus_ring": 4.25,
@@ -47,6 +49,38 @@ RENDER_SETTINGS = {
     "exposure": 0.0,
     "png_compression": 15,
 }
+
+
+def grounded_target_z(visible_h: float, z_bias: float = 0.0) -> float:
+    """Z=0 zemin noktasını tuvalin alt kenarına (BOTTOM_MARGIN_FRAC) hizalayan target_z."""
+    return (visible_h * 0.5) - (visible_h * BOTTOM_MARGIN_FRAC) + z_bias
+
+
+def snap_bottom_to_canvas(png_path: Path, pad_px: int = BOTTOM_PAD_PX) -> int:
+    """
+    Şeffaf PNG içindeki en alt opak piksel satırını tuvalin alt kenarından
+    tam `pad_px` (varsayılan 1 px, <= 2 px) yukarıya kaydırır.
+    Dönüş değeri: uygulanan dikey piksel kaydırması (dy).
+    """
+    from PIL import Image
+
+    with Image.open(png_path) as raw:
+        im = raw.convert("RGBA")
+        bbox = im.getbbox()
+        if not bbox:
+            return 0
+        w, h = im.size
+        current_gap = h - bbox[3]
+        dy = current_gap - pad_px
+        if dy == 0:
+            return 0
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        # dy > 0 ise aşağı, dy < 0 ise yukarı kaydır (üstten taşmayı önle)
+        if dy < 0 and bbox[1] + dy < 0:
+            dy = -bbox[1]
+        out.paste(im, (0, dy))
+        out.save(png_path, format="PNG", optimize=True)
+        return dy
 
 
 def srgb_to_linear(c: float) -> float:

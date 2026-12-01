@@ -228,7 +228,7 @@ def render_vehicle(key: str) -> dict[str, Any]:
 
     label_panel, ortho_scale, z_bias = VEHICLE_BUILDERS[key]()
     visible_h = ortho_scale
-    target_z = (visible_h * 0.5) - (visible_h * 0.02) + z_bias
+    target_z = rc.grounded_target_z(visible_h, z_bias)
     cam_obj = rc.create_ortho_camera(
         "VehCam",
         ortho_scale=ortho_scale,

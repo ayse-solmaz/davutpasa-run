@@ -18,19 +18,30 @@ import json
 import math
 import os
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render_config as rc
+
+ROOT = rc.ROOT
 BUILD_DIR = ROOT / "tools" / "_build" / "phase4"
 PREVIEW_DIR = ROOT / "tools" / "preview"
 ASSETS_DIR = ROOT / "assets"
 MANIFEST_PATH = ASSETS_DIR / "manifest.json"
 
 ALL_VEH_KEYS = ["veh_bus_41at_front", "veh_bus_ring_front", "veh_metro_m1a_front"]
-CUSTOM_ENV_KEYS = ["env_gazebo_01", "env_cat_01", "env_crowd_01", "env_vending_01"]
+CUSTOM_ENV_KEYS = [
+    "env_gazebo_01",
+    "env_cat_01",
+    "env_crowd_01",
+    "env_vending_01",
+    "env_metro_exit",
+    "env_stone_arch",
+]
 
 
 def make_checker(w: int, h: int, cell: int = 12) -> Image.Image:
@@ -105,8 +116,12 @@ def build_full_sheet() -> None:
 
         src = Image.open(png_path).convert("RGBA")
         sw, sh = src.size
-        thumb = src.resize((box_s, box_s), Image.Resampling.LANCZOS)
-        sheet.alpha_composite(thumb, (bx, by))
+        scale = min(box_s / sw, box_s / sh)
+        nw, nh = max(1, int(round(sw * scale))), max(1, int(round(sh * scale)))
+        thumb = src.resize((nw, nh), Image.Resampling.LANCZOS)
+        tx = bx + (box_s - nw) // 2
+        ty = by + (box_s - nh) if anchor_type == "bottom_center" else by + (box_s - nh) // 2
+        sheet.alpha_composite(thumb, (tx, ty))
 
         # Çapa işareti
         if anchor_type == "bottom_center":
@@ -118,11 +133,10 @@ def build_full_sheet() -> None:
         draw.ellipse([ax - 3, ay - 3, ax + 3, ay + 3], fill=(240, 56, 68, 255))
 
         if label_slot:
-            sx, sy = box_s / sw, box_s / sh
-            lx0 = bx + int(round(label_slot["x"] * sx))
-            ly0 = by + int(round(label_slot["y"] * sy))
-            lx1 = bx + int(round((label_slot["x"] + label_slot["w"]) * sx))
-            ly1 = by + int(round((label_slot["y"] + label_slot["h"]) * sy))
+            lx0 = tx + int(round(label_slot["x"] * scale))
+            ly0 = ty + int(round(label_slot["y"] * scale))
+            lx1 = tx + int(round((label_slot["x"] + label_slot["w"]) * scale))
+            ly1 = ty + int(round((label_slot["y"] + label_slot["h"]) * scale))
             draw.rectangle([lx0, ly0, lx1, ly1], outline=(56, 228, 240, 255), width=2)
 
         draw.text((x0 + 10, y0 + box_s + 16), key, fill=(242, 246, 252, 255))
@@ -147,9 +161,48 @@ def atomic_copy(src: Path, dst: Path) -> None:
     os.replace(tmp, dst)
 
 
-def deploy_phase4() -> None:
+def snap_all_build_bottoms() -> dict[str, Any]:
+    """tools/_build/phase4/ içindeki tüm zemine oturan sprite'ları alt kenara (<= 2 px) hizalar."""
     meta_path = BUILD_DIR / "vehicles" / "vehicles_meta.json"
-    veh_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    veh_meta: dict[str, Any] = (
+        json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    )
+
+    for cat in ("characters", "vehicles", "environment"):
+        cat_dir = BUILD_DIR / cat
+        if not cat_dir.exists():
+            continue
+        for png in sorted(cat_dir.glob("*.png")):
+            key = png.stem
+            if key.endswith("_portrait"):
+                continue
+            dy = rc.snap_bottom_to_canvas(png, pad_px=rc.BOTTOM_PAD_PX)
+            if cat == "vehicles" and key in veh_meta and dy != 0:
+                veh_meta[key]["label_slot"]["y"] += dy
+
+    if meta_path.exists():
+        meta_path.write_text(json.dumps(veh_meta, indent=2) + "\n", encoding="utf-8")
+    return veh_meta
+
+
+def align_existing_kenney_env() -> None:
+    """Mevcut Kenney GLB çevre sprite'larının alt boşluğunu da <= 2 px olacak şekilde atomik hizalar."""
+    env_dir = ASSETS_DIR / "images" / "environment"
+    tmp_dir = BUILD_DIR / "kenney_env_aligned"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    for png in sorted(env_dir.glob("*.png")):
+        if png.stem in CUSTOM_ENV_KEYS:
+            continue
+        staged = tmp_dir / png.name
+        shutil.copy2(png, staged)
+        dy = rc.snap_bottom_to_canvas(staged, pad_px=rc.BOTTOM_PAD_PX)
+        if dy != 0:
+            atomic_copy(staged, png)
+
+
+def deploy_phase4() -> None:
+    veh_meta = snap_all_build_bottoms()
+    align_existing_kenney_env()
 
     deployed_keys: set[str] = set()
     for cat in ("characters", "vehicles", "environment"):
@@ -163,13 +216,41 @@ def deploy_phase4() -> None:
             deployed_keys.add(key)
 
     manifest: dict[str, Any] = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    manifest["phase"] = "4 (Complete Blender Characters, Vehicles & Custom Env)"
+    manifest["phase"] = "4 (Complete Blender Characters, Vehicles, Custom Env & Foot Alignment)"
+    by_key = {item["key"]: item for item in manifest["assets"]}
+
+    # Yeni eklenen dekorlar manifest'te yoksa ekle
+    for new_key in ("env_metro_exit", "env_stone_arch"):
+        if new_key not in by_key and new_key in deployed_keys:
+            rel = f"assets/images/environment/{new_key}.png"
+            with Image.open(ROOT / rel) as im:
+                w, h = im.size
+            entry = {
+                "key": new_key,
+                "path": rel,
+                "type": "image",
+                "category": "environment",
+                "width": w,
+                "height": h,
+                "anchor": {"x": 0.5, "y": 1.0, "px": [w // 2, h]},
+                "orientation": "front",
+                "source": "original (Blender)",
+                "placeholder": False,
+            }
+            manifest["assets"].append(entry)
+            by_key[new_key] = entry
+
     for item in manifest["assets"]:
         key = item["key"]
         if key in deployed_keys:
             p = ROOT / item["path"]
             with Image.open(p) as im:
                 item["width"], item["height"] = im.size
+            item["anchor"] = (
+                {"x": 0.5, "y": 0.5, "px": [item["width"] // 2, item["height"] // 2]}
+                if key.endswith("_portrait")
+                else {"x": 0.5, "y": 1.0, "px": [item["width"] // 2, item["height"]]}
+            )
             item["source"] = "original (Blender)"
             item["placeholder"] = False
             if key in veh_meta:
@@ -186,9 +267,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--deploy", action="store_true")
     args = parser.parse_args()
-    build_full_sheet()
     if args.deploy:
         deploy_phase4()
+        build_full_sheet()
+    else:
+        snap_all_build_bottoms()
+        build_full_sheet()
 
 
 if __name__ == "__main__":

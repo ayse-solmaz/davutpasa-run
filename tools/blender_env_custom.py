@@ -224,22 +224,110 @@ def build_vending() -> float:
     return 2.38
 
 
+def build_metro_exit() -> tuple[float, int, int]:
+    """Davutpaşa M1A metro çıkışı / girişi (önden görünüm, 256x256)."""
+    m_steel = rc.make_mat("MetroSteel", (166, 176, 188), roughness=0.45)
+    m_dark = rc.make_mat("MetroDark", (38, 44, 54), roughness=0.72)
+    m_red = rc.make_mat("M1A_Red", (204, 42, 52), roughness=0.48)
+    m_glass = rc.make_mat("MetroGlass", (142, 188, 218), roughness=0.22)
+    m_stone = rc.make_mat("MetroConcrete", (196, 200, 206), roughness=0.78)
+    m_step = rc.make_mat("StepGrey", (124, 132, 142), roughness=0.80)
+
+    # Beton yan duvarlar & zemin tabanı (Z=0 temas)
+    rc.create_box("BaseSlab", (2.40, 1.80, 0.10), (0.0, 0.0, 0.05), m_stone, bevel=0.02)
+    for sx in (-1.08, 1.08):
+        rc.create_box(f"SideWall_{sx:+.1f}", (0.22, 1.70, 0.96), (sx, 0.0, 0.54), m_stone, bevel=0.03)
+        rc.create_box(f"GlassWall_{sx:+.1f}", (0.08, 1.56, 0.98), (sx, 0.0, 1.50), m_glass, bevel=0.01)
+        rc.create_box(f"FrontPost_{sx:+.1f}", (0.14, 0.14, 1.98), (sx, -0.78, 1.04), m_steel, bevel=0.02)
+        rc.create_box(f"BackPost_{sx:+.1f}", (0.14, 0.14, 1.98), (sx, 0.78, 1.04), m_steel, bevel=0.02)
+        # Merdiven korkulukları
+        rc.create_box(f"Handrail_{sx:+.1f}", (0.05, 1.20, 0.05), (sx * 0.78, -0.10, 0.72), m_steel, bevel=0.01)
+
+    # İnen karanlık tünel arka planı ve basamaklar
+    rc.create_box("TunnelVoid", (1.84, 0.18, 1.88), (0.0, 0.72, 1.02), m_dark, bevel=0.01)
+    for i in range(4):
+        sz = 0.14 + i * 0.10
+        sy = -0.58 + i * 0.28
+        rc.create_box(f"Step_{i}", (1.80, 0.26, 0.09), (0.0, sy, sz), m_step, bevel=0.01)
+
+    # Modern çelik/cam metro kanopi çatısı
+    rc.create_box("CanopyRoof", (2.52, 1.96, 0.16), (0.0, 0.0, 2.08), m_steel, bevel=0.04)
+    rc.create_box("CanopyGlass", (2.10, 1.52, 0.06), (0.0, 0.04, 2.16), m_glass, bevel=0.01)
+
+    # M1A ikonik kırmızı alın şeridi (yazısız temiz tabela bandı)
+    rc.create_box("M1A_Fascia", (2.46, 0.12, 0.34), (0.0, -0.92, 2.08), m_red, bevel=0.03)
+    rc.create_box("M1A_Trim", (2.48, 0.06, 0.06), (0.0, -0.96, 1.90), m_dark, bevel=0.01)
+
+    return 2.95, 256, 256
+
+
+def build_stone_arch() -> tuple[float, int, int]:
+    """Davutpaşa tarihi taş kemer / geçit (Bölge 3 sıcak taş/bej paleti, önden, 256x512)."""
+    m_stone = rc.make_mat("ArchStone", (206, 186, 152), roughness=0.82)
+    m_stone_d = rc.make_mat("ArchStoneDark", (168, 148, 118), roughness=0.85)
+    m_stone_l = rc.make_mat("ArchStoneLight", (224, 208, 178), roughness=0.78)
+
+    # Z=0 kademeli taş kaideler
+    for sx in (-0.98, 0.98):
+        rc.create_box(f"PlinthBot_{sx:+.1f}", (0.64, 0.72, 0.24), (sx, 0.0, 0.12), m_stone_d, bevel=0.03)
+        rc.create_box(f"PlinthTop_{sx:+.1f}", (0.56, 0.64, 0.16), (sx, 0.0, 0.32), m_stone_l, bevel=0.025)
+        # Ana taş sütunlar (4 yatay kesme taş bloğu)
+        for bi in range(5):
+            bz = 0.62 + bi * 0.44
+            mat = m_stone if bi % 2 == 0 else m_stone_l
+            rc.create_box(f"Pillar_{sx:+.1f}_{bi}", (0.48, 0.56, 0.42), (sx, 0.0, bz), mat, bevel=0.025)
+        # Sütun başlığı (impost)
+        rc.create_box(f"Capital_{sx:+.1f}", (0.60, 0.66, 0.18), (sx, 0.0, 2.68), m_stone_d, bevel=0.03)
+
+    # Yarım daire kemer taşları (voussoirs) — ortası tamamen açık şeffaf geçit
+    arch_cz = 2.76
+    arch_r = 0.98
+    n_blocks = 9
+    for i in range(n_blocks):
+        ang = math.radians(12.0 + i * (156.0 / (n_blocks - 1)))
+        ax = math.cos(ang) * arch_r
+        az = arch_cz + math.sin(ang) * arch_r
+        is_key = i == n_blocks // 2
+        bw = 0.34 if is_key else 0.30
+        bh = 0.56 if is_key else 0.44
+        mat = m_stone_l if is_key else (m_stone if i % 2 == 0 else m_stone_d)
+        rc.create_box(
+            f"ArchBlock_{i}",
+            (bw, 0.58 if is_key else 0.52, bh),
+            (ax, 0.0, az),
+            mat,
+            bevel=0.025,
+            rot_deg=(0.0, math.degrees(ang) - 90.0, 0.0),
+        )
+
+    # Üst korniş / alınlık duvarı
+    rc.create_box("UpperSpandrelL", (0.62, 0.48, 0.56), (-0.98, 0.02, 3.58), m_stone, bevel=0.025)
+    rc.create_box("UpperSpandrelR", (0.62, 0.48, 0.56), (0.98, 0.02, 3.58), m_stone, bevel=0.025)
+    rc.create_box("Cornice", (2.72, 0.66, 0.24), (0.0, 0.0, 4.00), m_stone_d, bevel=0.035)
+    rc.create_box("Crown", (2.56, 0.58, 0.16), (0.0, 0.0, 4.18), m_stone_l, bevel=0.03)
+
+    return 4.65, 256, 512
+
+
 ENV_BUILDERS = {
-    "env_gazebo_01": build_gazebo,
-    "env_cat_01": build_cat_back,
-    "env_crowd_01": build_crowd,
-    "env_vending_01": build_vending,
+    "env_gazebo_01": lambda: (build_gazebo(), 256, 256),
+    "env_cat_01": lambda: (build_cat_back(), 256, 256),
+    "env_crowd_01": lambda: (build_crowd(), 256, 256),
+    "env_vending_01": lambda: (build_vending(), 256, 256),
+    "env_metro_exit": build_metro_exit,
+    "env_stone_arch": build_stone_arch,
 }
 
 
 def render_env(key: str) -> None:
     rc.clear_scene()
-    rc.setup_render(256, 256)
+    ortho_scale, width, height = ENV_BUILDERS[key]()
+    rc.setup_render(width, height)
     rc.setup_lights()
 
-    ortho_scale = ENV_BUILDERS[key]()
+    # Dikey (256x512) tuvalde Blender ORTHO ortho_scale büyük kenarı (height) temsil eder
     visible_h = ortho_scale
-    target_z = (visible_h * 0.5) - (visible_h * 0.03)
+    target_z = rc.grounded_target_z(visible_h)
     rc.create_ortho_camera(
         "EnvCam",
         ortho_scale=ortho_scale,
@@ -253,7 +341,7 @@ def render_env(key: str) -> None:
     out_png = BUILD_DIR / f"{key}.png"
     bpy.context.scene.render.filepath = str(out_png)
     bpy.ops.render.render(write_still=True)
-    print(f"[RENDERED] {key} (256x256)")
+    print(f"[RENDERED] {key} ({width}x{height})")
 
 
 def main() -> None:

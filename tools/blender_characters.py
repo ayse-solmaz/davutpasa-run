@@ -390,8 +390,8 @@ def apply_pose(arm_obj: bpy.types.Object, scooter_parts: list[bpy.types.Object],
         set_bone_rot(arm_obj, "lower_arm.R", rx=-36.0 - max(0.0, -swing * 20.0))
 
     elif pose == "jump":
-        lift = 0.20 if idx == 0 else 0.34
-        set_bone_loc(arm_obj, "hips", 0.0, 0.0, lift)
+        # Zıplama yüksekliğini Flame fiziği verir; sprite tabanı alt-orta çapada kalır
+        set_bone_loc(arm_obj, "hips", 0.0, 0.0, 0.02 if idx == 0 else 0.04)
         set_bone_rot(arm_obj, "spine", rx=-8.0 if idx == 0 else -14.0)
         set_bone_rot(arm_obj, "thigh.L", rx=-38.0 if idx == 0 else -52.0)
         set_bone_rot(arm_obj, "shin.L", rx=48.0 if idx == 0 else 68.0)
@@ -460,7 +460,7 @@ def render_character(cid: str) -> None:
     scooter_parts = build_character_meshes(arm_obj, prof)
 
     visible_h = rc.ORTHO_SCALES["character"]
-    target_z = (visible_h * 0.5) - (visible_h * 0.03)
+    target_z = rc.grounded_target_z(visible_h)
     back_cam = rc.create_ortho_camera(
         "BackCam",
         ortho_scale=visible_h,
@@ -484,7 +484,8 @@ def render_character(cid: str) -> None:
     bpy.context.scene.camera = back_cam
     for pose, idx, key in frames:
         apply_pose(arm_obj, scooter_parts, pose, idx)
-        bpy.context.scene.render.filepath = str(BUILD_DIR / f"{key}.png")
+        out_png = BUILD_DIR / f"{key}.png"
+        bpy.context.scene.render.filepath = str(out_png)
         bpy.ops.render.render(write_still=True)
         print(f"[RENDERED] {key}")
 
