@@ -8,10 +8,7 @@ import '../shared/constants.dart';
 
 /// Combined row output returned by [FairSpawner.updateBatch].
 class SpawnBatch {
-  const SpawnBatch({
-    this.obstacles = const [],
-    this.collectibles = const [],
-  });
+  const SpawnBatch({this.obstacles = const [], this.collectibles = const []});
 
   final List<ObstacleEntity> obstacles;
   final List<CollectibleEntity> collectibles;
@@ -31,11 +28,9 @@ class SpawnBatch {
 /// 5. Club Logo straight lines and jump arcs, BinBin, and 21co collectibles
 ///    never overlap obstacles and are always physically reachable.
 class FairSpawner {
-  FairSpawner({
-    math.Random? random,
-    List<ObstacleDef>? pool,
-  })  : _random = random ?? math.Random(),
-        _fallbackPool = pool ?? ObstacleDefs.phaseOnePool;
+  FairSpawner({math.Random? random, List<ObstacleDef>? pool})
+    : _random = random ?? math.Random(),
+      _fallbackPool = pool ?? ObstacleDefs.phaseOnePool;
 
   static const List<int> _allLanes = [
     GameConstants.minLane,
@@ -150,11 +145,7 @@ class FairSpawner {
       );
       if (safeDef != null) {
         rowObstacles.add(
-          ObstacleEntity(
-            def: safeDef,
-            lane: guaranteedSafeLane,
-            z: GameConstants.spawnZ,
-          ),
+          _spawnObstacle(safeDef, guaranteedSafeLane, currentSpeed),
         );
         nextLaneHeightType[guaranteedSafeLane] = safeDef.heightType;
         nextLaneWasStatic[guaranteedSafeLane] = !safeDef.isMovingVehicle;
@@ -166,9 +157,7 @@ class FairSpawner {
           zone: zone,
           allowOppositeCombo: _lastRowSpacingZ >= minActionRecoveryZ,
         );
-        rowObstacles.add(
-          ObstacleEntity(def: def, lane: lane, z: GameConstants.spawnZ),
-        );
+        rowObstacles.add(_spawnObstacle(def, lane, currentSpeed));
         nextLaneHeightType[lane] = def.heightType;
         nextLaneWasStatic[lane] = !def.isMovingVehicle;
         if (def.heightType != ObstacleHeightType.highBlock) {
@@ -183,9 +172,7 @@ class FairSpawner {
           zone: zone,
           allowOppositeCombo: _lastRowSpacingZ >= minActionRecoveryZ,
         );
-        rowObstacles.add(
-          ObstacleEntity(def: def, lane: lane, z: GameConstants.spawnZ),
-        );
+        rowObstacles.add(_spawnObstacle(def, lane, currentSpeed));
         nextLaneHeightType[lane] = def.heightType;
         nextLaneWasStatic[lane] = !def.isMovingVehicle;
         if (def.heightType != ObstacleHeightType.highBlock) {
@@ -206,6 +193,36 @@ class FairSpawner {
       ..addAll(nextLaneWasStatic);
 
     return rowObstacles;
+  }
+
+  /// Creates [def] on [lane] so it reaches the player together with its row.
+  ///
+  /// Moving vehicles approach faster than the world scrolls. Spawned at
+  /// [GameConstants.spawnZ] they would catch up with the rows ahead of them and
+  /// could close every lane at once. Instead each vehicle keeps a fixed speed
+  /// ratio to the world and starts that much further back (beyond the horizon,
+  /// where it is not drawn yet), so it arrives exactly when its row does.
+  ObstacleEntity _spawnObstacle(
+    ObstacleDef def,
+    int lane,
+    double currentSpeed,
+  ) {
+    if (!def.isMovingVehicle || currentSpeed <= 0.0) {
+      return ObstacleEntity(def: def, lane: lane, z: GameConstants.spawnZ);
+    }
+    final ratio =
+        ObstacleEntity(
+          def: def,
+          lane: lane,
+          z: GameConstants.spawnZ,
+        ).approachSpeedFor(currentSpeed) /
+        currentSpeed;
+    return ObstacleEntity(
+      def: def,
+      lane: lane,
+      z: GameConstants.spawnZ * ratio,
+      approachRatio: ratio,
+    );
   }
 
   /// Generates non-overlapping Club Logo lines/arcs and rare power-ups on
@@ -301,12 +318,16 @@ class FairSpawner {
     required double startZ,
     required double maxSpanZ,
   }) {
-    final maxBySpace =
-        (maxSpanZ / GameConstants.clubLogoSpacingZ).floor().clamp(
-              GameConstants.clubLogoLineMinCount,
-              GameConstants.clubLogoLineMaxCount,
-            );
-    final range = math.max(1, maxBySpace - GameConstants.clubLogoLineMinCount + 1);
+    final maxBySpace = (maxSpanZ / GameConstants.clubLogoSpacingZ)
+        .floor()
+        .clamp(
+          GameConstants.clubLogoLineMinCount,
+          GameConstants.clubLogoLineMaxCount,
+        );
+    final range = math.max(
+      1,
+      maxBySpace - GameConstants.clubLogoLineMinCount + 1,
+    );
     final count = GameConstants.clubLogoLineMinCount + _random.nextInt(range);
     for (var i = 0; i < count; i++) {
       out.add(
@@ -452,13 +473,11 @@ class FairSpawner {
     double currentSpeed,
     List<ObstacleEntity> spawnedRow,
   ) {
-    final minRequiredBySpeed = currentSpeed *
+    final minRequiredBySpeed =
+        currentSpeed *
         (GameConstants.laneSwitchDuration +
             GameConstants.reactionBufferSeconds);
-    var lowerBound = math.max(
-      GameConstants.minRowSpacingZ,
-      minRequiredBySpeed,
-    );
+    var lowerBound = math.max(GameConstants.minRowSpacingZ, minRequiredBySpeed);
 
     final hasMovingVehicle = spawnedRow.any((o) => o.def.isMovingVehicle);
     if (hasMovingVehicle) {
