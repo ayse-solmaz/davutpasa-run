@@ -1,20 +1,25 @@
+import 'dart:math' as math;
+
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../assets/asset_registry.dart';
+import '../entities/environment_prop.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
 import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
 import '../systems/lane_system.dart';
 import '../systems/spawner.dart';
+import '../systems/zone_manager.dart';
 import 'constants.dart';
 import 'game_state.dart';
 import 'perspective_projector.dart';
 
-/// Core Flame game loop for Davutpasa Run (Phase 1).
+/// Core Flame game loop for Davutpasa Run (Phase 1 + Phase 2).
 class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   DavutpasaRunGame() {
     _laneSystem = LaneSystem();
@@ -25,6 +30,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   static const String hudOverlayId = 'hud';
+  static const String zoneBannerOverlayId = 'zone_banner';
   static const String gameOverOverlayId = 'game_over';
 
   final GameState gameState = GameState();
@@ -32,13 +38,17 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final AssetRegistry assetRegistry = AssetRegistry();
   final DifficultyCurve _difficultyCurve = const DifficultyCurve();
   final FairSpawner _spawner = FairSpawner();
+  final ZoneManager _zoneManager = ZoneManager();
+  final math.Random _propRandom = math.Random();
 
   late final LaneSystem _laneSystem;
   late final PlayerEntity _player;
   late final CollisionHandler _collisionHandler;
 
   final List<ObstacleEntity> _obstacles = [];
+  final List<EnvironmentPropEntity> _sideProps = [];
   double _groundScrollOffset = 0.0;
+  double _distanceUntilNextSideProp = 0.0;
 
   @override
   void onGameResize(Vector2 size) {
@@ -50,7 +60,42 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   Future<void> onLoad() async {
     await super.onLoad();
     projector.updateViewport(Size(size.x, size.y));
+    _seedInitialSideProps();
     overlays.add(hudOverlayId);
+    overlays.add(zoneBannerOverlayId);
+  }
+
+  void _seedInitialSideProps() {
+    _sideProps.clear();
+    for (var z = GameConstants.sidePropSpacingZ;
+        z <= GameConstants.sidePropSpawnZ;
+        z += GameConstants.sidePropSpacingZ) {
+      _spawnSidePropPairAt(z);
+    }
+    _distanceUntilNextSideProp = GameConstants.sidePropSpacingZ;
+  }
+
+  void _spawnSidePropPairAt(double z) {
+    final props = _zoneManager.currentZone.sideProps;
+    if (props.isEmpty) {
+      return;
+    }
+    final leftDef = props[_propRandom.nextInt(props.length)];
+    final rightDef = props[_propRandom.nextInt(props.length)];
+    _sideProps.add(
+      EnvironmentPropEntity(
+        def: leftDef,
+        lane: GameConstants.sidePropLeftLane,
+        z: z,
+      ),
+    );
+    _sideProps.add(
+      EnvironmentPropEntity(
+        def: rightDef,
+        lane: GameConstants.sidePropRightLane,
+        z: z,
+      ),
+    );
   }
 
   @override
@@ -62,18 +107,43 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
     // Clamp large frame spikes (e.g. app resume) to keep physics stable.
     final clampedDt = dt.clamp(0.0, 0.05);
-    final currentSpeed = _difficultyCurve.speedForDistance(gameState.distance);
+    final currentSpeed = _difficultyCurve.speedForDistance(
+      gameState.distance,
+      loopSpeedMultiplier: _zoneManager.loopSpeedMultiplier,
+    );
     final deltaDistance = currentSpeed * clampedDt;
+    final nextDistance = gameState.distance + deltaDistance;
 
+    _zoneManager.update(distanceMeters: nextDistance, dt: clampedDt);
+
+    final activeZone = _zoneManager.currentZone;
     gameState.advance(
       deltaDistance: deltaDistance,
       currentSpeed: currentSpeed,
+      zoneName: activeZone.name,
+      zoneSubtitle: activeZone.subtitle,
+      zoneAccent: activeZone.palette.accent,
+      loopCount: _zoneManager.loopCount,
+      bannerTitle: _zoneManager.bannerTitle,
+      bannerSubtitle: _zoneManager.bannerSubtitle,
+      bannerOpacity: _zoneManager.bannerOpacity,
     );
 
     _groundScrollOffset = (_groundScrollOffset + deltaDistance) %
         GameConstants.groundStripeIntervalZ;
 
     _player.update(clampedDt);
+
+    for (final prop in _sideProps) {
+      prop.update(clampedDt, currentSpeed);
+    }
+    _sideProps.removeWhere((p) => p.z < GameConstants.sidePropDespawnZ);
+
+    _distanceUntilNextSideProp -= deltaDistance;
+    if (_distanceUntilNextSideProp <= 0.0) {
+      _spawnSidePropPairAt(GameConstants.sidePropSpawnZ);
+      _distanceUntilNextSideProp += GameConstants.sidePropSpacingZ;
+    }
 
     for (final obstacle in _obstacles) {
       obstacle.update(clampedDt, currentSpeed);
@@ -83,6 +153,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final newObstacles = _spawner.update(
       deltaDistance: deltaDistance,
       currentSpeed: currentSpeed,
+      zone: activeZone,
     );
     if (newObstacles.isNotEmpty) {
       _obstacles.addAll(newObstacles);
@@ -105,32 +176,35 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     final width = projector.viewportWidth;
     final height = projector.viewportHeight;
     final horizonY = projector.horizonY;
+    final palette = _zoneManager.displayPalette;
 
     // Sky gradient above the horizon.
     final skyRect = Rect.fromLTWH(0, 0, width, horizonY);
     final skyPaint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [GameConstants.skyTopColor, GameConstants.skyBottomColor],
+        colors: [palette.skyTop, palette.skyBottom],
       ).createShader(skyRect);
     canvas.drawRect(skyRect, skyPaint);
 
-    // Campus grass ground below the horizon.
+    // Zone ground below the horizon.
     final groundRect = Rect.fromLTWH(0, horizonY, width, height - horizonY);
-    canvas.drawRect(groundRect, Paint()..color = GameConstants.grassColor);
+    canvas.drawRect(groundRect, Paint()..color = palette.ground);
 
-    // Perspective road shoulder and asphalt trapezoid projected from near to horizon.
+    // Perspective road shoulder and road surface projected from near to horizon.
     const nearZ = GameConstants.despawnZ * 0.5;
     const farZ = GameConstants.roadHorizonZ;
 
     _drawProjectedQuad(
       canvas: canvas,
-      leftLane: -(GameConstants.roadHalfWidthLanes + GameConstants.shoulderWidthLanes),
-      rightLane: GameConstants.roadHalfWidthLanes + GameConstants.shoulderWidthLanes,
+      leftLane: -(GameConstants.roadHalfWidthLanes +
+          GameConstants.shoulderWidthLanes),
+      rightLane:
+          GameConstants.roadHalfWidthLanes + GameConstants.shoulderWidthLanes,
       nearZ: nearZ,
       farZ: farZ,
-      color: GameConstants.shoulderColor,
+      color: palette.shoulder,
     );
 
     _drawProjectedQuad(
@@ -139,13 +213,13 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       rightLane: GameConstants.roadHalfWidthLanes,
       nearZ: nearZ,
       farZ: farZ,
-      color: GameConstants.roadColor,
+      color: palette.road,
     );
 
     // Scrolling dashed lane dividers between (-1 | 0) and (0 | 1).
     const dividerLanes = [-0.5, 0.5];
     final stripePaint = Paint()
-      ..color = GameConstants.laneLineColor
+      ..color = palette.laneLine
       ..strokeCap = StrokeCap.round;
 
     for (var baseZ = GameConstants.roadHorizonZ;
@@ -171,7 +245,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
     // Solid outer road border lines converging at the horizon.
     final edgePaint = Paint()
-      ..color = GameConstants.laneLineColor.withValues(alpha: 0.75)
+      ..color = palette.laneLine.withValues(alpha: 0.75)
       ..strokeWidth = 2.0;
     for (final edgeLane in [
       -GameConstants.roadHalfWidthLanes,
@@ -207,21 +281,26 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   void _renderDepthSortedEntities(Canvas canvas) {
-    // Sort obstacles far-to-near (descending Z) so closer objects occlude farther ones.
-    final sortedObstacles = List<ObstacleEntity>.of(_obstacles)
-      ..sort((a, b) => b.z.compareTo(a.z));
+    // Combine side props, obstacles, and player into a single far-to-near pass.
+    final drawItems = <_DepthDrawItem>[
+      for (final prop in _sideProps)
+        _DepthDrawItem(
+          z: prop.z,
+          draw: () => prop.render(canvas, projector, assetRegistry),
+        ),
+      for (final obstacle in _obstacles)
+        _DepthDrawItem(
+          z: obstacle.z,
+          draw: () => obstacle.render(canvas, projector, assetRegistry),
+        ),
+      _DepthDrawItem(
+        z: _player.z,
+        draw: () => _player.render(canvas, projector, assetRegistry),
+      ),
+    ]..sort((a, b) => b.z.compareTo(a.z));
 
-    var playerRendered = false;
-    for (final obstacle in sortedObstacles) {
-      if (!playerRendered && obstacle.z < _player.z) {
-        _player.render(canvas, projector, assetRegistry);
-        playerRendered = true;
-      }
-      obstacle.render(canvas, projector, assetRegistry);
-    }
-
-    if (!playerRendered) {
-      _player.render(canvas, projector, assetRegistry);
+    for (final item in drawItems) {
+      item.draw();
     }
   }
 
@@ -232,16 +311,51 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
   }
 
-  /// Restarts the run from the initial state.
+  /// Debug-only shortcut to advance 400m to the next zone. Disabled in release.
+  void debugSkipToNextZone() {
+    if (!kDebugMode || !gameState.isPlaying) {
+      return;
+    }
+    const skipMeters = GameConstants.debugZoneSkipMeters;
+    final nextDistance = gameState.distance + skipMeters;
+    _zoneManager.update(distanceMeters: nextDistance, dt: 0.016);
+    _obstacles.clear();
+    _spawner.reset();
+    _seedInitialSideProps();
+
+    final activeZone = _zoneManager.currentZone;
+    final currentSpeed = _difficultyCurve.speedForDistance(
+      nextDistance,
+      loopSpeedMultiplier: _zoneManager.loopSpeedMultiplier,
+    );
+    gameState.advance(
+      deltaDistance: skipMeters,
+      currentSpeed: currentSpeed,
+      zoneName: activeZone.name,
+      zoneSubtitle: activeZone.subtitle,
+      zoneAccent: activeZone.palette.accent,
+      loopCount: _zoneManager.loopCount,
+      bannerTitle: _zoneManager.bannerTitle,
+      bannerSubtitle: _zoneManager.bannerSubtitle,
+      bannerOpacity: _zoneManager.bannerOpacity,
+    );
+  }
+
+  /// Restarts the run from the initial state (M1A Davutpaşa Metro Çıkışı).
   void restartGame() {
     _obstacles.clear();
     _groundScrollOffset = 0.0;
     _player.reset();
     _spawner.reset();
+    _zoneManager.reset();
+    _seedInitialSideProps();
     gameState.reset();
     overlays.remove(gameOverOverlayId);
     if (!overlays.isActive(hudOverlayId)) {
       overlays.add(hudOverlayId);
+    }
+    if (!overlays.isActive(zoneBannerOverlayId)) {
+      overlays.add(zoneBannerOverlayId);
     }
   }
 
@@ -338,7 +452,21 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       slide();
       return KeyEventResult.handled;
     }
+    if (kDebugMode && key == LogicalKeyboardKey.keyN) {
+      debugSkipToNextZone();
+      return KeyEventResult.handled;
+    }
 
     return KeyEventResult.ignored;
   }
+}
+
+class _DepthDrawItem {
+  const _DepthDrawItem({
+    required this.z,
+    required this.draw,
+  });
+
+  final double z;
+  final VoidCallback draw;
 }

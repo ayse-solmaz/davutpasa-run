@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import '../assets/asset_registry.dart';
+import '../core/constants.dart';
 import '../core/perspective_projector.dart';
 import '../data/obstacle_defs.dart';
 
@@ -16,12 +18,24 @@ class ObstacleEntity {
   final int lane;
   double z;
 
-  /// Moves the obstacle closer to the player based on forward world speed.
-  void update(double dt, double worldSpeed) {
-    z -= worldSpeed * dt;
+  /// Effective approach speed toward the player for this obstacle.
+  double approachSpeedFor(double worldSpeed) {
+    if (!def.isMovingVehicle) {
+      return worldSpeed;
+    }
+    return math.min(
+      GameConstants.maxVehicleEffectiveSpeed,
+      worldSpeed * def.approachSpeedMultiplier,
+    );
   }
 
-  /// Renders the obstacle (and support legs for [ObstacleHeightType.highDuck]).
+  /// Moves the obstacle closer to the player based on forward world speed.
+  void update(double dt, double worldSpeed) {
+    z -= approachSpeedFor(worldSpeed) * dt;
+  }
+
+  /// Renders the obstacle (and support legs for [ObstacleHeightType.highDuck],
+  /// or front windshield/headlights for oncoming vehicles).
   void render(
     Canvas canvas,
     PerspectiveProjector projector,
@@ -84,7 +98,38 @@ class ObstacleEntity {
       borderColor: def.borderColor,
       label: def.label,
       scale: s,
-      cornerRadius: 6.0,
+      cornerRadius: def.isMovingVehicle ? 10.0 : 6.0,
     );
+
+    // Procedural front windshield & headlight accents on oncoming vehicles.
+    if (def.isMovingVehicle && !assets.hasSprite(def.assetKey) && width >= 18.0) {
+      final windshieldRect = Rect.fromLTWH(
+        bounds.left + width * 0.12,
+        bounds.top + height * 0.12,
+        width * 0.76,
+        height * 0.24,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          windshieldRect,
+          Radius.circular((4.0 * s).clamp(1.0, 6.0)),
+        ),
+        Paint()..color = const Color(0x990F172A),
+      );
+
+      final lightRadius = (4.5 * s).clamp(1.2, 6.0);
+      final lightY = bounds.bottom - height * 0.14;
+      final lightPaint = Paint()..color = const Color(0xFFFEF08A);
+      canvas.drawCircle(
+        Offset(bounds.left + width * 0.22, lightY),
+        lightRadius,
+        lightPaint,
+      );
+      canvas.drawCircle(
+        Offset(bounds.right - width * 0.22, lightY),
+        lightRadius,
+        lightPaint,
+      );
+    }
   }
 }

@@ -5,6 +5,7 @@ import 'core/constants.dart';
 import 'core/game.dart';
 import 'ui/game_over.dart';
 import 'ui/hud.dart';
+import 'ui/zone_banner.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,6 +79,8 @@ class _GameScreenState extends State<_GameScreen> {
           overlayBuilderMap: {
             DavutpasaRunGame.hudOverlayId: (context, game) =>
                 HudOverlay(game: game),
+            DavutpasaRunGame.zoneBannerOverlayId: (context, game) =>
+                ZoneBannerOverlay(game: game),
             DavutpasaRunGame.gameOverOverlayId: (context, game) =>
                 GameOverOverlay(game: game),
           },

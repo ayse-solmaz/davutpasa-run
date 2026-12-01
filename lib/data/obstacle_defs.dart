@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants.dart';
+
 /// Collision height categories that define how an obstacle can be avoided.
 enum ObstacleHeightType {
   /// Cannot be jumped over or ducked under; must change lane.
@@ -25,6 +27,8 @@ class ObstacleDef {
     required this.depth,
     required this.placeholderColor,
     required this.borderColor,
+    this.isMovingVehicle = false,
+    this.approachSpeedMultiplier = 1.0,
   });
 
   final String id;
@@ -46,30 +50,37 @@ class ObstacleDef {
 
   final Color placeholderColor;
   final Color borderColor;
+
+  /// True for oncoming vehicles (41AT, Ring, M1A) that approach faster than static obstacles.
+  final bool isMovingVehicle;
+
+  /// Multiplier applied to world speed when computing obstacle approach speed.
+  final double approachSpeedMultiplier;
 }
 
-/// Phase 1 obstacle catalog covering all three height categories.
+/// Obstacle catalog for Phase 1 & Phase 2 zones.
 abstract final class ObstacleDefs {
+  // --- Phase 1 baseline placeholders (kept for compatibility & unit tests) ---
   static const ObstacleDef highBlockBarrier = ObstacleDef(
     id: 'high_block_barrier',
-    assetKey: 'obstacle_high_block',
-    label: 'Yüksek Bariyer',
+    assetKey: 'env_barrier_01',
+    label: 'Kampüs Bariyeri',
     heightType: ObstacleHeightType.highBlock,
     width: 86.0,
-    height: 132.0,
+    height: 124.0,
     clearanceY: 0.0,
-    depth: 3.6,
+    depth: 3.4,
     placeholderColor: Color(0xFFDC2626),
     borderColor: Color(0xFFFECACA),
   );
 
   static const ObstacleDef lowJumpHurdle = ObstacleDef(
     id: 'low_jump_hurdle',
-    assetKey: 'obstacle_low_jump',
-    label: 'Alçak Engel',
+    assetKey: 'env_barrier_01',
+    label: 'Kampüs Bariyeri',
     heightType: ObstacleHeightType.lowJump,
     width: 82.0,
-    height: 54.0,
+    height: 52.0,
     clearanceY: 0.0,
     depth: 2.8,
     placeholderColor: Color(0xFFD97706),
@@ -78,7 +89,7 @@ abstract final class ObstacleDefs {
 
   static const ObstacleDef highDuckBeam = ObstacleDef(
     id: 'high_duck_beam',
-    assetKey: 'obstacle_high_duck',
+    assetKey: 'env_study_desk_01',
     label: 'Üst Geçit',
     heightType: ObstacleHeightType.highDuck,
     width: 92.0,
@@ -93,5 +104,191 @@ abstract final class ObstacleDefs {
     highBlockBarrier,
     lowJumpHurdle,
     highDuckBeam,
+  ];
+
+  // --- Zone 1: Kampüs Yolu & Metro (oncoming vehicles) ---
+  static const ObstacleDef bus41AT = ObstacleDef(
+    id: 'vehicle_41at',
+    assetKey: 'veh_bus_41at_front',
+    label: '41AT',
+    heightType: ObstacleHeightType.highBlock,
+    width: 96.0,
+    height: 152.0,
+    clearanceY: 0.0,
+    depth: 7.2,
+    placeholderColor: Color(0xFFEAB308),
+    borderColor: Color(0xFFFEF9C3),
+    isMovingVehicle: true,
+    approachSpeedMultiplier: 1.0 + GameConstants.vehicleRelativeSpeedFactor,
+  );
+
+  static const ObstacleDef campusRing = ObstacleDef(
+    id: 'vehicle_ring',
+    assetKey: 'veh_bus_ring_front',
+    label: 'Kampüs İçi Ring',
+    heightType: ObstacleHeightType.highBlock,
+    width: 94.0,
+    height: 146.0,
+    clearanceY: 0.0,
+    depth: 6.6,
+    placeholderColor: Color(0xFF1D4ED8),
+    borderColor: Color(0xFFBFDBFE),
+    isMovingVehicle: true,
+    approachSpeedMultiplier: 1.0 + GameConstants.vehicleRelativeSpeedFactor * 0.9,
+  );
+
+  static const ObstacleDef metroM1A = ObstacleDef(
+    id: 'vehicle_m1a',
+    assetKey: 'veh_metro_m1a_front',
+    label: 'M1A Metro',
+    heightType: ObstacleHeightType.highBlock,
+    width: 98.0,
+    height: 158.0,
+    clearanceY: 0.0,
+    depth: 8.4,
+    placeholderColor: Color(0xFFB91C1C),
+    borderColor: Color(0xFFE2E8F0),
+    isMovingVehicle: true,
+    approachSpeedMultiplier: 1.0 + GameConstants.vehicleRelativeSpeedFactor * 1.15,
+  );
+
+  // --- Zone 2: Orta Bahçe ---
+  static const ObstacleDef gardenTree = ObstacleDef(
+    id: 'garden_tree',
+    assetKey: 'env_tree_01',
+    label: 'Ağaç',
+    heightType: ObstacleHeightType.highBlock,
+    width: 88.0,
+    height: 148.0,
+    clearanceY: 0.0,
+    depth: 3.6,
+    placeholderColor: Color(0xFF15803D),
+    borderColor: Color(0xFFBBF7D0),
+  );
+
+  static const ObstacleDef gardenGazebo = ObstacleDef(
+    id: 'garden_gazebo',
+    assetKey: 'env_gazebo_01',
+    label: 'Çardak',
+    heightType: ObstacleHeightType.highBlock,
+    width: 94.0,
+    height: 138.0,
+    clearanceY: 0.0,
+    depth: 4.4,
+    placeholderColor: Color(0xFF92400E),
+    borderColor: Color(0xFFFDE68A),
+  );
+
+  static const ObstacleDef campusCat = ObstacleDef(
+    id: 'campus_cat',
+    assetKey: 'env_cat_01',
+    label: 'Kampüs Kedisi',
+    heightType: ObstacleHeightType.lowJump,
+    width: 68.0,
+    height: 46.0,
+    clearanceY: 0.0,
+    depth: 2.4,
+    placeholderColor: Color(0xFFF97316),
+    borderColor: Color(0xFFFFEDD5),
+  );
+
+  // --- Zone 3: Taş Bina ---
+  static const ObstacleDef vendingMachine = ObstacleDef(
+    id: 'vending_machine',
+    assetKey: 'env_vending_01',
+    label: 'Otomat',
+    heightType: ObstacleHeightType.highBlock,
+    width: 84.0,
+    height: 142.0,
+    clearanceY: 0.0,
+    depth: 3.6,
+    placeholderColor: Color(0xFF0E7490),
+    borderColor: Color(0xFFCFFAFE),
+  );
+
+  static const ObstacleDef stairRailing = ObstacleDef(
+    id: 'stair_railing',
+    assetKey: 'env_railing_01',
+    label: 'Merdiven Korkuluğu',
+    heightType: ObstacleHeightType.highBlock,
+    width: 88.0,
+    height: 126.0,
+    clearanceY: 0.0,
+    depth: 4.0,
+    placeholderColor: Color(0xFF57534E),
+    borderColor: Color(0xFFE7E5E4),
+  );
+
+  static const ObstacleDef classroomDesk = ObstacleDef(
+    id: 'classroom_desk',
+    assetKey: 'env_desk_row_01',
+    label: 'Sıra',
+    heightType: ObstacleHeightType.lowJump,
+    width: 84.0,
+    height: 52.0,
+    clearanceY: 0.0,
+    depth: 2.8,
+    placeholderColor: Color(0xFFB45309),
+    borderColor: Color(0xFFFEF3C7),
+  );
+
+  // --- Zone 4: Kütüphane ---
+  static const ObstacleDef tallBookshelf = ObstacleDef(
+    id: 'tall_bookshelf',
+    assetKey: 'env_bookshelf_01',
+    label: 'Yüksek Kitaplık',
+    heightType: ObstacleHeightType.highBlock,
+    width: 90.0,
+    height: 154.0,
+    clearanceY: 0.0,
+    depth: 4.0,
+    placeholderColor: Color(0xFF7C2D12),
+    borderColor: Color(0xFFFED7AA),
+  );
+
+  static const ObstacleDef studyDeskLow = ObstacleDef(
+    id: 'study_desk_low',
+    assetKey: 'env_study_desk_01',
+    label: 'Çalışma Masası',
+    heightType: ObstacleHeightType.lowJump,
+    width: 86.0,
+    height: 52.0,
+    clearanceY: 0.0,
+    depth: 3.0,
+    placeholderColor: Color(0xFFA16207),
+    borderColor: Color(0xFFFEF08A),
+  );
+
+  static const ObstacleDef studyDeskHigh = ObstacleDef(
+    id: 'study_desk_high',
+    assetKey: 'env_study_desk_01',
+    label: 'Çalışma Masası',
+    heightType: ObstacleHeightType.highDuck,
+    width: 92.0,
+    height: 60.0,
+    clearanceY: 64.0,
+    depth: 3.0,
+    placeholderColor: Color(0xFF4F46E5),
+    borderColor: Color(0xFFE0E7FF),
+  );
+
+  // --- Common Obstacles (shared across all zones) ---
+  static const ObstacleDef studentCrowd = ObstacleDef(
+    id: 'student_crowd',
+    assetKey: 'env_crowd_01',
+    label: 'Öğrenci Kalabalığı',
+    heightType: ObstacleHeightType.highBlock,
+    width: 90.0,
+    height: 122.0,
+    clearanceY: 0.0,
+    depth: 3.6,
+    placeholderColor: Color(0xFF0F766E),
+    borderColor: Color(0xFFCCFBF1),
+  );
+
+  static const List<ObstacleDef> commonObstacles = [
+    studentCrowd,
+    lowJumpHurdle,
+    highBlockBarrier,
   ];
 }

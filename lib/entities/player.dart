@@ -11,7 +11,7 @@ class PlayerEntity {
     required this.laneSystem,
   });
 
-  static const String assetKey = 'player_default';
+  static const String assetKey = 'char_01_run_00';
 
   final LaneSystem laneSystem;
 

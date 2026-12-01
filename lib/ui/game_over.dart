@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../core/game.dart';
 
-/// Simple Phase 1 Game Over overlay with score summary and Play Again action.
+/// Game Over overlay showing score, distance, reached zone, and Play Again action.
 class GameOverOverlay extends StatelessWidget {
   const GameOverOverlay({
     super.key,
@@ -66,6 +66,11 @@ class GameOverOverlay extends StatelessWidget {
                 label: GameConstants.gameOverDistanceLabel,
                 value: '${state.distanceMeters} m',
               ),
+              const SizedBox(height: 10),
+              _ResultRow(
+                label: GameConstants.gameOverZoneLabel,
+                value: state.currentZoneName,
+              ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -114,16 +119,21 @@ class _ResultRow extends StatelessWidget {
           label,
           style: const TextStyle(
             color: Color(0xFFCBD5E1),
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-            color: Color(0xFFFFFFFF),
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFFFFFFFF),
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],

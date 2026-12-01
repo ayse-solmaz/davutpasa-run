@@ -4,11 +4,14 @@ import 'dart:ui';
 import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/core/perspective_projector.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
+import 'package:davutpasa_run/data/zone_defs.dart';
 import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:davutpasa_run/entities/player.dart';
 import 'package:davutpasa_run/systems/collision_handler.dart';
+import 'package:davutpasa_run/systems/difficulty_curve.dart';
 import 'package:davutpasa_run/systems/lane_system.dart';
 import 'package:davutpasa_run/systems/spawner.dart';
+import 'package:davutpasa_run/systems/zone_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,21 +30,67 @@ void main() {
     });
   });
 
+  group('ZoneManager', () {
+    test('starts at M1A exit, cycles all 4 zones every 400m, and boosts speed on loop', () {
+      final manager = ZoneManager();
+      expect(manager.currentZone.id, ZoneId.campusRoadMetro);
+      expect(manager.currentZone.subtitle, 'M1A Davutpaşa Metro Çıkışı');
+      expect(manager.loopCount, 0);
+      expect(manager.loopSpeedMultiplier, 1.0);
+
+      manager.update(distanceMeters: 400, dt: 0.016);
+      expect(manager.currentZone.id, ZoneId.ortaBahce);
+      expect(manager.isBannerVisible, isTrue);
+
+      manager.update(distanceMeters: 800, dt: 0.016);
+      expect(manager.currentZone.id, ZoneId.tasBina);
+
+      manager.update(distanceMeters: 1200, dt: 0.016);
+      expect(manager.currentZone.id, ZoneId.library);
+
+      manager.update(distanceMeters: 1600, dt: 0.016);
+      expect(manager.currentZone.id, ZoneId.campusRoadMetro);
+      expect(manager.loopCount, 1);
+      expect(manager.loopSpeedMultiplier, greaterThan(1.0));
+    });
+  });
+
+  group('DifficultyCurve & Moving Vehicles', () {
+    test('oncoming vehicles approach faster than static obstacles and remain capped', () {
+      const curve = DifficultyCurve();
+      final worldSpeed = curve.speedForDistance(200);
+      final busSpeed = curve.obstacleApproachSpeed(
+        worldSpeed: worldSpeed,
+        def: ObstacleDefs.bus41AT,
+      );
+      final catSpeed = curve.obstacleApproachSpeed(
+        worldSpeed: worldSpeed,
+        def: ObstacleDefs.campusCat,
+      );
+
+      expect(busSpeed, greaterThan(catSpeed));
+      expect(busSpeed, lessThanOrEqualTo(GameConstants.maxVehicleEffectiveSpeed));
+    });
+  });
+
   group('FairSpawner', () {
-    test('never spawns 3 impassable HIGH_BLOCK obstacles in a single row', () {
+    test('never spawns 3 impassable HIGH_BLOCK obstacles in any zone', () {
       final spawner = FairSpawner(random: math.Random(42));
-      for (var i = 0; i < 1000; i++) {
-        final spawned = spawner.update(
-          deltaDistance: 50.0,
-          currentSpeed: GameConstants.baseSpeed + (i % 30),
-        );
-        if (spawned.isEmpty) {
-          continue;
+      for (final zone in ZoneDefs.orderedZones) {
+        for (var i = 0; i < 400; i++) {
+          final spawned = spawner.update(
+            deltaDistance: 50.0,
+            currentSpeed: GameConstants.baseSpeed + (i % 30),
+            zone: zone,
+          );
+          if (spawned.isEmpty) {
+            continue;
+          }
+          final highBlockCount = spawned
+              .where((o) => o.def.heightType == ObstacleHeightType.highBlock)
+              .length;
+          expect(highBlockCount, lessThan(3));
         }
-        final highBlockCount = spawned
-            .where((o) => o.def.heightType == ObstacleHeightType.highBlock)
-            .length;
-        expect(highBlockCount, lessThan(3));
       }
     });
   });
@@ -61,7 +110,7 @@ void main() {
       );
 
       player.jump();
-      player.update(0.2); // Near apex of jump
+      player.update(0.2);
       final collided = handler.checkCollisions(
         player: player,
         obstacles: [obstacle],
@@ -79,7 +128,7 @@ void main() {
         onDirectHitCallback: (_) => hitCount++,
       );
       final obstacle = ObstacleEntity(
-        def: ObstacleDefs.highDuckBeam,
+        def: ObstacleDefs.studyDeskHigh,
         lane: 0,
         z: 0,
       );
@@ -98,7 +147,7 @@ void main() {
       expect(hitCount, 1);
     });
 
-    test('onSideGraze delegates to onDirectHit in Phase 1', () {
+    test('onSideGraze delegates to onDirectHit', () {
       var hitCount = 0;
       final handler = CollisionHandler(
         onDirectHitCallback: (_) => hitCount++,

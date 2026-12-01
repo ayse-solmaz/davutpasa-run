@@ -35,20 +35,42 @@ abstract final class GameConstants {
   static const double gravity = 2300.0;
   static const double fastFallVelocity = -1350.0;
   static const double slideDuration = 0.65;
+  static const double estimatedJumpDuration = (2.0 * jumpVelocity) / gravity;
 
   // Speed & difficulty progression (units/sec)
   static const double baseSpeed = 28.0;
   static const double maxSpeed = 64.0;
-  static const double speedIncreasePerMeter = 0.018;
+  static const double speedIncreasePerMeter = 0.014;
   static const double scorePerMeter = 10.0;
+
+  // Zone progression & loop scaling (Phase 2)
+  static const double zoneLengthMeters = 400.0;
+  static const double zoneLoopSpeedMultiplierStep = 0.12;
+  static const double zonePaletteTransitionDuration = 1.6;
+  static const double zoneBannerDuration = 2.6;
+  static const double debugZoneSkipMeters = 400.0;
+
+  // Moving vehicle approach speed balance (Phase 2)
+  static const double vehicleRelativeSpeedFactor = 0.40;
+  static const double maxVehicleEffectiveSpeed = 86.0;
+  static const double vehicleExtraRowSpacingZ = 10.0;
+
+  // Side environment decoration props (Phase 2, non-collidable)
+  static const double sidePropLeftLane = -2.35;
+  static const double sidePropRightLane = 2.35;
+  static const double sidePropSpacingZ = 16.0;
+  static const double sidePropSpawnZ = 150.0;
+  static const double sidePropDespawnZ = -10.0;
 
   // Spawner & fairness constants
   static const double initialSpawnDelayZ = 42.0;
   static const double minRowSpacingZ = 22.0;
   static const double maxRowSpacingZ = 34.0;
   static const double reactionBufferSeconds = 0.28;
+  static const double actionComboBufferSeconds = 0.34;
   static const double twoObstacleRowChance = 0.55;
   static const double threeObstacleRowChance = 0.20;
+  static const double zoneSpecificObstacleChance = 0.72;
 
   // Collision thresholds (logical coordinates)
   static const double collisionLaneThreshold = 0.42;
@@ -65,7 +87,7 @@ abstract final class GameConstants {
   static const double roadHalfWidthLanes = 1.65;
   static const double shoulderWidthLanes = 0.35;
 
-  // Placeholder visual colors
+  // Default fallback placeholder visual colors
   static const Color skyTopColor = Color(0xFF1A2A4A);
   static const Color skyBottomColor = Color(0xFF4A78A8);
   static const Color grassColor = Color(0xFF2D5A3C);
@@ -76,16 +98,20 @@ abstract final class GameConstants {
   static const Color playerSlideColor = Color(0xFF1D4ED8);
   static const Color playerBorderColor = Color(0xFFDBEAFE);
 
-  // User-facing Turkish strings (Phase 1)
+  // User-facing Turkish strings
   static const String appTitle = 'Davutpaşa Run';
   static const String playerLabel = 'Öğrenci';
   static const String hudScoreLabel = 'SKOR';
   static const String hudDistanceLabel = 'MESAFE';
-  static const String hudSpeedLabel = 'HIZ';
+  static const String hudZoneLabel = 'BÖLGE';
   static const String hudControlsHint =
       'Kaydır veya A/D • W/↑ Zıpla • S/↓ Kay';
+  static const String debugSkipZoneLabel = '+400m Bölge Atla';
   static const String gameOverTitle = 'Oyun Bitti';
   static const String gameOverScoreLabel = 'Toplam Skor';
   static const String gameOverDistanceLabel = 'Kat Edilen Mesafe';
+  static const String gameOverZoneLabel = 'Ulaşılan Bölge';
   static const String gameOverPlayAgain = 'Tekrar Oyna';
+  static const String zoneLoopNoticePrefix = 'Tur';
+  static const String zoneLoopSpeedUpSuffix = 'Hız Arttı!';
 }
