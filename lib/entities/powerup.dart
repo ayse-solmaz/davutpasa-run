@@ -1,4 +1,4 @@
-import '../core/constants.dart';
+import '../shared/constants.dart';
 
 /// Active power-up types supported in Phase 3.
 enum PowerUpType {

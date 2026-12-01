@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/character_defs.dart';
 import '../data/zone_defs.dart';
+import '../shared/constants.dart';
 import '../systems/mission_system.dart';
-import 'constants.dart';
 
 /// Current lifecycle phase of the application / active run.
 enum GamePhase {

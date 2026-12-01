@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../constants.dart';
+import '../../shared/constants.dart';
 import '../game.dart';
 
 /// Maps raw keyboard events and swipe gestures to [DavutpasaRunGame] commands.

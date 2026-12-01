@@ -2,10 +2,10 @@ import 'dart:ui';
 
 import 'package:flame/sprite.dart';
 
-import '../services/asset_registry.dart';
-import '../core/constants.dart';
-import '../core/perspective_projector.dart';
 import '../data/character_defs.dart';
+import '../services/asset_registry.dart';
+import '../shared/constants.dart';
+import '../shared/perspective_projector.dart';
 import '../systems/lane_system.dart';
 
 /// Visual animation state of the player.

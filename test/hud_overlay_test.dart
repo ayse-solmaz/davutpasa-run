@@ -1,5 +1,5 @@
-import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/core/game.dart';
+import 'package:davutpasa_run/shared/constants.dart';
 import 'package:davutpasa_run/systems/audio_system.dart';
 import 'package:davutpasa_run/systems/save_system.dart';
 import 'package:davutpasa_run/ui/hud/hud_overlay.dart';

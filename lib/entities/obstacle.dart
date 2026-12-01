@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../services/asset_registry.dart';
-import '../core/constants.dart';
-import '../core/perspective_projector.dart';
 import '../data/obstacle_defs.dart';
+import '../services/asset_registry.dart';
+import '../shared/constants.dart';
+import '../shared/perspective_projector.dart';
 
 /// Active obstacle instance moving toward the player as [z] decreases.
 class ObstacleEntity {

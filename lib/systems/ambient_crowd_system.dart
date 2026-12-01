@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
-import '../services/asset_registry.dart';
-import '../core/constants.dart';
-import '../core/perspective_projector.dart';
 import '../data/zone_defs.dart';
+import '../services/asset_registry.dart';
+import '../shared/constants.dart';
+import '../shared/perspective_projector.dart';
 
 class _AmbientStudent {
   bool active = false;

@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/constants.dart';
 import '../../core/game.dart';
 import '../../core/game_state.dart';
+import '../../shared/constants.dart';
 import 'hud_widgets.dart';
 
 /// In-run HUD: score, active multiplier, logo count, active zone, pause

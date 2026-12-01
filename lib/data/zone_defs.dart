@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants.dart';
+import '../shared/constants.dart';
 import 'obstacle_defs.dart';
 
 /// Identifiers for the four Davutpasa Campus zones.

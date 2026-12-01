@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';
 import 'package:davutpasa_run/entities/collectible.dart';
+import 'package:davutpasa_run/shared/constants.dart';
 import 'package:davutpasa_run/systems/difficulty_curve.dart';
 import 'package:davutpasa_run/systems/spawner.dart';
 import 'package:flutter_test/flutter_test.dart';

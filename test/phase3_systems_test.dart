@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/data/mission_pool.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';
 import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:davutpasa_run/entities/player.dart';
 import 'package:davutpasa_run/entities/powerup.dart';
+import 'package:davutpasa_run/shared/constants.dart';
 import 'package:davutpasa_run/systems/collision_handler.dart';
 import 'package:davutpasa_run/systems/lane_system.dart';
 import 'package:davutpasa_run/systems/mission_system.dart';

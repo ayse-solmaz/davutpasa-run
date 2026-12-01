@@ -3,17 +3,17 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../services/asset_registry.dart';
 import '../../data/zone_defs.dart';
 import '../../entities/collectible.dart';
 import '../../entities/environment_prop.dart';
 import '../../entities/obstacle.dart';
 import '../../entities/player.dart';
+import '../../services/asset_registry.dart';
+import '../../shared/constants.dart';
+import '../../shared/perspective_projector.dart';
 import '../../systems/ambient_crowd_system.dart';
 import '../../systems/particle_system.dart';
 import '../../systems/zone_manager.dart';
-import '../constants.dart';
-import '../perspective_projector.dart';
 
 /// Draws the pseudo-3D world each frame: sky, parallax skyline, sidewalks,
 /// road, lane markings, horizon fog, depth-sorted entities, particles and the

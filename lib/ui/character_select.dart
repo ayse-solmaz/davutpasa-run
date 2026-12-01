@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants.dart';
 import '../core/game.dart';
 import '../data/character_defs.dart';
+import '../shared/constants.dart';
 
 /// Character selection overlay showing all 3 YTU student portraits and names.
 class CharacterSelectOverlay extends StatelessWidget {

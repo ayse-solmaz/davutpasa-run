@@ -7,7 +7,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
-import '../core/constants.dart';
+import '../shared/constants.dart';
 
 /// Metadata parsed from a single asset record in `assets/manifest.json`.
 class ManifestAssetMeta {

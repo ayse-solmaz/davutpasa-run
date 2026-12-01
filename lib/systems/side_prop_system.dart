@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import '../core/constants.dart';
 import '../data/zone_defs.dart';
 import '../entities/environment_prop.dart';
+import '../shared/constants.dart';
 
 /// Owns the roadside decoration props (left/right sidewalk pairs) and the
 /// zone transition gates that scroll toward the player.

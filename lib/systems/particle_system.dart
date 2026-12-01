@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../core/constants.dart';
-import '../core/perspective_projector.dart';
+import '../shared/constants.dart';
+import '../shared/perspective_projector.dart';
 
 enum _ParticleKind {
   dust,

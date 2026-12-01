@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants.dart';
+import '../shared/constants.dart';
 
 /// Collision height categories that define how an obstacle can be avoided.
 enum ObstacleHeightType {

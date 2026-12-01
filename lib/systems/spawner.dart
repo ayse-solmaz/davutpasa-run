@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import '../core/constants.dart';
 import '../data/obstacle_defs.dart';
 import '../data/zone_defs.dart';
 import '../entities/collectible.dart';
 import '../entities/obstacle.dart';
+import '../shared/constants.dart';
 
 /// Combined row output returned by [FairSpawner.updateBatch].
 class SpawnBatch {

@@ -37,11 +37,12 @@ lib/
 ├─ core/
 │  ├─ game.dart               Oyun döngüsü; sistemleri koordine eder, oyun komutlarını sunar
 │  ├─ game_state.dart         UI'nin izlediği anlık durum (ChangeNotifier) — diske yazmaz
-│  ├─ constants.dart          Ayar sabitleri ve UI metinleri
-│  ├─ perspective_projector.dart  (şerit, z) → ekran koordinatı
 │  ├─ render/world_renderer.dart  Gökyüzü, yol, sis, derinliğe göre sıralı çizim
 │  ├─ input/game_input.dart       Klavye ve swipe → oyun komutları
 │  └─ debug/game_debug.dart       Debug kısayolları (game.dart'ın `part`'ı)
+├─ shared/                    Her katmanın kullandığı temel parçalar (başka klasöre bağlı değil)
+│  ├─ constants.dart          Ayar sabitleri ve UI metinleri
+│  └─ perspective_projector.dart  (şerit, z) → ekran koordinatı
 ├─ data/                      Saf veri: bölgeler, engeller, karakterler, görev havuzu
 ├─ entities/                  Oyuncu, engel, toplanabilir, güçlendirme, çevre nesnesi
 ├─ systems/                   Spawner, çarpışma, bölge, zorluk, görev, ses, kayıt, parçacık, kalabalık, yol kenarı

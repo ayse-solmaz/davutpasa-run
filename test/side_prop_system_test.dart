@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';
+import 'package:davutpasa_run/shared/constants.dart';
 import 'package:davutpasa_run/systems/side_prop_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 

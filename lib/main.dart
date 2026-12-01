@@ -1,8 +1,8 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
-import 'core/constants.dart';
 import 'core/game.dart';
+import 'shared/constants.dart';
 import 'ui/character_select.dart';
 import 'ui/game_over.dart';
 import 'ui/hud/hud_overlay.dart';

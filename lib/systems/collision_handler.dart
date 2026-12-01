@@ -1,9 +1,9 @@
-import '../core/constants.dart';
 import '../data/obstacle_defs.dart';
 import '../entities/collectible.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
 import '../entities/powerup.dart';
+import '../shared/constants.dart';
 
 /// Callback invoked when a fatal or grazing collision occurs.
 typedef ObstacleCollisionCallback = void Function(ObstacleEntity obstacle);
