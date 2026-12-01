@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/constants.dart';
 import '../data/character_defs.dart';
+import '../shared/constants.dart';
 
 /// Immutable snapshot of all locally persisted player progression and settings.
 class SaveData {

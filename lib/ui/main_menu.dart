@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants.dart';
 import '../core/game.dart';
+import '../shared/constants.dart';
 
 /// Launch screen overlay with Play, Character Select, Sound Toggle, Wallet, and High Score.
 class MainMenuOverlay extends StatelessWidget {

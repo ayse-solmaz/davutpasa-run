@@ -48,3 +48,11 @@ app.*.map.json
 tools/_downloads/
 tools/_build/
 tools/_brand_originals/
+
+# AI agent guidance and notes (kept local, not pushed)
+AGENTS.md
+CLAUDE.md
+backlog.md
+backlog-log.md
+docs/ARCHITECTURE.md
+docs/CONVENTIONS.md

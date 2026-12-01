@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import '../core/constants.dart';
 import '../data/obstacle_defs.dart';
+import '../shared/constants.dart';
 
 /// Computes gradual forward speed progression based on distance and zone loops,
 /// plus balanced approach speeds for oncoming vehicles.

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import '../core/constants.dart';
 import '../data/mission_pool.dart';
 import '../data/zone_defs.dart';
+import '../shared/constants.dart';
 
 /// Mutable progress record for one active mission.
 class MissionProgress {

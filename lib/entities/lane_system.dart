@@ -1,6 +1,6 @@
 import 'package:flutter/animation.dart';
 
-import '../core/constants.dart';
+import '../shared/constants.dart';
 
 /// Manages the player's discrete target lane (-1, 0, 1) and smooth visual tween.
 class LaneSystem {

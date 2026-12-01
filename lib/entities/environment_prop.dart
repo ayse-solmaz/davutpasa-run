@@ -1,8 +1,8 @@
 import 'package:flutter/painting.dart';
 
-import '../assets/asset_registry.dart';
-import '../core/perspective_projector.dart';
 import '../data/zone_defs.dart';
+import '../services/asset_registry.dart';
+import '../shared/perspective_projector.dart';
 
 /// Decorative roadside or overhead-gate environment object rendered with
 /// [PerspectiveProjector]. Strictly non-collidable.

@@ -1,7 +1,7 @@
 import 'package:flutter/animation.dart';
 
-import '../core/constants.dart';
 import '../data/zone_defs.dart';
+import '../shared/constants.dart';
 
 /// Manages Davutpasa Campus zone progression, smooth palette transitions,
 /// loop speed-step increments, and short zone notification banners.

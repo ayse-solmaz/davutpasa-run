@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants.dart';
+import '../shared/constants.dart';
 import 'obstacle_defs.dart';
 
 /// Identifiers for the four Davutpasa Campus zones.
@@ -112,6 +112,7 @@ class ZoneDef {
     required this.sideProps,
     required this.transitionGate,
     this.crowdDensityMultiplier = 1.0,
+    this.parkedBusDefs = const [],
   });
 
   final ZoneId id;
@@ -129,6 +130,10 @@ class ZoneDef {
 
   /// Relative sidewalk student crowd density for this zone (densest in Zones 2 & 4).
   final double crowdDensityMultiplier;
+
+  /// Parked vehicles with walkable roofs that can form chains in this zone.
+  /// Empty means the zone never spawns parked chains.
+  final List<ObstacleDef> parkedBusDefs;
 }
 
 /// Ordered Davutpasa Campus zone definitions with dedicated `deco_*` roadside catalogs.
@@ -242,6 +247,10 @@ abstract final class ZoneDefs {
       ObstacleDefs.metroM1A,
     ],
     commonObstacles: ObstacleDefs.commonObstacles,
+    parkedBusDefs: [
+      ObstacleDefs.parkedBus41AT,
+      ObstacleDefs.parkedRing,
+    ],
     sideProps: [
       EnvironmentPropDef(
         id: 'deco_metro_sign_01',
@@ -440,17 +449,19 @@ abstract final class ZoneDefs {
     skyAssetKey: 'sky_zone4',
     skylineAssetKey: 'skyline_zone4',
     sidewalkAssetKey: 'sidewalk_zone4',
+    // Indoor palette for the library reading hall: dark exposed ceiling,
+    // light laminate floor, orange study-desk accents, soft daylight haze.
     palette: ZonePalette(
-      skyTop: Color(0xFF1E1B4B),
-      skyBottom: Color(0xFF6366F1),
-      ground: Color(0xFF312E81),
-      road: Color(0xFF4A3728),
-      shoulder: Color(0xFF715642),
-      sidewalk: Color(0xFF8C725A),
-      curb: Color(0xFFE0E7FF),
-      laneLine: Color(0xFFE0E7FF),
-      accent: Color(0xFFA78BFA),
-      fogColor: Color(0xFF5B56A8),
+      skyTop: Color(0xFF1F2227),
+      skyBottom: Color(0xFF4B5058),
+      ground: Color(0xFF7A6E60),
+      road: Color(0xFFB8A68C),
+      shoulder: Color(0xFF968672),
+      sidewalk: Color(0xFFA8987F),
+      curb: Color(0xFF40424A),
+      laneLine: Color(0xFFF1F5F9),
+      accent: Color(0xFFF97316),
+      fogColor: Color(0xFFC9CDD2),
       colorGradeOverlay: Color(0x00000000),
     ),
     zoneObstacles: [
@@ -459,17 +470,18 @@ abstract final class ZoneDefs {
       ObstacleDefs.studyDeskHigh,
     ],
     commonObstacles: ObstacleDefs.commonObstacles,
+    // Inside the reading hall: columns instead of outdoor facades.
     sideProps: [
       EnvironmentPropDef(
-        id: 'deco_library_facade_01',
-        assetKey: 'deco_library_facade_01',
-        label: 'Kütüphane',
-        width: 120.0,
-        height: 188.0,
-        spriteWidth: 132.0,
-        spriteHeight: 208.0,
-        placeholderColor: Color(0xFF4338CA),
-        borderColor: Color(0xFFC7D2FE),
+        id: 'deco_column_01',
+        assetKey: 'deco_column_01',
+        label: 'Sütun',
+        width: 58.0,
+        height: 184.0,
+        spriteWidth: 78.0,
+        spriteHeight: 204.0,
+        placeholderColor: Color(0xFFA89984),
+        borderColor: Color(0xFFFDF6E3),
       ),
       _decoBench,
       _decoLampWarm,

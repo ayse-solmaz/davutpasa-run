@@ -1,16 +1,16 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:davutpasa_run/assets/asset_registry.dart';
-import 'package:davutpasa_run/core/constants.dart';
-import 'package:davutpasa_run/core/perspective_projector.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';
+import 'package:davutpasa_run/entities/lane_system.dart';
 import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:davutpasa_run/entities/player.dart';
+import 'package:davutpasa_run/services/asset_registry.dart';
+import 'package:davutpasa_run/shared/constants.dart';
+import 'package:davutpasa_run/shared/perspective_projector.dart';
 import 'package:davutpasa_run/systems/collision_handler.dart';
 import 'package:davutpasa_run/systems/difficulty_curve.dart';
-import 'package:davutpasa_run/systems/lane_system.dart';
 import 'package:davutpasa_run/systems/spawner.dart';
 import 'package:davutpasa_run/systems/zone_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,10 +87,15 @@ void main() {
           if (spawned.isEmpty) {
             continue;
           }
-          final highBlockCount = spawned
-              .where((o) => o.def.heightType == ObstacleHeightType.highBlock)
-              .length;
-          expect(highBlockCount, lessThan(3));
+          // Count lanes, not obstacles: a parked chain puts several buses
+          // in one lane. Lanes still covered by an earlier chain are blocked
+          // on the road too.
+          final blockedLanes = {
+            for (final o in spawned)
+              if (o.def.heightType == ObstacleHeightType.highBlock) o.lane,
+            ...spawner.occupiedLanes,
+          };
+          expect(blockedLanes.length, lessThan(3));
         }
       }
     });

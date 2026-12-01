@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../assets/asset_registry.dart';
-import '../core/constants.dart';
-import '../core/perspective_projector.dart';
 import '../data/obstacle_defs.dart';
+import '../services/asset_registry.dart';
+import '../shared/constants.dart';
+import '../shared/perspective_projector.dart';
+import 'parked_vehicle_painter.dart';
 
 /// Active obstacle instance moving toward the player as [z] decreases.
 class ObstacleEntity {
@@ -12,11 +13,34 @@ class ObstacleEntity {
     required this.def,
     required this.lane,
     required this.z,
+    this._approachRatio,
+    this.rampDepth = 0.0,
   }) : preferredAssetKey = preferredAssetKeyForLane(def: def, lane: lane);
 
   final ObstacleDef def;
   final int lane;
   double z;
+
+  /// Approach speed as a fixed multiple of world speed, chosen at spawn.
+  ///
+  /// When set, the obstacle keeps the same speed relative to the world even
+  /// if the world speeds up or slows down (21co coffee), so it arrives at the
+  /// player together with the row it was spawned in.
+  final double? _approachRatio;
+
+  /// Depth of the boarding ramp in front of a walkable parked vehicle
+  /// (0 = no ramp). The ramp rises from the road to the roof.
+  final double rampDepth;
+
+  /// Near (player-facing) end of the obstacle body.
+  double get nearZ => z - def.depth * 0.5;
+
+  /// Far end of the obstacle body.
+  double get farZ => z + def.depth * 0.5;
+
+  /// Depth used to order drawing. Long walkable vehicles sort by their far end
+  /// so the player and logos on the roof are drawn on top of the roof.
+  double get sortZ => def.walkableRoof ? farZ : z;
 
   /// Lane-specific asset key chosen once at spawn time and kept fixed for the
   /// obstacle's lifetime (never changes when the player switches lanes).
@@ -53,6 +77,10 @@ class ObstacleEntity {
 
   /// Effective approach speed toward the player for this obstacle.
   double approachSpeedFor(double worldSpeed) {
+    final ratio = _approachRatio;
+    if (ratio != null) {
+      return worldSpeed * ratio;
+    }
     if (!def.isMovingVehicle) {
       return worldSpeed;
     }
@@ -80,6 +108,19 @@ class ObstacleEntity {
       return;
     }
 
+    if (def.walkableRoof) {
+      ParkedVehiclePainter(
+        canvas: canvas,
+        projector: projector,
+        assets: assets,
+        obstacle: this,
+        opacity: opacity,
+        fogColor: fogColor,
+        fogFactor: fogFactor,
+      ).paint();
+      return;
+    }
+
     // 1. Ground telegraph (red/white hazard stripes for HIGH_BLOCK, yellow arrows for LOW_JUMP).
     _renderGroundTelegraph(canvas, projector, opacity: opacity);
 
@@ -95,18 +136,21 @@ class ObstacleEntity {
     // Resolve sprite dimensions dynamically from manifest width/height.
     final minHighBlockHeight = def.heightType == ObstacleHeightType.highBlock
         ? GameConstants.playerStandHeight *
-            GameConstants.highBlockMinVisualHeightRatio
+              GameConstants.highBlockMinVisualHeightRatio
         : null;
     final spriteSize = assets.resolveSpriteSize(
       assetKey: activeAssetKey,
       fallbackWidth: def.spriteWidth,
       fallbackHeight: def.spriteHeight,
       minHeight: minHighBlockHeight,
-      maxWidth: def.isMovingVehicle ? GameConstants.vehicleSpriteBaseSize : 118.0,
+      maxWidth: def.isMovingVehicle
+          ? GameConstants.vehicleSpriteBaseSize
+          : 118.0,
     );
 
-    final shadowBaseWidth =
-        hasSprite ? spriteSize.width * 0.78 : def.width * 0.95;
+    final shadowBaseWidth = hasSprite
+        ? spriteSize.width * 0.78
+        : def.width * 0.95;
     final clearance = def.clearanceY * s;
 
     // 2. Soft contact blob shadow.
@@ -122,7 +166,8 @@ class ObstacleEntity {
     // Tall HIGH_DUCK sprites (e.g. 256x512 overhead gantry with built-in side legs
     // and open bottom clearance) anchor on the ground; compact beam-only sprites or
     // procedural fallbacks are elevated by clearanceY with side support posts.
-    final isFullHeightDuckSprite = hasSprite &&
+    final isFullHeightDuckSprite =
+        hasSprite &&
         def.heightType == ObstacleHeightType.highDuck &&
         assetMeta != null &&
         assetMeta.height > assetMeta.width;
@@ -134,10 +179,11 @@ class ObstacleEntity {
       final bodyW = (hasSprite ? spriteSize.width * 0.66 : def.width) * s;
       final postWidth = (bodyW * 0.10).clamp(2.0, 9.0);
       final postPaint = Paint()
-        ..color = (hasSprite
-                ? const Color(0xCC475569)
-                : def.borderColor.withValues(alpha: 0.85))
-            .withValues(alpha: 0.85 * opacity);
+        ..color =
+            (hasSprite
+                    ? const Color(0xCC475569)
+                    : def.borderColor.withValues(alpha: 0.85))
+                .withValues(alpha: 0.85 * opacity);
       final leftPost = Rect.fromLTWH(
         basePoint.screenX - bodyW * 0.5,
         basePoint.screenY - clearance,
@@ -154,8 +200,9 @@ class ObstacleEntity {
       canvas.drawRect(rightPost, postPaint);
     }
 
-    final anchorY =
-        isFullHeightDuckSprite ? basePoint.screenY : basePoint.screenY - clearance;
+    final anchorY = isFullHeightDuckSprite
+        ? basePoint.screenY
+        : basePoint.screenY - clearance;
     final renderedBounds = assets.renderAnchoredEntity(
       canvas: canvas,
       assetKey: activeAssetKey,
@@ -202,7 +249,8 @@ class ObstacleEntity {
           windshieldRect,
           Radius.circular((4.0 * s).clamp(1.0, 6.0)),
         ),
-        Paint()..color = const Color(0x990F172A).withValues(alpha: 0.6 * opacity),
+        Paint()
+          ..color = const Color(0x990F172A).withValues(alpha: 0.6 * opacity),
       );
 
       final lightRadius = (4.5 * s).clamp(1.2, 6.0);
@@ -233,10 +281,11 @@ class ObstacleEntity {
       return;
     }
 
-    final proximity = ((GameConstants.telegraphFadeStartZ - z) /
-            (GameConstants.telegraphFadeStartZ -
-                GameConstants.telegraphFullVisibleZ))
-        .clamp(0.0, 1.0);
+    final proximity =
+        ((GameConstants.telegraphFadeStartZ - z) /
+                (GameConstants.telegraphFadeStartZ -
+                    GameConstants.telegraphFullVisibleZ))
+            .clamp(0.0, 1.0);
     final alpha = (0.12 + proximity * 0.62) * opacity;
     if (alpha <= 0.02) {
       return;
@@ -264,7 +313,8 @@ class ObstacleEntity {
         // Red base warning zone + diagonal white hazard bars.
         canvas.drawPath(
           quad,
-          Paint()..color = const Color(0xFFEF4444).withValues(alpha: alpha * 0.55),
+          Paint()
+            ..color = const Color(0xFFEF4444).withValues(alpha: alpha * 0.55),
         );
         canvas.save();
         canvas.clipPath(quad);
@@ -291,7 +341,8 @@ class ObstacleEntity {
         // Amber/yellow ground highlight + upward jump chevron arrow.
         canvas.drawPath(
           quad,
-          Paint()..color = const Color(0xFFFACC15).withValues(alpha: alpha * 0.42),
+          Paint()
+            ..color = const Color(0xFFFACC15).withValues(alpha: alpha * 0.42),
         );
         final midZ = (nearZ + farZ) * 0.5;
         final tip = projector.project(lane: lane.toDouble(), z: farZ - 0.8);
@@ -315,7 +366,8 @@ class ObstacleEntity {
         // Violet/cyan ground highlight + downward duck chevron.
         canvas.drawPath(
           quad,
-          Paint()..color = const Color(0xFF8B5CF6).withValues(alpha: alpha * 0.42),
+          Paint()
+            ..color = const Color(0xFF8B5CF6).withValues(alpha: alpha * 0.42),
         );
         final midZ = (nearZ + farZ) * 0.5;
         final tip = projector.project(lane: lane.toDouble(), z: nearZ + 0.8);

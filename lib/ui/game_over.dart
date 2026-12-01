@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/constants.dart';
 import '../core/game.dart';
+import '../shared/constants.dart';
 import '../systems/mission_system.dart';
 
 /// Game Over overlay showing score, high score, reached zone, collected logos,

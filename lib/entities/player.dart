@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:flame/sprite.dart';
 
-import '../assets/asset_registry.dart';
-import '../core/constants.dart';
-import '../core/perspective_projector.dart';
 import '../data/character_defs.dart';
-import '../systems/lane_system.dart';
+import '../services/asset_registry.dart';
+import '../shared/constants.dart';
+import '../shared/perspective_projector.dart';
+import 'lane_system.dart';
 
 /// Visual animation state of the player.
 enum PlayerAnimState {
@@ -32,6 +32,10 @@ class PlayerEntity {
   CharacterDef _character = CharacterDefs.engineer;
   double _jumpHeight = 0.0;
   double _verticalVelocity = 0.0;
+  // Height of the road, ramp or roof under the player, and the height before
+  // the last physics step (used to tell a landing from passing below a roof).
+  double _surfaceHeight = 0.0;
+  double _heightBeforeStep = 0.0;
   bool _isGrounded = true;
   bool _isSliding = false;
   double _slideRemaining = 0.0;
@@ -47,6 +51,9 @@ class PlayerEntity {
   double get z => GameConstants.playerZ;
   double get jumpHeight => _jumpHeight;
   bool get isGrounded => _isGrounded;
+
+  /// Height of the surface the player is above (0 = road; roof or ramp otherwise).
+  double get surfaceHeight => _surfaceHeight;
   bool get isJumping => !_isGrounded;
   bool get isSliding => _isSliding;
   bool get isHit => _isHit;
@@ -145,18 +152,14 @@ class PlayerEntity {
   /// Updates lane tween, jump arc, slide timer, and active animation ticker.
   void update(double dt) {
     laneSystem.update(dt);
+    _heightBeforeStep = _jumpHeight;
 
     if (!_isGrounded) {
       _jumpHeight += _verticalVelocity * dt;
       _verticalVelocity -= GameConstants.gravity * dt;
 
       if (_jumpHeight <= 0.0) {
-        _jumpHeight = 0.0;
-        _verticalVelocity = 0.0;
-        _isGrounded = true;
-        if (_pendingSlideOnLanding) {
-          _startSlide();
-        }
+        _landAt(0.0);
       }
     }
 
@@ -183,6 +186,56 @@ class PlayerEntity {
     _animTickers[_animState]?.update(dt);
   }
 
+  /// Applies the walkable surface under the player after obstacles moved.
+  ///
+  /// Ramps carry the player up from any lower height. A roof is landed on only
+  /// when coming down from above it; running into it from the road is left to
+  /// collision checks. Leaving a roof or ramp starts a fall.
+  void applySurface(double height, {bool isRamp = false}) {
+    if (_isHit) {
+      return;
+    }
+    _surfaceHeight = height;
+
+    if (isRamp && _jumpHeight < height) {
+      if (_isGrounded || _verticalVelocity <= 0.0) {
+        _landAt(height);
+      } else {
+        _jumpHeight = height;
+      }
+      return;
+    }
+
+    if (_isGrounded) {
+      if (height > _jumpHeight &&
+          height - _jumpHeight <= GameConstants.surfaceStepUpTolerance) {
+        _jumpHeight = height;
+      } else if (height < _jumpHeight) {
+        // Ran off the end of a roof or ramp.
+        _isGrounded = false;
+        _verticalVelocity = 0.0;
+      }
+      return;
+    }
+
+    final cameDownOntoSurface =
+        _verticalVelocity <= 0.0 &&
+        _jumpHeight <= height &&
+        _heightBeforeStep >= height - GameConstants.roofLandingTolerance;
+    if (height > 0.0 && cameDownOntoSurface) {
+      _landAt(height);
+    }
+  }
+
+  void _landAt(double height) {
+    _jumpHeight = height;
+    _verticalVelocity = 0.0;
+    _isGrounded = true;
+    if (_pendingSlideOnLanding) {
+      _startSlide();
+    }
+  }
+
   /// Advances only the hit animation while the game is in Game Over.
   void updateHitAnimation(double dt) {
     if (_isHit) {
@@ -199,7 +252,7 @@ class PlayerEntity {
     final groundPoint = projector.project(
       lane: lane,
       z: z,
-      jumpHeight: 0.0,
+      jumpHeight: _surfaceHeight,
     );
     final bodyPoint = projector.project(
       lane: lane,
@@ -207,9 +260,11 @@ class PlayerEntity {
       jumpHeight: _jumpHeight,
     );
 
-    // Soft contact blob shadow stays on the ground and shrinks/fades with jumpHeight.
-    final jumpRatio = (_jumpHeight / GameConstants.playerJumpApexHeight)
-        .clamp(0.0, 1.0);
+    // Soft contact blob shadow stays on the surface below (road or roof) and
+    // shrinks/fades with height above it.
+    final jumpRatio =
+        ((_jumpHeight - _surfaceHeight) / GameConstants.playerJumpApexHeight)
+            .clamp(0.0, 1.0);
     final shadowWidth =
         GameConstants.playerWidth * 1.15 * groundPoint.scale * (1.0 - jumpRatio * 0.45);
     final shadowHeight =
@@ -288,6 +343,8 @@ class PlayerEntity {
     laneSystem.reset();
     _jumpHeight = 0.0;
     _verticalVelocity = 0.0;
+    _surfaceHeight = 0.0;
+    _heightBeforeStep = 0.0;
     _isGrounded = true;
     _isSliding = false;
     _slideRemaining = 0.0;

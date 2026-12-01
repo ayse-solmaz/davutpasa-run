@@ -113,7 +113,6 @@ abstract final class GameConstants {
   static const double sidewalkWidthLanes = 1.15;
   static const double curbWidthLanes = 0.10;
   static const double skylineHeightRatio = 0.14;
-  static const double skylineParallaxFactor = 0.08;
 
   // Ambient sidewalk student crowd constants (Stage 3, pooled & non-collidable)
   static const double ambientCrowdDensity = 1.0;
@@ -161,6 +160,29 @@ abstract final class GameConstants {
   static const double twoObstacleRowChance = 0.55;
   static const double threeObstacleRowChance = 0.20;
   static const double zoneSpecificObstacleChance = 0.72;
+
+  // Parked bus chains with walkable roofs and ramps (Subway Surfers trains).
+  // Roofs are taller than the jump apex, so the only way up is a ramp or a
+  // hop from another roof.
+  static const double parkedBusDepth = 8.4;
+  static const double parkedBusCouplingGapZ = 1.2;
+  static const double parkedBusRampDepth = 7.0;
+  static const int parkedBusChainMinCount = 2;
+  static const int parkedBusChainMaxCount = 4;
+  static const double parkedBusChainChance = 0.24;
+  static const double parkedBusRampChance = 0.7;
+  static const int maxParkedBusLanes = 2;
+  static const double parkedBusMinClearanceZ = 12.0;
+  static const double parkedBusRoofLogoChance = 0.75;
+  static const double parkedBusHalfWidthLanes = 0.40;
+
+  // Walking on roofs and ramps.
+  static const double walkableLaneThreshold = 0.5;
+  // Roof support reaches a little past each bus end so the coupling gap
+  // between two parked buses does not drop the player.
+  static const double walkableEdgeToleranceZ = 0.7;
+  static const double surfaceStepUpTolerance = 6.0;
+  static const double roofLandingTolerance = 30.0;
 
   // Collision thresholds (logical coordinates)
   static const double collisionLaneThreshold = 0.42;
