@@ -81,6 +81,124 @@ def build_sky(zone: int) -> Image.Image:
     return img
 
 
+def _haze(rgb: tuple[int, int, int], haze: tuple[int, int, int], t: float, a: int = 255) -> tuple[int, int, int, int]:
+    """Atmosferik perspektif: rengi ufuk pusuna doğru karıştırır."""
+    return (*lerp_rgb(rgb, haze, t), a)
+
+
+def _arched_window(dr: ImageDraw.ImageDraw, x0: float, y0: float, ww: float, wh: float, fill, frame=None) -> None:
+    """Yarım daire kemerli pencere/kapı (x0, y0 = sol üst)."""
+    r = ww / 2.0
+    if frame is not None:
+        pad = max(2.0, ww * 0.14)
+        dr.ellipse([x0 - pad, y0 - pad, x0 + ww + pad, y0 + ww + pad], fill=frame)
+        dr.rectangle([x0 - pad, y0 + r, x0 + ww + pad, y0 + wh], fill=frame)
+    dr.ellipse([x0, y0, x0 + ww, y0 + ww], fill=fill)
+    dr.rectangle([x0, y0 + r, x0 + ww, y0 + wh], fill=fill)
+
+
+def _umbrella_pine(dr: ImageDraw.ImageDraw, x: float, ground: float, height: float, color, trunk) -> None:
+    """İstanbul fıstık çamı: ince gövde + geniş, yassı tepe."""
+    dr.rectangle([x - height * 0.03, ground - height * 0.72, x + height * 0.03, ground], fill=trunk)
+    cw = height * 0.62
+    top = ground - height
+    for ox, oy, rx, ry in ((0, 0.10, 1.0, 0.20), (-0.45, 0.20, 0.55, 0.16), (0.45, 0.18, 0.58, 0.17), (0.05, 0.02, 0.6, 0.14)):
+        cx = x + ox * cw
+        cy = top + oy * height + height * 0.12
+        dr.ellipse([cx - rx * cw * 0.5, cy - ry * height * 0.5, cx + rx * cw * 0.5, cy + ry * height * 0.5], fill=color)
+
+
+def _cypress(dr: ImageDraw.ImageDraw, x: float, ground: float, height: float, color) -> None:
+    w = height * 0.16
+    dr.polygon([(x, ground - height), (x + w * 0.55, ground - height * 0.55), (x + w * 0.5, ground), (x - w * 0.5, ground), (x - w * 0.55, ground - height * 0.55)], fill=color)
+
+
+def draw_davutpasa_kisla(w: int, h: int, cx: int) -> Image.Image:
+    """Davutpaşa Kışlası cephesi (gün batımı ışığında, uzak mesafe pusu ile).
+
+    2x çözünürlükte çizilip küçültülür (yumuşak kemer kenarları için).
+    """
+    ss = 2
+    layer = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(layer)
+    haze = (232, 178, 128)  # bölge 3 gün batımı ufuk tonu
+    wall = _haze((236, 222, 194), haze, 0.22)
+    wall_shade = _haze((206, 186, 158), haze, 0.25)
+    pilaster = _haze((246, 236, 214), haze, 0.18)
+    cornice = _haze((190, 170, 146), haze, 0.25)
+    roof = _haze((128, 120, 124), haze, 0.30)
+    glass = _haze((58, 54, 66), haze, 0.20)
+    glass_lit = _haze((255, 214, 150), haze, 0.10)
+    frame = _haze((250, 242, 224), haze, 0.15)
+    pine = _haze((46, 66, 56), haze, 0.28)
+    pine_far = _haze((70, 88, 78), haze, 0.42)
+    trunk = _haze((70, 54, 44), haze, 0.30)
+
+    s = float(ss)
+    ground = h * s
+    # Ana ölçüler (1x piksel): uzun kanatlar + öne çıkan orta kütle.
+    wing_w, wing_h = 620.0, 84.0
+    pav_w, pav_h = 168.0, 104.0
+    left = (cx - wing_w / 2) * s
+    right = (cx + wing_w / 2) * s
+    wing_top = ground - wing_h * s
+    pav_l = (cx - pav_w / 2) * s
+    pav_r = (cx + pav_w / 2) * s
+    pav_top = ground - pav_h * s
+
+    # Arka sıradaki uzak çamlar (binanın arkasından taşan tepeler).
+    for tx in (cx - 300, cx - 230, cx - 120, cx + 130, cx + 240, cx + 310):
+        _umbrella_pine(dr, tx * s, wing_top + 30 * s, 58 * s, pine_far, pine_far)
+    # Kışlanın iki yanında devam eden kampüs ağaç hattı (yatayda dikişsiz).
+    for tx in range(-20, w + 40, 46):
+        if cx - wing_w / 2 - 30 < tx < cx + wing_w / 2 + 30:
+            continue
+        th = 60 + (tx * 37 % 23)
+        for ox in (-w, 0, w):
+            _umbrella_pine(dr, (tx + ox) * s, ground, th * s, pine_far, trunk)
+
+    # Kanatlar: duvar, saçak, çatı çizgisi, iki kat kemerli pencereler.
+    dr.rectangle([left, wing_top, right, ground], fill=wall)
+    dr.rectangle([left, wing_top - 5 * s, right, wing_top], fill=roof)
+    dr.rectangle([left - 2 * s, wing_top, right + 2 * s, wing_top + 5 * s], fill=cornice)
+    dr.rectangle([left, ground - wing_h * 0.5 * s, right, ground - wing_h * 0.5 * s + 3 * s], fill=cornice)
+    win_w, win_h = 9.0, 22.0
+    step = 21.0
+    x = cx - wing_w / 2 + 12
+    while x < cx + wing_w / 2 - 12:
+        if not (cx - pav_w / 2 - 8 < x + win_w and x < cx + pav_w / 2 + 8):
+            for floor_y in (wing_top / s + 12, ground / s - wing_h * 0.5 + 9):
+                lit = (int(x) // 21) % 7 == 3
+                _arched_window(dr, x * s, floor_y * s, win_w * s, win_h * s, glass_lit if lit else glass, frame)
+        x += step
+
+    # Orta giriş kütlesi: hafif öne çıkık, pilastrlı üç bölme.
+    dr.rectangle([pav_l - 4 * s, pav_top, pav_l, ground], fill=wall_shade)
+    dr.rectangle([pav_l, pav_top, pav_r, ground], fill=wall)
+    dr.rectangle([pav_l - 6 * s, pav_top - 6 * s, pav_r + 6 * s, pav_top], fill=roof)
+    dr.rectangle([pav_l - 4 * s, pav_top, pav_r + 4 * s, pav_top + 7 * s], fill=cornice)
+    mid_band = ground - pav_h * 0.46 * s
+    dr.rectangle([pav_l, mid_band, pav_r, mid_band + 4 * s], fill=cornice)
+    bay = pav_w / 3.0
+    for i in range(4):
+        px = cx - pav_w / 2 + i * bay
+        dr.rectangle([(px - 4) * s, pav_top + 7 * s, (px + 4) * s, ground], fill=pilaster)
+    for i in range(3):
+        bx = cx - pav_w / 2 + i * bay + bay / 2
+        # Üst kat: uzun kemerli pencere.
+        _arched_window(dr, (bx - 10) * s, pav_top + 16 * s, 20 * s, 34 * s, glass, frame)
+        # Zemin kat: büyük kemerli kapı.
+        _arched_window(dr, (bx - 15) * s, mid_band + 12 * s, 30 * s, (ground / s - (mid_band / s + 12)) * s, glass, frame)
+
+    # Ön plandaki çamlar ve servi (fotoğraftaki gibi girişin iki yanında).
+    for tx, th in ((cx - 268, 118), (cx - 182, 96), (cx + 196, 104), (cx + 286, 124)):
+        _umbrella_pine(dr, tx * s, ground, th * s, pine, trunk)
+    for tx, th in ((cx - 112, 70), (cx + 114, 74)):
+        _cypress(dr, tx * s, ground, th * s, pine)
+
+    return layer.resize((w, h), Image.Resampling.LANCZOS)
+
+
 def build_skyline(zone: int) -> Image.Image:
     """1024x256 şeffaf, yatayda dikişsiz atmosferik perspektifli ufuk silüeti."""
     w, h = 1024, 256
@@ -130,17 +248,12 @@ def build_skyline(zone: int) -> Image.Image:
             draw_wrapped_ellipse(dr, tx, h - r - 8, r * 1.1, r, w, near_c)
 
     elif zone == 3:
-        # Tarihi Davutpaşa taş binaları, kemerler ve saat/gözetleme kulesi silüeti
-        for fx, fw, fh in ((30, 220, 108), (360, 260, 120), (720, 210, 104)):
-            draw_wrapped_rect(dr, fx, h - fh, fx + fw, h, w, near_c)
-            # Çatı üçgeni / kalkan
-            dr.polygon([(fx - 8, h - fh), (fx + fw // 2, h - fh - 34), (fx + fw + 8, h - fh)], fill=near_c)
-        # Saat kulesi silüeti
-        draw_wrapped_rect(dr, 500, h - 196, 548, h, w, near_c)
-        dr.polygon([(494, h - 196), (524, h - 232), (554, h - 196)], fill=near_c)
-        for tx in range(20, w, 64):
-            r = rng.randint(22, 34)
-            draw_wrapped_ellipse(dr, tx, h - r - 6, r, r, w, near_c)
+        # Gerçek referans: Davutpaşa Kışlası (Taş Bina, 1826-1832). Uzun iki katlı
+        # krem cephe, pilastrlı üç bölmeli orta giriş kütlesi, altta üç büyük
+        # kemerli kapı, üstte üç kemerli pencere; çevresinde çam ağaçları.
+        # Bkz. commons.wikimedia.org/wiki/Category:Davutpaşa_Barracks
+        img.alpha_composite(draw_davutpasa_kisla(w, h, cx=512))
+        return img
 
     elif zone == 4:
         # Kütüphane cephesi (uzun kemerli pencereli kütle + kubbe/alınlık)

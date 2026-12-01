@@ -302,7 +302,6 @@ class WorldRenderer {
     required double distance,
   }) {
     final skylineH = projector.viewportHeight * GameConstants.skylineHeightRatio;
-    final topY = horizonY - skylineH;
     final parallaxShift =
         (-playerLane * 18.0 - distance * GameConstants.skylineParallaxFactor);
 
@@ -312,7 +311,13 @@ class WorldRenderer {
         assets.getSprite(zoneManager.previousZone.skylineAssetKey);
 
     if (currSkyline != null || prevSkyline != null) {
-      final tileW = math.max(width, skylineH * 3.0);
+      // Keep the skyline art's aspect ratio (landmarks such as the Davutpaşa
+      // barracks must not look squashed): fill the width, grow the height.
+      final reference = (currSkyline ?? prevSkyline)!.srcSize;
+      final aspect = reference.x / reference.y;
+      final tileW = math.max(width, skylineH * aspect);
+      final tileH = tileW / aspect;
+      final topY = horizonY - tileH;
       final offset = ((parallaxShift % tileW) + tileW) % tileW;
 
       void drawTiled(Sprite sprite, double alpha) {
@@ -323,7 +328,7 @@ class WorldRenderer {
           sprite.render(
             canvas,
             position: Vector2(x, topY),
-            size: Vector2(tileW + 1.0, skylineH + 2.0),
+            size: Vector2(tileW + 1.0, tileH + 2.0),
             overridePaint: paint,
           );
         }
