@@ -34,8 +34,7 @@ class ObstacleEntity {
     z -= approachSpeedFor(worldSpeed) * dt;
   }
 
-  /// Renders the obstacle (and support legs for [ObstacleHeightType.highDuck],
-  /// or front windshield/headlights for oncoming vehicles).
+  /// Renders the obstacle anchored at [Anchor.bottomCenter] via [PerspectiveProjector].
   void render(
     Canvas canvas,
     PerspectiveProjector projector,
@@ -47,14 +46,14 @@ class ObstacleEntity {
       jumpHeight: 0.0,
     );
     final s = basePoint.scale;
-    final width = def.width * s;
-    final height = def.height * s;
+    final hasSprite = assets.hasSprite(def.assetKey);
+    final shadowBaseWidth = hasSprite ? def.spriteWidth * 0.72 : def.width * 0.95;
     final clearance = def.clearanceY * s;
 
     // Ground shadow for depth readability.
     final shadowRect = Rect.fromCenter(
       center: Offset(basePoint.screenX, basePoint.screenY),
-      width: width * 0.95,
+      width: shadowBaseWidth * s,
       height: (12.0 * s).clamp(2.0, 14.0),
     );
     canvas.drawOval(
@@ -64,16 +63,20 @@ class ObstacleEntity {
 
     // For elevated duck obstacles, draw side support pillars down to the ground.
     if (def.heightType == ObstacleHeightType.highDuck && clearance > 1.0) {
-      final postWidth = (width * 0.12).clamp(2.0, 12.0);
-      final postPaint = Paint()..color = def.borderColor.withValues(alpha: 0.85);
+      final bodyW = (hasSprite ? def.spriteWidth * 0.66 : def.width) * s;
+      final postWidth = (bodyW * 0.10).clamp(2.0, 9.0);
+      final postPaint = Paint()
+        ..color = hasSprite
+            ? const Color(0xCC475569)
+            : def.borderColor.withValues(alpha: 0.85);
       final leftPost = Rect.fromLTWH(
-        basePoint.screenX - width * 0.5,
+        basePoint.screenX - bodyW * 0.5,
         basePoint.screenY - clearance,
         postWidth,
         clearance,
       );
       final rightPost = Rect.fromLTWH(
-        basePoint.screenX + width * 0.5 - postWidth,
+        basePoint.screenX + bodyW * 0.5 - postWidth,
         basePoint.screenY - clearance,
         postWidth,
         clearance,
@@ -82,18 +85,16 @@ class ObstacleEntity {
       canvas.drawRect(rightPost, postPaint);
     }
 
-    final bodyBottomY = basePoint.screenY - clearance;
-    final bounds = Rect.fromLTWH(
-      basePoint.screenX - width * 0.5,
-      bodyBottomY - height,
-      width,
-      height,
-    );
-
-    assets.renderEntity(
+    final anchorY = basePoint.screenY - clearance;
+    final renderedBounds = assets.renderAnchoredEntity(
       canvas: canvas,
       assetKey: def.assetKey,
-      bounds: bounds,
+      anchorX: basePoint.screenX,
+      anchorY: anchorY,
+      spriteWidth: def.spriteWidth,
+      spriteHeight: def.spriteHeight,
+      placeholderWidth: def.width,
+      placeholderHeight: def.height,
       placeholderColor: def.placeholderColor,
       borderColor: def.borderColor,
       label: def.label,
@@ -101,11 +102,24 @@ class ObstacleEntity {
       cornerRadius: def.isMovingVehicle ? 10.0 : 6.0,
     );
 
-    // Procedural front windshield & headlight accents on oncoming vehicles.
-    if (def.isMovingVehicle && !assets.hasSprite(def.assetKey) && width >= 18.0) {
+    // Stamp vehicle destination label ("41AT", "RİNG", "M1A") into manifest label_slot.
+    if (hasSprite && def.vehicleSlotLabel != null) {
+      assets.renderVehicleLabelSlot(
+        canvas: canvas,
+        assetKey: def.assetKey,
+        renderedBounds: renderedBounds,
+        labelText: def.vehicleSlotLabel!,
+        scale: s,
+      );
+    }
+
+    // Procedural front windshield & headlight accents when vehicle sprite is missing.
+    if (def.isMovingVehicle && !hasSprite && renderedBounds.width >= 18.0) {
+      final width = renderedBounds.width;
+      final height = renderedBounds.height;
       final windshieldRect = Rect.fromLTWH(
-        bounds.left + width * 0.12,
-        bounds.top + height * 0.12,
+        renderedBounds.left + width * 0.12,
+        renderedBounds.top + height * 0.12,
         width * 0.76,
         height * 0.24,
       );
@@ -118,15 +132,15 @@ class ObstacleEntity {
       );
 
       final lightRadius = (4.5 * s).clamp(1.2, 6.0);
-      final lightY = bounds.bottom - height * 0.14;
+      final lightY = renderedBounds.bottom - height * 0.14;
       final lightPaint = Paint()..color = const Color(0xFFFEF08A);
       canvas.drawCircle(
-        Offset(bounds.left + width * 0.22, lightY),
+        Offset(renderedBounds.left + width * 0.22, lightY),
         lightRadius,
         lightPaint,
       );
       canvas.drawCircle(
-        Offset(bounds.right - width * 0.22, lightY),
+        Offset(renderedBounds.right - width * 0.22, lightY),
         lightRadius,
         lightPaint,
       );

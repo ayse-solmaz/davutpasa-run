@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:davutpasa_run/assets/asset_registry.dart';
 import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/core/perspective_projector.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
@@ -156,6 +157,15 @@ void main() {
         ObstacleEntity(def: ObstacleDefs.highBlockBarrier, lane: 1, z: 0),
       );
       expect(hitCount, 1);
+    });
+  });
+
+  group('AssetRegistry fallback', () {
+    test('missing keys and animations return null without crashing', () {
+      final registry = AssetRegistry();
+      expect(registry.getSprite('non_existent_key'), isNull);
+      expect(registry.createAnimation('non_existent_anim'), isNull);
+      expect(registry.hasSprite('veh_bus_41at_front'), isFalse);
     });
   });
 }

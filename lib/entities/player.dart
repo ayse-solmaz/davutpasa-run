@@ -1,11 +1,23 @@
 import 'dart:ui';
 
+import 'package:flame/sprite.dart';
+
 import '../assets/asset_registry.dart';
 import '../core/constants.dart';
 import '../core/perspective_projector.dart';
 import '../systems/lane_system.dart';
 
+/// Visual animation state of the player (Phase 2: no binbin state).
+enum PlayerAnimState {
+  run,
+  jump,
+  slide,
+  hit,
+}
+
 /// Player entity operating in logical (lane, z = 0, jumpHeight) coordinates.
+/// Collision uses logical dimensions ([effectiveHeight], [GameConstants.playerDepth]),
+/// completely independent of sprite canvas dimensions.
 class PlayerEntity {
   PlayerEntity({
     required this.laneSystem,
@@ -21,6 +33,10 @@ class PlayerEntity {
   bool _isSliding = false;
   double _slideRemaining = 0.0;
   bool _pendingSlideOnLanding = false;
+  bool _isHit = false;
+
+  PlayerAnimState _animState = PlayerAnimState.run;
+  final Map<PlayerAnimState, SpriteAnimationTicker> _animTickers = {};
 
   double get lane => laneSystem.currentLane;
   int get targetLane => laneSystem.targetLane;
@@ -29,10 +45,30 @@ class PlayerEntity {
   bool get isGrounded => _isGrounded;
   bool get isJumping => !_isGrounded;
   bool get isSliding => _isSliding;
+  bool get isHit => _isHit;
+  PlayerAnimState get animState => _animState;
 
   double get effectiveHeight => _isSliding
       ? GameConstants.playerSlideHeight
       : GameConstants.playerStandHeight;
+
+  /// Binds run, jump, slide, and hit [SpriteAnimation]s from [assets].
+  void bindAnimations(AssetRegistry assets) {
+    _animTickers.clear();
+    final mapping = <PlayerAnimState, String>{
+      PlayerAnimState.run: GameConstants.playerAnimRunKey,
+      PlayerAnimState.jump: GameConstants.playerAnimJumpKey,
+      PlayerAnimState.slide: GameConstants.playerAnimSlideKey,
+      PlayerAnimState.hit: GameConstants.playerAnimHitKey,
+    };
+
+    for (final entry in mapping.entries) {
+      final animation = assets.createAnimation(entry.value);
+      if (animation != null) {
+        _animTickers[entry.key] = animation.createTicker();
+      }
+    }
+  }
 
   /// Moves one lane left.
   void moveLeft() => laneSystem.shiftLane(-1);
@@ -42,7 +78,7 @@ class PlayerEntity {
 
   /// Triggers a jump when grounded (canceling any active slide).
   void jump() {
-    if (!_isGrounded) {
+    if (!_isGrounded || _isHit) {
       return;
     }
     _isSliding = false;
@@ -50,10 +86,14 @@ class PlayerEntity {
     _pendingSlideOnLanding = false;
     _isGrounded = false;
     _verticalVelocity = GameConstants.jumpVelocity;
+    _setAnimState(PlayerAnimState.jump);
   }
 
   /// Triggers a slide when grounded, or a fast-fall into slide when airborne.
   void slide() {
+    if (_isHit) {
+      return;
+    }
     if (_isGrounded) {
       _startSlide();
     } else {
@@ -64,13 +104,28 @@ class PlayerEntity {
     }
   }
 
+  /// Switches the player into the collision hit animation state.
+  void triggerHit() {
+    _isHit = true;
+    _setAnimState(PlayerAnimState.hit);
+  }
+
   void _startSlide() {
     _isSliding = true;
     _slideRemaining = GameConstants.slideDuration;
     _pendingSlideOnLanding = false;
+    _setAnimState(PlayerAnimState.slide);
   }
 
-  /// Updates lane tween, jump arc, and slide timer.
+  void _setAnimState(PlayerAnimState next) {
+    if (_animState == next) {
+      return;
+    }
+    _animState = next;
+    _animTickers[next]?.reset();
+  }
+
+  /// Updates lane tween, jump arc, slide timer, and active animation ticker.
   void update(double dt) {
     laneSystem.update(dt);
 
@@ -95,9 +150,28 @@ class PlayerEntity {
         _slideRemaining = 0.0;
       }
     }
+
+    if (_isHit) {
+      _setAnimState(PlayerAnimState.hit);
+    } else if (!_isGrounded) {
+      _setAnimState(PlayerAnimState.jump);
+    } else if (_isSliding) {
+      _setAnimState(PlayerAnimState.slide);
+    } else {
+      _setAnimState(PlayerAnimState.run);
+    }
+
+    _animTickers[_animState]?.update(dt);
   }
 
-  /// Renders the player shadow and sprite/placeholder via [PerspectiveProjector].
+  /// Advances only the hit animation while the game is in Game Over.
+  void updateHitAnimation(double dt) {
+    if (_isHit) {
+      _animTickers[PlayerAnimState.hit]?.update(dt);
+    }
+  }
+
+  /// Renders the player shadow and bottom-center anchored sprite/placeholder.
   void render(
     Canvas canvas,
     PerspectiveProjector projector,
@@ -116,7 +190,8 @@ class PlayerEntity {
 
     // Draw ground shadow shrinking slightly as jump height increases.
     final jumpRatio = (_jumpHeight / 140.0).clamp(0.0, 0.55);
-    final shadowWidth = GameConstants.playerWidth * groundPoint.scale * (1.0 - jumpRatio * 0.5);
+    final shadowWidth =
+        GameConstants.playerWidth * groundPoint.scale * (1.0 - jumpRatio * 0.5);
     final shadowHeight = 14.0 * groundPoint.scale * (1.0 - jumpRatio * 0.4);
     final shadowRect = Rect.fromCenter(
       center: Offset(groundPoint.screenX, groundPoint.screenY),
@@ -128,29 +203,29 @@ class PlayerEntity {
       Paint()..color = const Color(0x66000000),
     );
 
-    final width = GameConstants.playerWidth * bodyPoint.scale;
-    final height = effectiveHeight * bodyPoint.scale;
-    final bounds = Rect.fromLTWH(
-      bodyPoint.screenX - width * 0.5,
-      bodyPoint.screenY - height,
-      width,
-      height,
-    );
+    final activeSprite = _animTickers[_animState]?.getSprite();
 
-    assets.renderEntity(
+    assets.renderAnchoredEntity(
       canvas: canvas,
       assetKey: assetKey,
-      bounds: bounds,
-      placeholderColor:
-          _isSliding ? GameConstants.playerSlideColor : GameConstants.playerColor,
+      anchorX: bodyPoint.screenX,
+      anchorY: bodyPoint.screenY,
+      spriteWidth: GameConstants.playerSpriteBaseSize,
+      spriteHeight: GameConstants.playerSpriteBaseSize,
+      placeholderWidth: GameConstants.playerWidth,
+      placeholderHeight: effectiveHeight,
+      placeholderColor: _isSliding
+          ? GameConstants.playerSlideColor
+          : GameConstants.playerColor,
       borderColor: GameConstants.playerBorderColor,
       label: GameConstants.playerLabel,
       scale: bodyPoint.scale,
       cornerRadius: _isSliding ? 12.0 : 10.0,
+      overrideSprite: activeSprite,
     );
   }
 
-  /// Resets player position and motion states.
+  /// Resets player position, motion states, and animation tickers.
   void reset() {
     laneSystem.reset();
     _jumpHeight = 0.0;
@@ -159,5 +234,10 @@ class PlayerEntity {
     _isSliding = false;
     _slideRemaining = 0.0;
     _pendingSlideOnLanding = false;
+    _isHit = false;
+    _animState = PlayerAnimState.run;
+    for (final ticker in _animTickers.values) {
+      ticker.reset();
+    }
   }
 }

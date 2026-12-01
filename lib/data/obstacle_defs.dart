@@ -15,6 +15,8 @@ enum ObstacleHeightType {
 }
 
 /// Static definition for an obstacle archetype.
+/// Logical collision dimensions ([width], [height], [clearanceY], [depth]) are
+/// strictly decoupled from visual sprite display sizes ([spriteWidth], [spriteHeight]).
 class ObstacleDef {
   const ObstacleDef({
     required this.id,
@@ -27,8 +29,11 @@ class ObstacleDef {
     required this.depth,
     required this.placeholderColor,
     required this.borderColor,
+    this.spriteWidth = GameConstants.envStandardSpriteBaseSize,
+    this.spriteHeight = GameConstants.envStandardSpriteBaseSize,
     this.isMovingVehicle = false,
     this.approachSpeedMultiplier = 1.0,
+    this.vehicleSlotLabel,
   });
 
   final String id;
@@ -36,17 +41,21 @@ class ObstacleDef {
   final String label;
   final ObstacleHeightType heightType;
 
-  /// Visual width at z = 0 (scale = 1.0).
+  /// Logical width at z = 0 (used for placeholder & reference).
   final double width;
 
-  /// Visual height at z = 0 (scale = 1.0).
+  /// Logical collision height at z = 0 (independent of sprite size).
   final double height;
 
-  /// Bottom clearance height above ground at z = 0 (non-zero for [ObstacleHeightType.highDuck]).
+  /// Logical bottom clearance height above ground at z = 0 (non-zero for [ObstacleHeightType.highDuck]).
   final double clearanceY;
 
   /// Logical depth in world Z units used for collision checks.
   final double depth;
+
+  /// Visual sprite display dimensions at z = 0 (scale = 1.0).
+  final double spriteWidth;
+  final double spriteHeight;
 
   final Color placeholderColor;
   final Color borderColor;
@@ -56,11 +65,14 @@ class ObstacleDef {
 
   /// Multiplier applied to world speed when computing obstacle approach speed.
   final double approachSpeedMultiplier;
+
+  /// Optional short text stamped onto a vehicle sprite's `label_slot`.
+  final String? vehicleSlotLabel;
 }
 
 /// Obstacle catalog for Phase 1 & Phase 2 zones.
 abstract final class ObstacleDefs {
-  // --- Phase 1 baseline placeholders (kept for compatibility & unit tests) ---
+  // --- Common / Phase 1 baseline obstacles ---
   static const ObstacleDef highBlockBarrier = ObstacleDef(
     id: 'high_block_barrier',
     assetKey: 'env_barrier_01',
@@ -70,6 +82,8 @@ abstract final class ObstacleDefs {
     height: 124.0,
     clearanceY: 0.0,
     depth: 3.4,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envStandardSpriteBaseSize,
     placeholderColor: Color(0xFFDC2626),
     borderColor: Color(0xFFFECACA),
   );
@@ -83,6 +97,8 @@ abstract final class ObstacleDefs {
     height: 52.0,
     clearanceY: 0.0,
     depth: 2.8,
+    spriteWidth: GameConstants.envLowSpriteBaseSize,
+    spriteHeight: GameConstants.envLowSpriteBaseSize,
     placeholderColor: Color(0xFFD97706),
     borderColor: Color(0xFFFEF3C7),
   );
@@ -96,6 +112,8 @@ abstract final class ObstacleDefs {
     height: 62.0,
     clearanceY: 64.0,
     depth: 3.0,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envLowSpriteBaseSize,
     placeholderColor: Color(0xFF7C3AED),
     borderColor: Color(0xFFEDE9FE),
   );
@@ -111,11 +129,14 @@ abstract final class ObstacleDefs {
     id: 'vehicle_41at',
     assetKey: 'veh_bus_41at_front',
     label: '41AT',
+    vehicleSlotLabel: '41AT',
     heightType: ObstacleHeightType.highBlock,
     width: 96.0,
     height: 152.0,
     clearanceY: 0.0,
     depth: 7.2,
+    spriteWidth: GameConstants.vehicleSpriteBaseSize,
+    spriteHeight: GameConstants.vehicleSpriteBaseSize,
     placeholderColor: Color(0xFFEAB308),
     borderColor: Color(0xFFFEF9C3),
     isMovingVehicle: true,
@@ -126,11 +147,14 @@ abstract final class ObstacleDefs {
     id: 'vehicle_ring',
     assetKey: 'veh_bus_ring_front',
     label: 'Kampüs İçi Ring',
+    vehicleSlotLabel: 'RİNG',
     heightType: ObstacleHeightType.highBlock,
     width: 94.0,
     height: 146.0,
     clearanceY: 0.0,
     depth: 6.6,
+    spriteWidth: GameConstants.vehicleSpriteBaseSize,
+    spriteHeight: GameConstants.vehicleSpriteBaseSize,
     placeholderColor: Color(0xFF1D4ED8),
     borderColor: Color(0xFFBFDBFE),
     isMovingVehicle: true,
@@ -141,11 +165,14 @@ abstract final class ObstacleDefs {
     id: 'vehicle_m1a',
     assetKey: 'veh_metro_m1a_front',
     label: 'M1A Metro',
+    vehicleSlotLabel: 'M1A',
     heightType: ObstacleHeightType.highBlock,
     width: 98.0,
     height: 158.0,
     clearanceY: 0.0,
     depth: 8.4,
+    spriteWidth: GameConstants.vehicleSpriteBaseSize,
+    spriteHeight: GameConstants.vehicleSpriteBaseSize,
     placeholderColor: Color(0xFFB91C1C),
     borderColor: Color(0xFFE2E8F0),
     isMovingVehicle: true,
@@ -162,6 +189,8 @@ abstract final class ObstacleDefs {
     height: 148.0,
     clearanceY: 0.0,
     depth: 3.6,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: GameConstants.envTallSpriteBaseHeight,
     placeholderColor: Color(0xFF15803D),
     borderColor: Color(0xFFBBF7D0),
   );
@@ -175,6 +204,8 @@ abstract final class ObstacleDefs {
     height: 138.0,
     clearanceY: 0.0,
     depth: 4.4,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envStandardSpriteBaseSize,
     placeholderColor: Color(0xFF92400E),
     borderColor: Color(0xFFFDE68A),
   );
@@ -188,6 +219,8 @@ abstract final class ObstacleDefs {
     height: 46.0,
     clearanceY: 0.0,
     depth: 2.4,
+    spriteWidth: GameConstants.envLowSpriteBaseSize,
+    spriteHeight: GameConstants.envLowSpriteBaseSize,
     placeholderColor: Color(0xFFF97316),
     borderColor: Color(0xFFFFEDD5),
   );
@@ -202,6 +235,8 @@ abstract final class ObstacleDefs {
     height: 142.0,
     clearanceY: 0.0,
     depth: 3.6,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envStandardSpriteBaseSize,
     placeholderColor: Color(0xFF0E7490),
     borderColor: Color(0xFFCFFAFE),
   );
@@ -215,6 +250,8 @@ abstract final class ObstacleDefs {
     height: 126.0,
     clearanceY: 0.0,
     depth: 4.0,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envStandardSpriteBaseSize,
     placeholderColor: Color(0xFF57534E),
     borderColor: Color(0xFFE7E5E4),
   );
@@ -228,6 +265,8 @@ abstract final class ObstacleDefs {
     height: 52.0,
     clearanceY: 0.0,
     depth: 2.8,
+    spriteWidth: GameConstants.envLowSpriteBaseSize,
+    spriteHeight: GameConstants.envLowSpriteBaseSize,
     placeholderColor: Color(0xFFB45309),
     borderColor: Color(0xFFFEF3C7),
   );
@@ -242,6 +281,8 @@ abstract final class ObstacleDefs {
     height: 154.0,
     clearanceY: 0.0,
     depth: 4.0,
+    spriteWidth: GameConstants.envTallSpriteBaseWidth,
+    spriteHeight: GameConstants.envTallSpriteBaseHeight,
     placeholderColor: Color(0xFF7C2D12),
     borderColor: Color(0xFFFED7AA),
   );
@@ -255,6 +296,8 @@ abstract final class ObstacleDefs {
     height: 52.0,
     clearanceY: 0.0,
     depth: 3.0,
+    spriteWidth: GameConstants.envLowSpriteBaseSize,
+    spriteHeight: GameConstants.envLowSpriteBaseSize,
     placeholderColor: Color(0xFFA16207),
     borderColor: Color(0xFFFEF08A),
   );
@@ -268,6 +311,8 @@ abstract final class ObstacleDefs {
     height: 60.0,
     clearanceY: 64.0,
     depth: 3.0,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envLowSpriteBaseSize,
     placeholderColor: Color(0xFF4F46E5),
     borderColor: Color(0xFFE0E7FF),
   );
@@ -282,6 +327,8 @@ abstract final class ObstacleDefs {
     height: 122.0,
     clearanceY: 0.0,
     depth: 3.6,
+    spriteWidth: GameConstants.envStandardSpriteBaseSize,
+    spriteHeight: GameConstants.envStandardSpriteBaseSize,
     placeholderColor: Color(0xFF0F766E),
     borderColor: Color(0xFFCCFBF1),
   );

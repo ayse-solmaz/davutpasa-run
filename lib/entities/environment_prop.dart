@@ -22,7 +22,7 @@ class EnvironmentPropEntity {
     z -= worldSpeed * dt;
   }
 
-  /// Renders the prop shadow and sprite/placeholder via [PerspectiveProjector].
+  /// Renders the prop shadow and bottom-center anchored sprite/placeholder.
   void render(
     Canvas canvas,
     PerspectiveProjector projector,
@@ -34,12 +34,12 @@ class EnvironmentPropEntity {
       jumpHeight: 0.0,
     );
     final s = basePoint.scale;
-    final width = def.width * s;
-    final height = def.height * s;
+    final hasSprite = assets.hasSprite(def.assetKey);
+    final shadowW = (hasSprite ? def.spriteWidth * 0.7 : def.width * 0.9) * s;
 
     final shadowRect = Rect.fromCenter(
       center: Offset(basePoint.screenX, basePoint.screenY),
-      width: width * 0.9,
+      width: shadowW,
       height: (10.0 * s).clamp(2.0, 12.0),
     );
     canvas.drawOval(
@@ -47,17 +47,15 @@ class EnvironmentPropEntity {
       Paint()..color = const Color(0x38000000),
     );
 
-    final bounds = Rect.fromLTWH(
-      basePoint.screenX - width * 0.5,
-      basePoint.screenY - height,
-      width,
-      height,
-    );
-
-    assets.renderEntity(
+    assets.renderAnchoredEntity(
       canvas: canvas,
       assetKey: def.assetKey,
-      bounds: bounds,
+      anchorX: basePoint.screenX,
+      anchorY: basePoint.screenY,
+      spriteWidth: def.spriteWidth,
+      spriteHeight: def.spriteHeight,
+      placeholderWidth: def.width,
+      placeholderHeight: def.height,
       placeholderColor: def.placeholderColor,
       borderColor: def.borderColor,
       label: def.label,

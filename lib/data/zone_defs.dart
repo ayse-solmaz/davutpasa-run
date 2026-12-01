@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants.dart';
 import 'obstacle_defs.dart';
 
 /// Identifiers for the four Davutpasa Campus zones.
@@ -55,6 +56,8 @@ class EnvironmentPropDef {
     required this.height,
     required this.placeholderColor,
     required this.borderColor,
+    this.spriteWidth = GameConstants.envStandardSpriteBaseSize,
+    this.spriteHeight = GameConstants.envStandardSpriteBaseSize,
   });
 
   final String id;
@@ -62,6 +65,8 @@ class EnvironmentPropDef {
   final String label;
   final double width;
   final double height;
+  final double spriteWidth;
+  final double spriteHeight;
   final Color placeholderColor;
   final Color borderColor;
 }
@@ -72,6 +77,7 @@ class ZoneDef {
     required this.id,
     required this.name,
     required this.subtitle,
+    required this.groundAssetKey,
     required this.palette,
     required this.zoneObstacles,
     required this.commonObstacles,
@@ -81,6 +87,7 @@ class ZoneDef {
   final ZoneId id;
   final String name;
   final String subtitle;
+  final String groundAssetKey;
   final ZonePalette palette;
   final List<ObstacleDef> zoneObstacles;
   final List<ObstacleDef> commonObstacles;
@@ -93,6 +100,7 @@ abstract final class ZoneDefs {
     id: ZoneId.campusRoadMetro,
     name: 'Kampüs Yolu & Metro',
     subtitle: 'M1A Davutpaşa Metro Çıkışı',
+    groundAssetKey: 'ground_zone1',
     palette: ZonePalette(
       skyTop: Color(0xFF1A2A4A),
       skyBottom: Color(0xFF4A78A8),
@@ -110,6 +118,28 @@ abstract final class ZoneDefs {
     commonObstacles: ObstacleDefs.commonObstacles,
     sideProps: [
       EnvironmentPropDef(
+        id: 'prop_road_tree',
+        assetKey: 'env_tree_01',
+        label: 'Ağaç',
+        width: 96.0,
+        height: 164.0,
+        spriteWidth: GameConstants.envTallSpriteBaseWidth,
+        spriteHeight: GameConstants.envTallSpriteBaseHeight,
+        placeholderColor: Color(0xFF16A34A),
+        borderColor: Color(0xFFBBF7D0),
+      ),
+      EnvironmentPropDef(
+        id: 'prop_road_bench',
+        assetKey: 'env_bench_01',
+        label: 'Bank',
+        width: 82.0,
+        height: 58.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize,
+        placeholderColor: Color(0xFF1E40AF),
+        borderColor: Color(0xFF93C5FD),
+      ),
+      EnvironmentPropDef(
         id: 'prop_metro_exit',
         assetKey: 'env_metro_exit',
         label: 'M1A Çıkış',
@@ -118,24 +148,6 @@ abstract final class ZoneDefs {
         placeholderColor: Color(0xFF991B1B),
         borderColor: Color(0xFFFCA5A5),
       ),
-      EnvironmentPropDef(
-        id: 'prop_bus_stop',
-        assetKey: 'env_bus_stop',
-        label: 'Durak',
-        width: 78.0,
-        height: 118.0,
-        placeholderColor: Color(0xFF1E40AF),
-        borderColor: Color(0xFF93C5FD),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_street_lamp',
-        assetKey: 'env_street_lamp',
-        label: 'Direk',
-        width: 34.0,
-        height: 165.0,
-        placeholderColor: Color(0xFF475569),
-        borderColor: Color(0xFFE2E8F0),
-      ),
     ],
   );
 
@@ -143,6 +155,7 @@ abstract final class ZoneDefs {
     id: ZoneId.ortaBahce,
     name: 'Orta Bahçe',
     subtitle: 'YTÜ Orta Bahçe',
+    groundAssetKey: 'ground_zone2',
     palette: ZonePalette(
       skyTop: Color(0xFF1D4ED8),
       skyBottom: Color(0xFF7DD3FC),
@@ -165,6 +178,8 @@ abstract final class ZoneDefs {
         label: 'Ağaç',
         width: 96.0,
         height: 164.0,
+        spriteWidth: GameConstants.envTallSpriteBaseWidth,
+        spriteHeight: GameConstants.envTallSpriteBaseHeight,
         placeholderColor: Color(0xFF16A34A),
         borderColor: Color(0xFFBBF7D0),
       ),
@@ -174,6 +189,8 @@ abstract final class ZoneDefs {
         label: 'Bank',
         width: 82.0,
         height: 58.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize,
         placeholderColor: Color(0xFF92400E),
         borderColor: Color(0xFFFDE68A),
       ),
@@ -183,6 +200,8 @@ abstract final class ZoneDefs {
         label: 'Çardak',
         width: 108.0,
         height: 146.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize * 1.15,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize * 1.15,
         placeholderColor: Color(0xFF78350F),
         borderColor: Color(0xFFFCD34D),
       ),
@@ -193,6 +212,7 @@ abstract final class ZoneDefs {
     id: ZoneId.tasBina,
     name: 'Taş Bina',
     subtitle: 'Tarihi Taş Bina Koridoru',
+    groundAssetKey: 'ground_zone3',
     palette: ZonePalette(
       skyTop: Color(0xFF7C2D12),
       skyBottom: Color(0xFFF59E0B),
@@ -210,6 +230,28 @@ abstract final class ZoneDefs {
     commonObstacles: ObstacleDefs.commonObstacles,
     sideProps: [
       EnvironmentPropDef(
+        id: 'prop_vending_side',
+        assetKey: 'env_vending_01',
+        label: 'Otomat',
+        width: 84.0,
+        height: 142.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize,
+        placeholderColor: Color(0xFF0E7490),
+        borderColor: Color(0xFFCFFAFE),
+      ),
+      EnvironmentPropDef(
+        id: 'prop_railing_side',
+        assetKey: 'env_railing_01',
+        label: 'Korkuluk',
+        width: 88.0,
+        height: 126.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize,
+        placeholderColor: Color(0xFF78716C),
+        borderColor: Color(0xFFE7E5E4),
+      ),
+      EnvironmentPropDef(
         id: 'prop_stone_arch',
         assetKey: 'env_stone_arch',
         label: 'Taş Bina',
@@ -218,24 +260,6 @@ abstract final class ZoneDefs {
         placeholderColor: Color(0xFF9A8B7A),
         borderColor: Color(0xFFF5F0E6),
       ),
-      EnvironmentPropDef(
-        id: 'prop_stone_column',
-        assetKey: 'env_stone_column',
-        label: 'Sütun',
-        width: 52.0,
-        height: 168.0,
-        placeholderColor: Color(0xFF78716C),
-        borderColor: Color(0xFFE7E5E4),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_notice_board',
-        assetKey: 'env_notice_board',
-        label: 'Pano',
-        width: 82.0,
-        height: 104.0,
-        placeholderColor: Color(0xFF92400E),
-        borderColor: Color(0xFFFEF3C7),
-      ),
     ],
   );
 
@@ -243,6 +267,7 @@ abstract final class ZoneDefs {
     id: ZoneId.library,
     name: 'Kütüphane',
     subtitle: 'YTÜ Merkez Kütüphane',
+    groundAssetKey: 'ground_zone4',
     palette: ZonePalette(
       skyTop: Color(0xFF1E1B4B),
       skyBottom: Color(0xFF4338CA),
@@ -265,26 +290,32 @@ abstract final class ZoneDefs {
         label: 'Kitaplık',
         width: 98.0,
         height: 172.0,
+        spriteWidth: GameConstants.envTallSpriteBaseWidth,
+        spriteHeight: GameConstants.envTallSpriteBaseHeight,
         placeholderColor: Color(0xFF78350F),
         borderColor: Color(0xFFFED7AA),
       ),
       EnvironmentPropDef(
-        id: 'prop_reading_lamp',
-        assetKey: 'env_reading_lamp',
-        label: 'Lamba',
-        width: 48.0,
-        height: 124.0,
-        placeholderColor: Color(0xFF065F46),
-        borderColor: Color(0xFFA7F3D0),
-      ),
-      EnvironmentPropDef(
-        id: 'prop_study_booth',
-        assetKey: 'env_study_booth',
-        label: 'Çalışma Alanı',
+        id: 'prop_study_desk_side',
+        assetKey: 'env_study_desk_01',
+        label: 'Çalışma Masası',
         width: 92.0,
         height: 112.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize,
         placeholderColor: Color(0xFF3730A3),
         borderColor: Color(0xFFC7D2FE),
+      ),
+      EnvironmentPropDef(
+        id: 'prop_bench_library',
+        assetKey: 'env_bench_01',
+        label: 'Bank',
+        width: 82.0,
+        height: 58.0,
+        spriteWidth: GameConstants.envStandardSpriteBaseSize,
+        spriteHeight: GameConstants.envStandardSpriteBaseSize,
+        placeholderColor: Color(0xFF065F46),
+        borderColor: Color(0xFFA7F3D0),
       ),
     ],
   );

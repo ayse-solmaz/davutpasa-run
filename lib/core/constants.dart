@@ -3,6 +3,23 @@ import 'package:flutter/material.dart';
 /// Centralized game constants for Davutpasa Run.
 /// No magic numbers should be scattered across game logic.
 abstract final class GameConstants {
+  // Asset manifest & design reference canvas dimensions
+  static const String assetManifestPath = 'assets/manifest.json';
+  static const double spriteRefCanvasSmall = 256.0;
+  static const double spriteRefCanvasLarge = 512.0;
+  static const double playerSpriteBaseSize = 152.0;
+  static const double vehicleSpriteBaseSize = 168.0;
+  static const double envStandardSpriteBaseSize = 116.0;
+  static const double envLowSpriteBaseSize = 92.0;
+  static const double envTallSpriteBaseWidth = 110.0;
+  static const double envTallSpriteBaseHeight = 220.0;
+
+  // Player animation keys from assets/manifest.json (Phase 2: no binbin)
+  static const String playerAnimRunKey = 'char_01_run';
+  static const String playerAnimJumpKey = 'char_01_jump';
+  static const String playerAnimSlideKey = 'char_01_slide';
+  static const String playerAnimHitKey = 'char_01_hit';
+
   // Perspective projection constants
   static const double focal = 18.0;
   static const double horizonYRatio = 0.28;
@@ -26,7 +43,7 @@ abstract final class GameConstants {
   static const int laneCount = 3;
   static const double laneSwitchDuration = 0.14;
 
-  // Player physics & dimensions (at z = 0, scale = 1)
+  // Player logical physics & collision dimensions (independent of sprite size)
   static const double playerWidth = 64.0;
   static const double playerStandHeight = 112.0;
   static const double playerSlideHeight = 48.0;
@@ -81,9 +98,11 @@ abstract final class GameConstants {
   static const double minSwipeDistance = 28.0;
   static const double swipeAxisBias = 1.15;
 
-  // Ground visual constants
+  // Ground visual & tile constants
   static const double groundStripeIntervalZ = 8.0;
   static const double groundStripeLengthZ = 3.2;
+  static const double groundTileDepthZ = 16.0;
+  static const double groundTileTintAlpha = 0.18;
   static const double roadHalfWidthLanes = 1.65;
   static const double shoulderWidthLanes = 0.35;
 
