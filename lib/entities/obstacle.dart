@@ -118,8 +118,19 @@ class ObstacleEntity {
       maxAlpha: 0.44 * opacity * (1.0 - fogFactor * 0.6),
     );
 
-    // For elevated duck obstacles, draw side support pillars down to the ground.
-    if (def.heightType == ObstacleHeightType.highDuck && clearance > 1.0) {
+    final assetMeta = assets.getMeta(activeAssetKey);
+    // Tall HIGH_DUCK sprites (e.g. 256x512 overhead gantry with built-in side legs
+    // and open bottom clearance) anchor on the ground; compact beam-only sprites or
+    // procedural fallbacks are elevated by clearanceY with side support posts.
+    final isFullHeightDuckSprite = hasSprite &&
+        def.heightType == ObstacleHeightType.highDuck &&
+        assetMeta != null &&
+        assetMeta.height > assetMeta.width;
+
+    // For elevated duck obstacles without built-in ground legs, draw side support pillars.
+    if (def.heightType == ObstacleHeightType.highDuck &&
+        clearance > 1.0 &&
+        !isFullHeightDuckSprite) {
       final bodyW = (hasSprite ? spriteSize.width * 0.66 : def.width) * s;
       final postWidth = (bodyW * 0.10).clamp(2.0, 9.0);
       final postPaint = Paint()
@@ -143,7 +154,8 @@ class ObstacleEntity {
       canvas.drawRect(rightPost, postPaint);
     }
 
-    final anchorY = basePoint.screenY - clearance;
+    final anchorY =
+        isFullHeightDuckSprite ? basePoint.screenY : basePoint.screenY - clearance;
     final renderedBounds = assets.renderAnchoredEntity(
       canvas: canvas,
       assetKey: activeAssetKey,

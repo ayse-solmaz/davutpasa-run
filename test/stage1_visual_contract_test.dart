@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:davutpasa_run/assets/asset_registry.dart';
 import 'package:davutpasa_run/core/constants.dart';
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';
@@ -134,6 +135,89 @@ void main() {
           );
         }
       }
+    });
+
+    test('HIGH_DUCK obstacles use env_overhead_beam_01 and are clearable by sliding', () {
+      for (final def in [ObstacleDefs.highDuckBeam, ObstacleDefs.studyDeskHigh]) {
+        expect(def.assetKey, 'env_overhead_beam_01');
+        expect(def.heightType, ObstacleHeightType.highDuck);
+
+        // Standing player hits the overhead beam.
+        var standHits = 0;
+        final standingPlayer = PlayerEntity(laneSystem: LaneSystem());
+        final standHandler = CollisionHandler(onDirectHitCallback: (_) => standHits++);
+        final obsStand = ObstacleEntity(def: def, lane: 0, z: 0.0);
+        expect(
+          standHandler.checkCollisions(player: standingPlayer, obstacles: [obsStand]),
+          isTrue,
+        );
+        expect(standHits, 1);
+
+        // Sliding/ducking player clears underneath cleanly.
+        var slideHits = 0;
+        final slidingPlayer = PlayerEntity(laneSystem: LaneSystem());
+        slidingPlayer.slide();
+        final slideHandler = CollisionHandler(onDirectHitCallback: (_) => slideHits++);
+        final obsSlide = ObstacleEntity(def: def, lane: 0, z: 0.0);
+        expect(
+          slideHandler.checkCollisions(player: slidingPlayer, obstacles: [obsSlide]),
+          isFalse,
+        );
+        expect(slideHits, 0);
+      }
+    });
+
+    test('Zone 3 transition gate uses env_stone_arch sprite; other zones keep procedural gate', () {
+      expect(ZoneDefs.tasBina.transitionGate.isOverheadGate, isTrue);
+      expect(ZoneDefs.tasBina.transitionGate.assetKey, 'env_stone_arch');
+      expect(ZoneDefs.tasBina.transitionGate.preferSpriteGate, isTrue);
+
+      for (final zone in [
+        ZoneDefs.campusRoadMetro,
+        ZoneDefs.ortaBahce,
+        ZoneDefs.library,
+      ]) {
+        expect(zone.transitionGate.isOverheadGate, isTrue);
+        expect(zone.transitionGate.preferSpriteGate, isFalse);
+      }
+    });
+
+    test('env_crowd_01 resolves cleanly from updated 256x512 manifest dimensions', () {
+      final manifestFile = File('assets/manifest.json');
+      final decoded =
+          jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>;
+      final assets = (decoded['assets'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+      final crowdEntry = assets.firstWhere((e) => e['key'] == 'env_crowd_01');
+
+      final registry = AssetRegistry();
+      registry.registerMeta(
+        ManifestAssetMeta(
+          key: 'env_crowd_01',
+          path: crowdEntry['path'] as String,
+          type: crowdEntry['type'] as String? ?? 'image',
+          category: crowdEntry['category'] as String? ?? 'environment',
+          width: (crowdEntry['width'] as num).toDouble(),
+          height: (crowdEntry['height'] as num).toDouble(),
+          visibleWidth: (crowdEntry['visible_w'] as num?)?.toDouble(),
+          visibleHeight: (crowdEntry['visible_h'] as num?)?.toDouble(),
+          hazardClass: crowdEntry['hazard_class'] as String?,
+        ),
+      );
+
+      const minHigh = GameConstants.playerStandHeight *
+          GameConstants.highBlockMinVisualHeightRatio;
+      final size = registry.resolveSpriteSize(
+        assetKey: 'env_crowd_01',
+        fallbackWidth: ObstacleDefs.studentCrowd.spriteWidth,
+        fallbackHeight: ObstacleDefs.studentCrowd.spriteHeight,
+        minHeight: minHigh,
+        maxWidth: 118.0,
+      );
+
+      expect(size.height, greaterThanOrEqualTo(minHigh));
+      expect(size.width, lessThanOrEqualTo(118.0));
+      expect(size.width, greaterThan(0.0));
     });
   });
 }

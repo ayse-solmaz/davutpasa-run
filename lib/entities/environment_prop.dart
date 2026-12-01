@@ -105,15 +105,6 @@ class EnvironmentPropEntity {
     final pillarW = (gateW * 0.13).clamp(4.0, 46.0);
     final beamH = (gateH * 0.24).clamp(6.0, 56.0);
 
-    final fillColor = (fogColor != null && fogFactor > 0.01)
-        ? (Color.lerp(def.placeholderColor, fogColor, fogFactor * 0.7) ??
-            def.placeholderColor)
-        : def.placeholderColor;
-    final borderColor = (fogColor != null && fogFactor > 0.01)
-        ? (Color.lerp(def.borderColor, fogColor, fogFactor * 0.7) ??
-            def.borderColor)
-        : def.borderColor;
-
     final leftX = basePoint.screenX - gateW * 0.5;
     final rightX = basePoint.screenX + gateW * 0.5 - pillarW;
     final topY = basePoint.screenY - gateH;
@@ -124,15 +115,48 @@ class EnvironmentPropEntity {
       center: Offset(leftX + pillarW * 0.5, basePoint.screenY),
       width: pillarW * 1.4,
       height: (14.0 * s).clamp(2.0, 14.0),
-      maxAlpha: 0.36 * opacity,
+      maxAlpha: 0.36 * opacity * (1.0 - fogFactor * 0.6),
     );
     AssetRegistry.drawBlobShadow(
       canvas: canvas,
       center: Offset(rightX + pillarW * 0.5, basePoint.screenY),
       width: pillarW * 1.4,
       height: (14.0 * s).clamp(2.0, 14.0),
-      maxAlpha: 0.36 * opacity,
+      maxAlpha: 0.36 * opacity * (1.0 - fogFactor * 0.6),
     );
+
+    // Zone 3 (`env_stone_arch`) renders the actual archway sprite anchored across
+    // the road; other zones keep the procedural overhead transition gate.
+    if (def.preferSpriteGate && assets.hasSprite(def.assetKey)) {
+      assets.renderAnchoredEntity(
+        canvas: canvas,
+        assetKey: def.assetKey,
+        anchorX: basePoint.screenX,
+        anchorY: basePoint.screenY,
+        spriteWidth: def.spriteWidth,
+        spriteHeight: def.spriteHeight,
+        placeholderWidth: def.width,
+        placeholderHeight: def.height,
+        placeholderColor: def.placeholderColor,
+        borderColor: def.borderColor,
+        label: def.label,
+        scale: s,
+        cornerRadius: 8.0,
+        opacity: opacity,
+        fogColor: fogColor,
+        fogFactor: fogFactor,
+      );
+      return;
+    }
+
+    final fillColor = (fogColor != null && fogFactor > 0.01)
+        ? (Color.lerp(def.placeholderColor, fogColor, fogFactor * 0.7) ??
+            def.placeholderColor)
+        : def.placeholderColor;
+    final borderColor = (fogColor != null && fogFactor > 0.01)
+        ? (Color.lerp(def.borderColor, fogColor, fogFactor * 0.7) ??
+            def.borderColor)
+        : def.borderColor;
 
     final fillPaint = Paint()..color = fillColor.withValues(alpha: 0.92 * opacity);
     final strokePaint = Paint()

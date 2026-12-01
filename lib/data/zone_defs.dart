@@ -75,6 +75,7 @@ class EnvironmentPropDef {
     this.spriteWidth = GameConstants.envStandardSpriteBaseSize,
     this.spriteHeight = GameConstants.envStandardSpriteBaseSize,
     this.isOverheadGate = false,
+    this.preferSpriteGate = false,
   });
 
   final String id;
@@ -89,6 +90,10 @@ class EnvironmentPropDef {
 
   /// True for wide overhead archways/porticos that span across the road at zone transitions.
   final bool isOverheadGate;
+
+  /// When true on an overhead gate, renders [assetKey] sprite directly (e.g. `env_stone_arch`)
+  /// instead of the procedural pillar-and-beam gate, falling back if sprite is missing.
+  final bool preferSpriteGate;
 }
 
 /// Full data definition for a single campus zone.
@@ -417,12 +422,13 @@ abstract final class ZoneDefs {
       assetKey: 'env_stone_arch',
       label: 'Taş Bina Kemeri',
       width: 410.0,
-      height: 250.0,
+      height: 300.0,
       spriteWidth: 410.0,
-      spriteHeight: 250.0,
+      spriteHeight: 300.0,
       placeholderColor: Color(0xFF9A8B7A),
       borderColor: Color(0xFFF5F0E6),
       isOverheadGate: true,
+      preferSpriteGate: true,
     ),
   );
 
