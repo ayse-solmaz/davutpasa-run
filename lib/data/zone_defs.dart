@@ -110,6 +110,9 @@ class ZoneDef {
     required this.zoneObstacles,
     required this.commonObstacles,
     required this.sideProps,
+    this.midProps = const [],
+    this.outerProps = const [],
+    this.outerPropSpacingZ = GameConstants.sidePropOuterSpacingZ,
     required this.transitionGate,
     this.crowdDensityMultiplier = 1.0,
     this.parkedBusDefs = const [],
@@ -125,7 +128,19 @@ class ZoneDef {
   final ZonePalette palette;
   final List<ObstacleDef> zoneObstacles;
   final List<ObstacleDef> commonObstacles;
+
+  /// Layer 1 inner sidewalk props (`±2.25..2.60`, strictly `deco_*`).
   final List<EnvironmentPropDef> sideProps;
+
+  /// Layer 2 mid-landscape props (`±3.5..4.3`: trees, pergolas, sitting grass crowd).
+  final List<EnvironmentPropDef> midProps;
+
+  /// Layer 3 outer backdrop props (`±5.2..7.0`: facades, stone colonnades, library walls).
+  final List<EnvironmentPropDef> outerProps;
+
+  /// Longitudinal Z spacing for Layer 3 outer props (denser for Taş Bina & Kütüphane).
+  final double outerPropSpacingZ;
+
   final EnvironmentPropDef transitionGate;
 
   /// Relative sidewalk student crowd density for this zone (densest in Zones 2 & 4).
@@ -220,6 +235,90 @@ abstract final class ZoneDefs {
     borderColor: Color(0xFFFEF08A),
   );
 
+  static const EnvironmentPropDef _decoFaculty = EnvironmentPropDef(
+    id: 'deco_faculty_01',
+    assetKey: 'deco_faculty_01',
+    label: 'Fakülte',
+    width: 144.0,
+    height: 224.0,
+    spriteWidth: 168.0,
+    spriteHeight: 248.0,
+    placeholderColor: Color(0xFF64748B),
+    borderColor: Color(0xFFF1F5F9),
+  );
+
+  static const EnvironmentPropDef _decoPergola = EnvironmentPropDef(
+    id: 'deco_pergola_01',
+    assetKey: 'deco_pergola_01',
+    label: 'Pergola',
+    width: 112.0,
+    height: 152.0,
+    spriteWidth: 132.0,
+    spriteHeight: 162.0,
+    placeholderColor: Color(0xFF78350F),
+    borderColor: Color(0xFFFCD34D),
+  );
+
+  static const EnvironmentPropDef _decoStoneWall = EnvironmentPropDef(
+    id: 'deco_stone_wall_01',
+    assetKey: 'deco_stone_wall_01',
+    label: 'Taş Duvar',
+    width: 120.0,
+    height: 186.0,
+    spriteWidth: 136.0,
+    spriteHeight: 206.0,
+    placeholderColor: Color(0xFF9A8B7A),
+    borderColor: Color(0xFFF5F0E6),
+  );
+
+  static const EnvironmentPropDef _decoColumn = EnvironmentPropDef(
+    id: 'deco_column_01',
+    assetKey: 'deco_column_01',
+    label: 'Sütun',
+    width: 62.0,
+    height: 192.0,
+    spriteWidth: 84.0,
+    spriteHeight: 214.0,
+    placeholderColor: Color(0xFFA89984),
+    borderColor: Color(0xFFFDF6E3),
+  );
+
+  static const EnvironmentPropDef _decoLibraryFacade = EnvironmentPropDef(
+    id: 'deco_library_facade_01',
+    assetKey: 'deco_library_facade_01',
+    label: 'Kütüphane',
+    width: 132.0,
+    height: 204.0,
+    spriteWidth: 150.0,
+    spriteHeight: 224.0,
+    placeholderColor: Color(0xFF4338CA),
+    borderColor: Color(0xFFC7D2FE),
+  );
+
+  static const EnvironmentPropDef _crowdSit01 = EnvironmentPropDef(
+    id: 'crowd_sit_01_prop',
+    assetKey: 'crowd_sit_01',
+    label: '',
+    width: 58.0,
+    height: 76.0,
+    spriteWidth: 64.0,
+    spriteHeight: 92.0,
+    placeholderColor: Color(0xFF2563EB),
+    borderColor: Color(0xFFE2E8F0),
+  );
+
+  static const EnvironmentPropDef _crowdSit02 = EnvironmentPropDef(
+    id: 'crowd_sit_02_prop',
+    assetKey: 'crowd_sit_02',
+    label: '',
+    width: 58.0,
+    height: 76.0,
+    spriteWidth: 64.0,
+    spriteHeight: 92.0,
+    placeholderColor: Color(0xFF16A34A),
+    borderColor: Color(0xFFE2E8F0),
+  );
+
   static const ZoneDef campusRoadMetro = ZoneDef(
     id: ZoneId.campusRoadMetro,
     name: 'Kampüs Yolu & Metro',
@@ -275,8 +374,21 @@ abstract final class ZoneDefs {
         borderColor: Color(0xFFCBD5E1),
       ),
       _decoStreetlamp,
+      _decoBench,
+    ],
+    midProps: [
       _decoTree01,
       _decoTree02,
+      _decoTree03,
+      _decoTree04,
+      _crowdSit01,
+      _crowdSit02,
+    ],
+    outerProps: [
+      _decoFaculty,
+      _decoTree01,
+      _decoTree02,
+      _decoStoneWall,
     ],
     transitionGate: EnvironmentPropDef(
       id: 'gate_metro_exit',
@@ -359,6 +471,22 @@ abstract final class ZoneDefs {
       ),
       _decoBench,
     ],
+    midProps: [
+      _decoTree01,
+      _decoTree02,
+      _decoTree03,
+      _decoTree04,
+      _decoPergola,
+      _crowdSit01,
+      _crowdSit02,
+    ],
+    outerProps: [
+      _decoFaculty,
+      _decoTree01,
+      _decoTree02,
+      _decoTree03,
+      _decoPergola,
+    ],
     transitionGate: EnvironmentPropDef(
       id: 'gate_orta_bahce',
       assetKey: 'deco_pergola_01',
@@ -426,6 +554,20 @@ abstract final class ZoneDefs {
       ),
       _decoLampWarm,
     ],
+    midProps: [
+      _decoColumn,
+      _decoTree01,
+      _decoTree04,
+      _crowdSit01,
+      _crowdSit02,
+    ],
+    outerProps: [
+      _decoStoneWall,
+      _decoColumn,
+      _decoStoneWall,
+      _decoFaculty,
+    ],
+    outerPropSpacingZ: GameConstants.sidePropTasBinaOuterSpacingZ,
     transitionGate: EnvironmentPropDef(
       id: 'gate_stone_arch',
       assetKey: 'env_stone_arch',
@@ -486,6 +628,18 @@ abstract final class ZoneDefs {
       _decoBench,
       _decoLampWarm,
     ],
+    midProps: [
+      _decoColumn,
+      _decoBench,
+      _crowdSit01,
+      _crowdSit02,
+    ],
+    outerProps: [
+      _decoLibraryFacade,
+      _decoLibraryFacade,
+      _decoColumn,
+    ],
+    outerPropSpacingZ: GameConstants.sidePropLibraryOuterSpacingZ,
     transitionGate: EnvironmentPropDef(
       id: 'gate_library',
       assetKey: 'deco_library_facade_01',

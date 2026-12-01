@@ -97,12 +97,45 @@ abstract final class GameConstants {
   static const double maxVehicleEffectiveSpeed = 86.0;
   static const double vehicleExtraRowSpacingZ = 10.0;
 
-  // Side environment decoration props (Stage 2 denser lush roadside, non-collidable)
+  // Side environment decoration props (3-layer roadside depth, non-collidable)
   static const double sidePropLeftLane = -2.45;
   static const double sidePropRightLane = 2.45;
-  static const double sidePropSpacingZ = 10.5;
+  static const double sidePropInnerLaneMin = 2.25;
+  static const double sidePropInnerLaneMax = 2.60;
+  static const double sidePropSpacingZ = 7.5;
+
+  static const double sidePropMidLaneMin = 3.50;
+  static const double sidePropMidLaneMax = 4.30;
+  static const double sidePropMidSpacingZ = 10.0;
+
+  static const double sidePropOuterLaneMin = 5.20;
+  static const double sidePropOuterLaneMax = 6.20;
+  static const double sidePropOuterSpacingZ = 15.5;
+  static const double sidePropTasBinaOuterSpacingZ = 6.5;
+  static const double sidePropLibraryOuterSpacingZ = 8.0;
+
+  // Wide-viewport automatic extra outer prop bands (desktop/web landscape)
+  static const double wideViewportExtraLayer1ThresholdLanes = 6.0;
+  static const double wideViewportExtraLayer2ThresholdLanes = 9.0;
+  static const double sidePropWideBand1Lane = 5.5;
+  static const double sidePropWideBand2Lane = 7.2;
+
   static const double sidePropSpawnZ = 150.0;
   static const double sidePropDespawnZ = -10.0;
+
+  // Outer ground depth bands & grass border constants (Faz A)
+  static const double outerGrassBorderWidthLanes = 0.24;
+  static const double outerGroundExtentLanes = 16.0;
+
+  // Game feel & UI polish constants (Faz A)
+  static const double hitShakeDuration = 0.34;
+  static const double hitShakeIntensity = 12.0;
+  static const double shieldBreakShakeDuration = 0.24;
+  static const double shieldBreakShakeIntensity = 8.5;
+  static const double missionToastDuration = 2.2;
+  static const double resumeCountdownDuration = 1.5;
+  static const double resumeCountdownStepDuration = 0.5;
+  static const String missionCompletedToastTitle = 'Görev Tamamlandı! ✓';
 
   // Depth fog, spawn fade-in, sidewalk & parallax constants (Stage 2)
   static const double fogStartZ = 42.0;

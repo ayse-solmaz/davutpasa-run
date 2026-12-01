@@ -41,6 +41,7 @@ class MissionSystem {
   final math.Random _random;
   final List<MissionDef> _pool;
   final List<MissionProgress> _activeMissions = [];
+  final List<String> _recentlyCompletedTitles = [];
 
   int _permanentMultiplier;
   int _multiplierGainedThisRun = 0;
@@ -49,6 +50,16 @@ class MissionSystem {
       List.unmodifiable(_activeMissions);
   int get permanentMultiplier => _permanentMultiplier;
   int get multiplierGainedThisRun => _multiplierGainedThisRun;
+
+  /// Returns and clears titles of missions completed since the last call.
+  List<String> consumeCompletedTitles() {
+    if (_recentlyCompletedTitles.isEmpty) {
+      return const [];
+    }
+    final drained = List<String>.of(_recentlyCompletedTitles);
+    _recentlyCompletedTitles.clear();
+    return drained;
+  }
 
   /// Resets single-run mission counters while preserving cumulative mission progress.
   void onRunStart() {
@@ -108,6 +119,9 @@ class MissionSystem {
       }
       mission.progress =
           (mission.progress + amount).clamp(0, mission.def.target);
+      if (mission.isCompleted) {
+        _recentlyCompletedTitles.add(mission.def.title);
+      }
       changed = true;
     }
 

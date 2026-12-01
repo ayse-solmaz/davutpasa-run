@@ -42,6 +42,10 @@ class GameState extends ChangeNotifier {
   double _startMissionsRemaining = GameConstants.startMissionPanelDuration;
   List<MissionProgress> _activeMissions = const [];
 
+  String? _missionToastSubtitle;
+  double _missionToastRemaining = 0.0;
+  double _resumeCountdownRemaining = 0.0;
+
   String _currentZoneName = ZoneDefs.orderedZones.first.name;
   String _currentZoneSubtitle = ZoneDefs.orderedZones.first.subtitle;
   Color _currentZoneAccent = ZoneDefs.orderedZones.first.palette.accent;
@@ -84,6 +88,15 @@ class GameState extends ChangeNotifier {
 
   bool get showStartMissions => _startMissionsRemaining > 0.0 && isPlaying;
   List<MissionProgress> get activeMissions => _activeMissions;
+
+  bool get isMissionToastVisible => _missionToastRemaining > 0.0 && isPlaying;
+  String get missionToastSubtitle => _missionToastSubtitle ?? '';
+
+  bool get isResumingCountdown => _resumeCountdownRemaining > 0.0 && isPlaying;
+  int get resumeCountdownStep => (_resumeCountdownRemaining /
+          GameConstants.resumeCountdownStepDuration)
+      .ceil()
+      .clamp(1, 3);
 
   String get currentZoneName => _currentZoneName;
   String get currentZoneSubtitle => _currentZoneSubtitle;
@@ -213,6 +226,44 @@ class GameState extends ChangeNotifier {
         GameConstants.startMissionPanelDuration,
       );
     }
+    if (_missionToastRemaining > 0.0) {
+      _missionToastRemaining = (_missionToastRemaining - dt).clamp(
+        0.0,
+        GameConstants.missionToastDuration,
+      );
+      if (_missionToastRemaining <= 0.0) {
+        _missionToastSubtitle = null;
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Displays a temporary top toast when a mission completes mid-run.
+  void showMissionToast(String missionTitle) {
+    _missionToastSubtitle = missionTitle;
+    _missionToastRemaining = GameConstants.missionToastDuration;
+    notifyListeners();
+  }
+
+  /// Transitions from paused back to playing with a quick 3-2-1 countdown.
+  void startResumeCountdown() {
+    if (!isPaused) {
+      return;
+    }
+    _phase = GamePhase.playing;
+    _resumeCountdownRemaining = GameConstants.resumeCountdownDuration;
+    notifyListeners();
+  }
+
+  /// Advances the 3-2-1 resume countdown timer.
+  void tickResumeCountdown(double dt) {
+    if (_resumeCountdownRemaining <= 0.0) {
+      return;
+    }
+    _resumeCountdownRemaining = (_resumeCountdownRemaining - dt).clamp(
+      0.0,
+      GameConstants.resumeCountdownDuration,
+    );
     notifyListeners();
   }
 
@@ -221,6 +272,9 @@ class GameState extends ChangeNotifier {
     _phase = GamePhase.menu;
     _bannerOpacity = 0.0;
     _startMissionsRemaining = 0.0;
+    _missionToastRemaining = 0.0;
+    _missionToastSubtitle = null;
+    _resumeCountdownRemaining = 0.0;
     notifyListeners();
   }
 
@@ -251,6 +305,9 @@ class GameState extends ChangeNotifier {
     _lastHitObstacleLabel = hitObstacleLabel;
     _bannerOpacity = 0.0;
     _startMissionsRemaining = 0.0;
+    _missionToastRemaining = 0.0;
+    _missionToastSubtitle = null;
+    _resumeCountdownRemaining = 0.0;
     if (score > _highScore) {
       _highScore = score;
     }
@@ -280,6 +337,9 @@ class GameState extends ChangeNotifier {
     _coffeeProgress = 0.0;
     _coffeeRemaining = 0.0;
     _startMissionsRemaining = GameConstants.startMissionPanelDuration;
+    _missionToastRemaining = 0.0;
+    _missionToastSubtitle = null;
+    _resumeCountdownRemaining = 0.0;
     _activeMissions = List<MissionProgress>.of(missions);
 
     final startZone = ZoneDefs.orderedZones.first;

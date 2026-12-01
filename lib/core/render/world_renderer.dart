@@ -35,6 +35,50 @@ class WorldRenderer {
   double _groundScrollOffset = 0.0;
   double _groundTileScrollOffset = 0.0;
 
+  double _shakeRemaining = 0.0;
+  double _shakeDuration = 0.0;
+  double _shakeIntensity = 0.0;
+  double _shakePhase = 0.0;
+
+  double _speedLineAlpha = 0.0;
+  double _speedLineClock = 0.0;
+
+  /// Triggers a short damped camera shake (e.g. crash or BinBin shield shatter).
+  void triggerScreenShake({
+    required double intensity,
+    required double duration,
+  }) {
+    if (duration <= 0.0 || intensity <= 0.0) {
+      return;
+    }
+    _shakeIntensity = math.max(_shakeIntensity, intensity);
+    _shakeDuration = math.max(_shakeDuration, duration);
+    _shakeRemaining = math.max(_shakeRemaining, duration);
+  }
+
+  /// Advances screen-shake decay and 21co speed-line animation timers.
+  void updateEffects(double dt, {required bool isCoffeeActive}) {
+    if (_shakeRemaining > 0.0) {
+      _shakeRemaining = math.max(0.0, _shakeRemaining - dt);
+      _shakePhase += dt * 62.0;
+      if (_shakeRemaining <= 0.0) {
+        _shakeIntensity = 0.0;
+        _shakeDuration = 0.0;
+      }
+    }
+
+    final targetAlpha = isCoffeeActive ? 1.0 : 0.0;
+    final fadeRate = isCoffeeActive ? 5.0 : 3.5;
+    if (_speedLineAlpha < targetAlpha) {
+      _speedLineAlpha = math.min(targetAlpha, _speedLineAlpha + dt * fadeRate);
+    } else if (_speedLineAlpha > targetAlpha) {
+      _speedLineAlpha = math.max(targetAlpha, _speedLineAlpha - dt * fadeRate);
+    }
+    if (_speedLineAlpha > 0.01) {
+      _speedLineClock += dt;
+    }
+  }
+
   /// Scrolls lane stripes and ground tiles by the distance travelled this frame.
   void advanceScroll(double deltaDistance) {
     _groundScrollOffset = (_groundScrollOffset + deltaDistance) %
@@ -46,6 +90,11 @@ class WorldRenderer {
   void resetScroll() {
     _groundScrollOffset = 0.0;
     _groundTileScrollOffset = 0.0;
+    _shakeRemaining = 0.0;
+    _shakeDuration = 0.0;
+    _shakeIntensity = 0.0;
+    _speedLineAlpha = 0.0;
+    _speedLineClock = 0.0;
   }
 
   void render(
@@ -57,6 +106,16 @@ class WorldRenderer {
     required AmbientCrowdSystem ambientCrowd,
     required ParticleSystem particles,
   }) {
+    final isShaking = _shakeRemaining > 0.0 && _shakeDuration > 0.0;
+    if (isShaking) {
+      final decay = (_shakeRemaining / _shakeDuration).clamp(0.0, 1.0);
+      final amp = _shakeIntensity * decay * decay;
+      final dx = math.sin(_shakePhase * 1.37) * amp;
+      final dy = math.cos(_shakePhase * 1.91) * amp * 0.65;
+      canvas.save();
+      canvas.translate(dx, dy);
+    }
+
     _renderBackdropAndRoad(canvas);
     _renderDepthSortedEntities(
       canvas,
@@ -68,6 +127,13 @@ class WorldRenderer {
     );
     particles.render(canvas, projector);
     _renderColorGradeOverlay(canvas);
+    if (_speedLineAlpha > 0.01) {
+      _renderSpeedLines(canvas);
+    }
+
+    if (isShaking) {
+      canvas.restore();
+    }
   }
 
   double _smoothstep(double edge0, double edge1, double x) {
@@ -151,9 +217,25 @@ class WorldRenderer {
       transitionT: transitionT,
     );
 
-    // 3. Campus outer ground below the horizon.
+    // 3. Campus outer ground below the horizon: vertical depth gradient
+    //    (fog-tinted near horizon -> richer darker tone near player) plus
+    //    scrolling perspective grass/stone bands and outer grass borders.
     final groundRect = Rect.fromLTWH(0, horizonY, width, height - horizonY);
-    canvas.drawRect(groundRect, Paint()..color = palette.ground);
+    final groundFarColor =
+        Color.lerp(palette.ground, palette.fogColor, 0.42) ?? palette.ground;
+    final groundNearColor =
+        Color.lerp(palette.ground, const Color(0xFF000000), 0.24) ??
+            palette.ground;
+    canvas.drawRect(
+      groundRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [groundFarColor, palette.ground, groundNearColor],
+          stops: const [0.0, 0.45, 1.0],
+        ).createShader(groundRect),
+    );
 
     const nearZ = GameConstants.despawnZ * 0.5;
     const farZ = GameConstants.roadHorizonZ;
@@ -162,6 +244,37 @@ class WorldRenderer {
     const roadEdge = GameConstants.roadHalfWidthLanes;
     const curbOuter = roadEdge + GameConstants.curbWidthLanes;
     const sidewalkOuter = curbOuter + GameConstants.sidewalkWidthLanes;
+    const grassBorderOuter =
+        sidewalkOuter + GameConstants.outerGrassBorderWidthLanes;
+
+    // Perspective scrolling outer ground bands synced with road tile scroll.
+    _renderOuterGroundBands(
+      canvas: canvas,
+      sidewalkOuter: sidewalkOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+      palette: palette,
+    );
+
+    // Grass verge / border strip right outside both sidewalks.
+    final vergeColor =
+        Color.lerp(palette.ground, palette.curb, 0.22) ?? palette.ground;
+    _drawProjectedQuad(
+      canvas: canvas,
+      leftLane: -grassBorderOuter,
+      rightLane: -sidewalkOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+      color: vergeColor,
+    );
+    _drawProjectedQuad(
+      canvas: canvas,
+      leftLane: sidewalkOuter,
+      rightLane: grassBorderOuter,
+      nearZ: nearZ,
+      farZ: farZ,
+      color: vergeColor,
+    );
 
     _drawProjectedQuad(
       canvas: canvas,
@@ -493,6 +606,100 @@ class WorldRenderer {
       ..close();
 
     canvas.drawPath(path, Paint()..color = color);
+  }
+
+  /// Renders subtle alternating perspective bands on the outer campus ground
+  /// synced with [_groundTileScrollOffset] for speed sensation and texture.
+  void _renderOuterGroundBands({
+    required Canvas canvas,
+    required double sidewalkOuter,
+    required double nearZ,
+    required double farZ,
+    required ZonePalette palette,
+  }) {
+    final outerLimit = math.max(
+      GameConstants.outerGroundExtentLanes,
+      projector.viewportWidthInLanes * 1.4,
+    );
+    final bandLight = (Color.lerp(palette.ground, const Color(0xFFFFFFFF), 0.08) ??
+            palette.ground)
+        .withValues(alpha: 0.32);
+    final bandDark = (Color.lerp(palette.ground, const Color(0xFF000000), 0.12) ??
+            palette.ground)
+        .withValues(alpha: 0.26);
+
+    var bandIndex = 0;
+    for (var baseZ = farZ + GameConstants.groundTileDepthZ;
+        baseZ > nearZ;
+        baseZ -= GameConstants.groundTileDepthZ) {
+      final stripFarZ = baseZ - _groundTileScrollOffset;
+      final stripNearZ = stripFarZ - GameConstants.groundTileDepthZ;
+      bandIndex++;
+      if (stripFarZ <= nearZ || stripNearZ >= farZ) {
+        continue;
+      }
+      final clampedNear = stripNearZ < nearZ ? nearZ : stripNearZ;
+      final clampedFar = stripFarZ > farZ ? farZ : stripFarZ;
+      final color = bandIndex.isEven ? bandLight : bandDark;
+
+      _drawProjectedQuad(
+        canvas: canvas,
+        leftLane: -outerLimit,
+        rightLane: -sidewalkOuter,
+        nearZ: clampedNear,
+        farZ: clampedFar,
+        color: color,
+      );
+      _drawProjectedQuad(
+        canvas: canvas,
+        leftLane: sidewalkOuter,
+        rightLane: outerLimit,
+        nearZ: clampedNear,
+        farZ: clampedFar,
+        color: color,
+      );
+    }
+  }
+
+  /// Renders animated anime-style edge speed lines while 21co Coffee is active.
+  void _renderSpeedLines(Canvas canvas) {
+    final width = projector.viewportWidth;
+    final height = projector.viewportHeight;
+    final edgeBandW = (width * 0.14).clamp(28.0, 140.0);
+    const lineCountPerSide = 8;
+
+    for (var side = 0; side < 2; side++) {
+      final isLeft = side == 0;
+      for (var i = 0; i < lineCountPerSide; i++) {
+        final seed = i * 1.73 + side * 3.1;
+        final phase = (_speedLineClock * (3.6 + (i % 3) * 0.9) + seed) % 1.0;
+        final y = height * (0.12 + ((i + 0.5) / lineCountPerSide) * 0.78);
+        final lineLen = (26.0 + (i % 3) * 18.0) * (0.7 + phase * 0.6);
+        final xStart = isLeft
+            ? edgeBandW * (1.0 - phase)
+            : width - edgeBandW * (1.0 - phase);
+        final xEnd = isLeft ? xStart - lineLen : xStart + lineLen;
+        final yTilt = (y - projector.horizonY) * 0.08 * (lineLen / 60.0);
+        final alpha = ((1.0 - (phase - 0.5).abs() * 1.8).clamp(0.0, 1.0)) *
+            0.55 *
+            _speedLineAlpha;
+        if (alpha <= 0.02) {
+          continue;
+        }
+        final paint = Paint()
+          ..color = (i.isEven
+                  ? const Color(0xFFFEF08A)
+                  : const Color(0xFFFFFFFF))
+              .withValues(alpha: alpha)
+          ..strokeWidth = (1.6 + (i % 2) * 1.2)
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(
+          Offset(xStart, y),
+          Offset(xEnd, y + yTilt),
+          paint,
+        );
+      }
+    }
   }
 
   void _renderDepthSortedEntities(

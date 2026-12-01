@@ -49,6 +49,10 @@ class PerspectiveProjector {
   double get laneSpacing => _laneSpacing;
   double get centerX => viewportWidth * 0.5;
 
+  /// How many logical lane widths fit across the current viewport width.
+  double get viewportWidthInLanes =>
+      _laneSpacing > 0.0 ? viewportWidth / _laneSpacing : 4.0;
+
   /// Updates viewport-dependent projection metrics on resize.
   void updateViewport(Size size) {
     if (size.width <= 0 || size.height <= 0) {

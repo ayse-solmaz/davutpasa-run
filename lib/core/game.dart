@@ -110,6 +110,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
     projector.updateViewport(Size(size.x, size.y));
+    _sideProps.setViewportWidthInLanes(
+      projector.viewportWidthInLanes,
+      zone: _zoneManager.currentZone,
+    );
   }
 
   @override
@@ -123,7 +127,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       character: gameState.selectedCharacter,
     );
     unawaited(_audio.initialize());
-    _sideProps.seed(_zoneManager.currentZone);
+    _sideProps.seed(
+      _zoneManager.currentZone,
+      viewportWidthInLanes: projector.viewportWidthInLanes,
+    );
     _ambientCrowd.seedInitial(_zoneManager.currentZone);
 
     // Launch directly into the Main Menu unless a run was already started.
@@ -169,11 +176,22 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
     if (gameState.isGameOver) {
       _player.updateHitAnimation(clampedDt);
+      _renderer.updateEffects(clampedDt, isCoffeeActive: false);
+      _particles.update(clampedDt);
+      return;
+    }
+
+    if (gameState.isResumingCountdown) {
+      gameState.tickResumeCountdown(clampedDt);
       return;
     }
 
     _powerUps.update(clampedDt);
     _player.setBinbinActive(_powerUps.isBinbinActive);
+    _renderer.updateEffects(
+      clampedDt,
+      isCoffeeActive: _powerUps.isCoffeeActive,
+    );
 
     final baseWorldSpeed = _difficultyCurve.speedForDistance(
       gameState.distance,
@@ -191,6 +209,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       _sideProps.addTransitionGate(activeZone, z: GameConstants.spawnZ);
       unawaited(_audio.play(SfxType.zone));
       final leveledUp = _missions.recordZoneReached(activeZone.id);
+      _flushMissionToasts();
       if (leveledUp) {
         _progression.persist();
       }
@@ -317,24 +336,57 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
         _powerUps.activateCoffee();
         _missions.recordCoffeeCollected();
     }
+    _flushMissionToasts();
     _progression.syncToState();
     _progression.persist();
   }
 
   void _handleObstacleJumpOver(ObstacleEntity obstacle) {
     _missions.recordObstacleJumpedOver();
+    _flushMissionToasts();
     _progression.syncToState();
     _progression.persist();
   }
 
+  void _flushMissionToasts() {
+    final completed = _missions.consumeCompletedTitles();
+    if (completed.isNotEmpty) {
+      gameState.showMissionToast(completed.last);
+    }
+  }
+
   void _handleShieldAbsorb(ObstacleEntity obstacle) {
     unawaited(_audio.play(SfxType.binbinBreak));
+    _renderer.triggerScreenShake(
+      intensity: GameConstants.shieldBreakShakeIntensity,
+      duration: GameConstants.shieldBreakShakeDuration,
+    );
+    _particles.emitImpactSparks(
+      lane: _player.lane,
+      z: _player.z,
+      jumpHeight: _player.jumpHeight,
+      primaryColor: const Color(0xFF10B981),
+      secondaryColor: const Color(0xFFA7F3D0),
+      count: 18,
+    );
     _player.setBinbinActive(false);
     _progression.syncToState();
   }
 
   void _handleFatalCollision(ObstacleEntity obstacle) {
     unawaited(_audio.play(SfxType.hit));
+    _renderer.triggerScreenShake(
+      intensity: GameConstants.hitShakeIntensity,
+      duration: GameConstants.hitShakeDuration,
+    );
+    _particles.emitImpactSparks(
+      lane: _player.lane,
+      z: _player.z,
+      jumpHeight: _player.jumpHeight,
+      primaryColor: const Color(0xFFEF4444),
+      secondaryColor: const Color(0xFFFDE047),
+      count: 20,
+    );
     _player.triggerHit();
     gameState.triggerGameOver(hitObstacleLabel: obstacle.def.label);
     _progression.syncToState();
@@ -405,7 +457,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _zoneManager.reset();
     _powerUps.resetRunTimers();
     _lastRecordedZoneId = _zoneManager.currentZone.id;
-    _sideProps.seed(_zoneManager.currentZone);
+    _sideProps.seed(
+      _zoneManager.currentZone,
+      viewportWidthInLanes: projector.viewportWidthInLanes,
+    );
     _ambientCrowd.seedInitial(_zoneManager.currentZone);
   }
 
@@ -425,13 +480,14 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
   /// Activates a BinBin scooter from inventory (double-tap / Space / E / HUD button).
   void activateBinbin() {
-    if (!gameState.isPlaying) {
+    if (!gameState.isPlaying || gameState.isResumingCountdown) {
       return;
     }
     if (_powerUps.activateBinbin()) {
       unawaited(_audio.play(SfxType.binbinOn));
       _player.setBinbinActive(true);
       _missions.recordBinbinUsed();
+      _flushMissionToasts();
       _progression.syncToState();
       _progression.persist();
     }
@@ -451,14 +507,14 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
   }
 
-  /// Resumes a paused run and closes the pause menu overlay.
+  /// Resumes a paused run with a quick 3-2-1 countdown and closes the pause overlay.
   void resumeGame() {
     if (!gameState.isPaused) {
       return;
     }
     unawaited(_audio.play(SfxType.uiClick));
     overlays.remove(pauseMenuOverlayId);
-    gameState.resume();
+    gameState.startResumeCountdown();
   }
 
   /// Restarts directly into a fresh run (used by Tekrar Oyna and Play).
@@ -493,19 +549,19 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   // --- Player action entry points (shared by keyboard and swipe controls) ---
 
   void moveLeft() {
-    if (gameState.isPlaying) {
+    if (gameState.isPlaying && !gameState.isResumingCountdown) {
       _player.moveLeft();
     }
   }
 
   void moveRight() {
-    if (gameState.isPlaying) {
+    if (gameState.isPlaying && !gameState.isResumingCountdown) {
       _player.moveRight();
     }
   }
 
   void jump() {
-    if (gameState.isPlaying) {
+    if (gameState.isPlaying && !gameState.isResumingCountdown) {
       final wasGrounded = _player.isGrounded;
       _player.jump();
       if (wasGrounded) {
@@ -515,7 +571,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   }
 
   void slide() {
-    if (gameState.isPlaying) {
+    if (gameState.isPlaying && !gameState.isResumingCountdown) {
       _player.slide();
       unawaited(_audio.play(SfxType.slide));
     }
