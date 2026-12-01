@@ -287,7 +287,6 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _renderer.render(
       canvas,
       player: _player,
-      distance: gameState.distance,
       sideProps: _sideProps.props,
       collectibles: _collectibles,
       obstacles: _obstacles,

@@ -113,7 +113,6 @@ abstract final class GameConstants {
   static const double sidewalkWidthLanes = 1.15;
   static const double curbWidthLanes = 0.10;
   static const double skylineHeightRatio = 0.14;
-  static const double skylineParallaxFactor = 0.08;
 
   // Ambient sidewalk student crowd constants (Stage 3, pooled & non-collidable)
   static const double ambientCrowdDensity = 1.0;

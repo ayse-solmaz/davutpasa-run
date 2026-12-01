@@ -51,14 +51,13 @@ class WorldRenderer {
   void render(
     Canvas canvas, {
     required PlayerEntity player,
-    required double distance,
     required List<EnvironmentPropEntity> sideProps,
     required List<CollectibleEntity> collectibles,
     required List<ObstacleEntity> obstacles,
     required AmbientCrowdSystem ambientCrowd,
     required ParticleSystem particles,
   }) {
-    _renderBackdropAndRoad(canvas, playerLane: player.lane, distance: distance);
+    _renderBackdropAndRoad(canvas);
     _renderDepthSortedEntities(
       canvas,
       player: player,
@@ -104,11 +103,7 @@ class WorldRenderer {
     );
   }
 
-  void _renderBackdropAndRoad(
-    Canvas canvas, {
-    required double playerLane,
-    required double distance,
-  }) {
+  void _renderBackdropAndRoad(Canvas canvas) {
     final width = projector.viewportWidth;
     final height = projector.viewportHeight;
     final horizonY = projector.horizonY;
@@ -154,8 +149,6 @@ class WorldRenderer {
       horizonY: horizonY,
       palette: palette,
       transitionT: transitionT,
-      playerLane: playerLane,
-      distance: distance,
     );
 
     // 3. Campus outer ground below the horizon.
@@ -298,12 +291,11 @@ class WorldRenderer {
     required double horizonY,
     required ZonePalette palette,
     required double transitionT,
-    required double playerLane,
-    required double distance,
   }) {
+    // The camera never moves sideways, so the horizon stays put: it must not
+    // follow the player's lane or drift with distance (landmarks such as the
+    // campus gate stay centred).
     final skylineH = projector.viewportHeight * GameConstants.skylineHeightRatio;
-    final parallaxShift =
-        (-playerLane * 18.0 - distance * GameConstants.skylineParallaxFactor);
 
     final currSkyline =
         assets.getSprite(zoneManager.currentZone.skylineAssetKey);
@@ -318,13 +310,17 @@ class WorldRenderer {
       final tileW = math.max(width, skylineH * aspect);
       final tileH = tileW / aspect;
       final topY = horizonY - tileH;
-      final offset = ((parallaxShift % tileW) + tileW) % tileW;
+      // One tile centred on screen, repeated outwards to fill the width.
+      var firstX = (width - tileW) * 0.5;
+      while (firstX > 0.0) {
+        firstX -= tileW;
+      }
 
       void drawTiled(Sprite sprite, double alpha) {
         final paint = alpha < 0.99
             ? (Paint()..color = Color.fromRGBO(255, 255, 255, alpha))
             : null;
-        for (var x = -offset; x < width; x += tileW) {
+        for (var x = firstX; x < width; x += tileW) {
           sprite.render(
             canvas,
             position: Vector2(x, topY),
@@ -349,12 +345,11 @@ class WorldRenderer {
     final silhouettePaint = Paint()
       ..color = silhouetteColor.withValues(alpha: 0.65);
     const segmentW = 64.0;
-    final shift = ((parallaxShift % (segmentW * 6)) + segmentW * 6) % (segmentW * 6);
     const heights = [0.42, 0.72, 0.55, 0.88, 0.48, 0.64];
     for (var i = -2; i < (width / segmentW).ceil() + 3; i++) {
       final idx = ((i % heights.length) + heights.length) % heights.length;
       final h = skylineH * heights[idx];
-      final x = i * segmentW - (shift % segmentW);
+      final x = i * segmentW;
       canvas.drawRect(
         Rect.fromLTWH(x, horizonY - h, segmentW - 4.0, h + 2.0),
         silhouettePaint,
