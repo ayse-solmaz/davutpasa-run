@@ -3294,6 +3294,28 @@
       "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false
+    },
+    {
+      "key": "env_overhead_beam_01",
+      "path": "assets/images/environment/env_overhead_beam_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "visible_w": 246,
+      "visible_h": 121,
+      "hazard_class": "HIGH_DUCK",
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "front",
+      "source": "original (Blender)",
+      "placeholder": false
     }
   ]
 }

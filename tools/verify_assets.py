@@ -115,16 +115,22 @@ def main() -> int:
                 if cat in ("characters", "vehicles", "environment") and not item["key"].endswith("_portrait"):
                     bbox = im.getbbox()
                     bottom_gap = (im.height - bbox[3]) if bbox else im.height
-                    if bottom_gap > 2:
+                    if item.get("hazard_class") == "HIGH_DUCK":
+                        top_gap = bbox[1] if bbox else im.height
+                        if top_gap > 4:
+                            errors.append(f"HIGH_DUCK_TOP_GAP_TOO_LARGE ({top_gap}px > 4px): {rel}")
+                        if bottom_gap < 80:
+                            errors.append(f"HIGH_DUCK_BOTTOM_CLEARANCE_TOO_SMALL ({bottom_gap}px < 80px): {rel}")
+                    elif bottom_gap > 2:
                         errors.append(f"BOTTOM_GAP_TOO_LARGE ({bottom_gap}px > 2px): {rel}")
 
-                # Görsel kontrat (HIGH_BLOCK >= 1.5H, LOW_JUMP in 0.25H..0.45H) + visible_w/h kontrolü
+                # Görsel kontrat (HIGH_BLOCK >= 1.5H, LOW_JUMP in 0.25H..0.45H, HIGH_DUCK) + visible_w/h kontrolü
                 if cat == "environment":
                     bbox = im.getbbox()
                     vis_w = (bbox[2] - bbox[0]) if bbox else 0
                     vis_h = (bbox[3] - bbox[1]) if bbox else 0
                     hclass = item.get("hazard_class")
-                    if hclass not in ("HIGH_BLOCK", "LOW_JUMP", "DECOR"):
+                    if hclass not in ("HIGH_BLOCK", "LOW_JUMP", "HIGH_DUCK", "DECOR"):
                         errors.append(f"MISSING_HAZARD_CLASS: {rel}")
                     if item.get("visible_w") != vis_w or item.get("visible_h") != vis_h:
                         errors.append(
