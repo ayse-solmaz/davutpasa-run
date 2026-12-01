@@ -34,23 +34,27 @@ Yalnızca debug derlemelerinde: `1` `2` `3` karakter değiştir, `C` karakter se
 ```
 lib/
 ├─ main.dart                  Uygulama girişi, GameWidget ve overlay kayıtları
+├─ ui/                        Flutter overlay'leri: menü, karakter seçimi, HUD (ui/hud/), duraklat, oyun sonu
 ├─ core/
 │  ├─ game.dart               Oyun döngüsü; sistemleri koordine eder, oyun komutlarını sunar
 │  ├─ game_state.dart         UI'nin izlediği anlık durum (ChangeNotifier) — diske yazmaz
+│  ├─ progression_service.dart  Sistemler ↔ GameState ↔ SaveSystem köprüsü (tek geçiş noktası)
 │  ├─ render/world_renderer.dart  Gökyüzü, yol, sis, derinliğe göre sıralı çizim
 │  ├─ input/game_input.dart       Klavye ve swipe → oyun komutları
 │  └─ debug/game_debug.dart       Debug kısayolları (game.dart'ın `part`'ı)
-├─ shared/                    Her katmanın kullandığı temel parçalar (başka klasöre bağlı değil)
-│  ├─ constants.dart          Ayar sabitleri ve UI metinleri
-│  └─ perspective_projector.dart  (şerit, z) → ekran koordinatı
+├─ systems/                   Oyun kuralları: spawner, çarpışma, bölge, zorluk, görev, güçlendirme
+│                             süreleri, parçacık, kalabalık, yol kenarı nesneleri
+├─ entities/                  Çizilen/hareket eden nesneler: oyuncu (+ şerit hareketi), engel,
+│                             toplanabilir, çevre nesnesi
+├─ services/                  Platform G/Ç: asset_registry (manifest + sprite), save_system
+│                             (SharedPreferences), audio_system (flame_audio)
 ├─ data/                      Saf veri: bölgeler, engeller, karakterler, görev havuzu
-├─ entities/                  Oyuncu, engel, toplanabilir, güçlendirme, çevre nesnesi
-├─ systems/                   Spawner, çarpışma, bölge, zorluk, görev, ses, kayıt, parçacık, kalabalık, yol kenarı
-├─ services/
-│  ├─ asset_registry.dart     assets/manifest.json'u okur, sprite/animasyonları önbellekler
-│  └─ progression_service.dart  Sistemler ↔ GameState ↔ SaveSystem köprüsü (tek geçiş noktası)
-└─ ui/                        Flutter overlay'leri: menü, karakter seçimi, HUD (ui/hud/), duraklat, oyun sonu
+└─ shared/                    Sabitler ve perspektif projeksiyonu (hiçbir proje dosyasına bağlı değil)
 ```
+
+Klasörler yukarıdan aşağıya katmandır: bir dosya yalnızca kendi katmanını veya **altındakileri** import edebilir
+(`ui → core → systems → entities → services → data → shared`). Bu kural `test/architecture_test.dart` ile
+denetlenir; ters yönde bir import eklenirse test kırılır.
 
 Diğer klasörler:
 - `assets/`: görseller, sesler ve `manifest.json` (asset anahtarları buradan okunur)

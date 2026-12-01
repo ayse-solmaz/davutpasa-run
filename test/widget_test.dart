@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:davutpasa_run/data/obstacle_defs.dart';
 import 'package:davutpasa_run/data/zone_defs.dart';
+import 'package:davutpasa_run/entities/lane_system.dart';
 import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:davutpasa_run/entities/player.dart';
 import 'package:davutpasa_run/services/asset_registry.dart';
@@ -10,7 +11,6 @@ import 'package:davutpasa_run/shared/constants.dart';
 import 'package:davutpasa_run/shared/perspective_projector.dart';
 import 'package:davutpasa_run/systems/collision_handler.dart';
 import 'package:davutpasa_run/systems/difficulty_curve.dart';
-import 'package:davutpasa_run/systems/lane_system.dart';
 import 'package:davutpasa_run/systems/spawner.dart';
 import 'package:davutpasa_run/systems/zone_manager.dart';
 import 'package:flutter_test/flutter_test.dart';

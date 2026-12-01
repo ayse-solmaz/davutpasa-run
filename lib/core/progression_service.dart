@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import '../core/game_state.dart';
-import '../entities/powerup.dart';
-import '../systems/audio_system.dart';
+import '../services/audio_system.dart';
+import '../services/save_system.dart';
 import '../systems/mission_system.dart';
-import '../systems/save_system.dart';
+import '../systems/power_up_manager.dart';
+import 'game_state.dart';
 
 /// Bridges long-lived progression (missions, multipliers, BinBin inventory,
 /// sound and character settings) between the gameplay systems, the

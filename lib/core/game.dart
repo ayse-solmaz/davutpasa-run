@@ -10,26 +10,26 @@ import '../data/character_defs.dart';
 import '../data/obstacle_defs.dart';
 import '../data/zone_defs.dart';
 import '../entities/collectible.dart';
+import '../entities/lane_system.dart';
 import '../entities/obstacle.dart';
 import '../entities/player.dart';
-import '../entities/powerup.dart';
 import '../services/asset_registry.dart';
-import '../services/progression_service.dart';
+import '../services/audio_system.dart';
+import '../services/save_system.dart';
 import '../shared/constants.dart';
 import '../shared/perspective_projector.dart';
 import '../systems/ambient_crowd_system.dart';
-import '../systems/audio_system.dart';
 import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
-import '../systems/lane_system.dart';
 import '../systems/mission_system.dart';
 import '../systems/particle_system.dart';
-import '../systems/save_system.dart';
+import '../systems/power_up_manager.dart';
 import '../systems/side_prop_system.dart';
 import '../systems/spawner.dart';
 import '../systems/zone_manager.dart';
 import 'game_state.dart';
 import 'input/game_input.dart';
+import 'progression_service.dart';
 import 'render/world_renderer.dart';
 
 part 'debug/game_debug.dart';
@@ -40,8 +40,9 @@ part 'debug/game_debug.dart';
 /// - `render/world_renderer.dart`  draws the world (road, sky, entities, fog)
 /// - `input/game_input.dart`       maps keyboard/swipe to the commands below
 /// - `debug/game_debug.dart`       debug-only shortcuts (part of this library)
-/// - `../systems/*`                spawning, collisions, zones, missions, audio, saving
-/// - `../services/*`               asset loading, save <-> GameState progression
+/// - `progression_service.dart`    save <-> GameState progression bridge
+/// - `../systems/*`                gameplay rules: spawning, collisions, zones, missions, power-ups
+/// - `../services/*`               platform IO: asset loading, saving, audio
 class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   DavutpasaRunGame({
     SaveSystem? saveSystem,

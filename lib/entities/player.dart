@@ -6,7 +6,7 @@ import '../data/character_defs.dart';
 import '../services/asset_registry.dart';
 import '../shared/constants.dart';
 import '../shared/perspective_projector.dart';
-import '../systems/lane_system.dart';
+import 'lane_system.dart';
 
 /// Visual animation state of the player.
 enum PlayerAnimState {

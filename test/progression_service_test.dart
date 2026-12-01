@@ -1,9 +1,9 @@
 import 'package:davutpasa_run/core/game_state.dart';
-import 'package:davutpasa_run/entities/powerup.dart';
-import 'package:davutpasa_run/services/progression_service.dart';
-import 'package:davutpasa_run/systems/audio_system.dart';
+import 'package:davutpasa_run/core/progression_service.dart';
+import 'package:davutpasa_run/services/audio_system.dart';
+import 'package:davutpasa_run/services/save_system.dart';
 import 'package:davutpasa_run/systems/mission_system.dart';
-import 'package:davutpasa_run/systems/save_system.dart';
+import 'package:davutpasa_run/systems/power_up_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
