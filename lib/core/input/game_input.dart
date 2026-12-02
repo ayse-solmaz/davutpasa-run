@@ -5,6 +5,34 @@ import 'package:flutter/widgets.dart';
 import '../../shared/constants.dart';
 import '../game.dart';
 
+/// Player action a swipe stands for.
+enum SwipeAction { left, right, jump, slide }
+
+/// Decides which action a swipe of [delta] (from where the finger landed)
+/// stands for, or null when it is too short or not decided yet.
+///
+/// While the finger is still moving, a direction must dominate the other axis
+/// by [GameConstants.swipeAxisBias]; an unclear diagonal waits for more
+/// movement instead of being dropped. On release ([released]) the dominant
+/// axis wins, so a short diagonal flick is not lost.
+SwipeAction? classifySwipe(Offset delta, {bool released = false}) {
+  final absDx = delta.dx.abs();
+  final absDy = delta.dy.abs();
+  if (absDx < GameConstants.minSwipeDistance &&
+      absDy < GameConstants.minSwipeDistance) {
+    return null;
+  }
+
+  final bias = released ? 1.0 : GameConstants.swipeAxisBias;
+  if (absDx > absDy * bias || (released && absDx == absDy)) {
+    return delta.dx > 0 ? SwipeAction.right : SwipeAction.left;
+  }
+  if (absDy > absDx * bias) {
+    return delta.dy < 0 ? SwipeAction.jump : SwipeAction.slide;
+  }
+  return null;
+}
+
 /// Maps raw keyboard events and swipe gestures to [DavutpasaRunGame] commands.
 ///
 /// Holds no state and calls only the game's public API, so key bindings can
@@ -14,34 +42,26 @@ class GameInputHandler {
 
   final DavutpasaRunGame game;
 
-  /// Interprets a completed or threshold-crossing swipe delta vector.
-  void handleSwipeDelta(Offset delta) {
+  /// Applies the swipe [delta] (see [classifySwipe]). Returns true when the
+  /// swipe was used, so the touch does not trigger a second action.
+  bool handleSwipeDelta(Offset delta, {bool released = false}) {
     if (!game.gameState.isPlaying) {
-      return;
+      return false;
     }
-    final dx = delta.dx;
-    final dy = delta.dy;
-    final absDx = dx.abs();
-    final absDy = dy.abs();
-
-    if (absDx < GameConstants.minSwipeDistance &&
-        absDy < GameConstants.minSwipeDistance) {
-      return;
-    }
-
-    if (absDx > absDy * GameConstants.swipeAxisBias) {
-      if (dx > 0) {
-        game.moveRight();
-      } else {
+    final action = classifySwipe(delta, released: released);
+    switch (action) {
+      case SwipeAction.left:
         game.moveLeft();
-      }
-    } else if (absDy > absDx * GameConstants.swipeAxisBias) {
-      if (dy < 0) {
+      case SwipeAction.right:
+        game.moveRight();
+      case SwipeAction.jump:
         game.jump();
-      } else {
+      case SwipeAction.slide:
         game.slide();
-      }
+      case null:
+        return false;
     }
+    return true;
   }
 
   KeyEventResult handleKeyEvent(KeyEvent event) {
