@@ -73,6 +73,26 @@ VEHICLE_LIGHTING = {
     "exposure": -0.18,
 }
 
+# --- Yol Kenarı Bina ve Dekorlara Özel 3D Perspektif Kamera & Işık Ayarları ---
+DECO_CAMERA = {
+    "fov_deg": 32.0,
+    "elev_deg": 20.0,
+    "default_yaw_deg": 24.0,
+}
+
+DECO_LIGHTING = {
+    "world_color": (0.78, 0.84, 0.94, 1.0),
+    "world_strength": 0.36,
+    "key_sun_energy": 3.1,
+    "key_sun_angle_deg": 10.0,
+    "key_sun_rot_deg": (44.0, -22.0, -34.0),
+    "fill_sun_energy": 0.42,
+    "fill_sun_rot_deg": (56.0, 22.0, 145.0),
+    "rim_sun_energy": 0.95,
+    "rim_sun_rot_deg": (130.0, 16.0, 155.0),
+    "exposure": -0.15,
+}
+
 
 def grounded_target_z(visible_h: float, z_bias: float = 0.0) -> float:
     """Z=0 zemin noktasını tuvalin alt kenarına (BOTTOM_MARGIN_FRAC) hizalayan target_z."""
@@ -646,3 +666,145 @@ def create_vehicle_persp_camera(
     direction = Vector((0.0, target_y, target_z)) - cam_obj.location
     cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     return cam_obj
+
+
+# --- Yol Kenarı Bina ve Dekorlara Özel 3D Perspektif Render & Kamera Yardımcıları ---
+
+
+def setup_deco_render(width: int = 256, height: int = 512) -> None:
+    import bpy
+
+    setup_render(width, height)
+    scene = bpy.context.scene
+    scene.view_settings.exposure = DECO_LIGHTING["exposure"]
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None:
+        for attr, val in (
+            ("use_gtao", True),
+            ("gtao_distance", 0.85),
+            ("gtao_factor", 1.15),
+            ("use_shadows", True),
+            ("use_soft_shadows", True),
+            ("taa_render_samples", 48),
+        ):
+            if hasattr(eevee, attr):
+                try:
+                    setattr(eevee, attr, val)
+                except Exception:
+                    pass
+
+    if scene.world and scene.world.node_tree:
+        bg = scene.world.node_tree.nodes.get("Background")
+        if bg:
+            bg.inputs[0].default_value = DECO_LIGHTING["world_color"]
+            bg.inputs[1].default_value = DECO_LIGHTING["world_strength"]
+
+
+def setup_deco_lights() -> None:
+    import bpy
+
+    key_data = bpy.data.lights.new(name="DecoKeySun", type="SUN")
+    key_data.energy = DECO_LIGHTING["key_sun_energy"]
+    key_data.angle = math.radians(DECO_LIGHTING["key_sun_angle_deg"])
+    key_obj = bpy.data.objects.new(name="DecoKeySun", object_data=key_data)
+    bpy.context.collection.objects.link(key_obj)
+    key_obj.rotation_euler = tuple(math.radians(a) for a in DECO_LIGHTING["key_sun_rot_deg"])
+
+    fill_data = bpy.data.lights.new(name="DecoFillSun", type="SUN")
+    fill_data.energy = DECO_LIGHTING["fill_sun_energy"]
+    fill_data.color = (0.80, 0.88, 1.0)
+    fill_obj = bpy.data.objects.new(name="DecoFillSun", object_data=fill_data)
+    bpy.context.collection.objects.link(fill_obj)
+    fill_obj.rotation_euler = tuple(math.radians(a) for a in DECO_LIGHTING["fill_sun_rot_deg"])
+
+    rim_data = bpy.data.lights.new(name="DecoRimSun", type="SUN")
+    rim_data.energy = DECO_LIGHTING["rim_sun_energy"]
+    rim_data.color = (0.96, 0.98, 1.0)
+    rim_obj = bpy.data.objects.new(name="DecoRimSun", object_data=rim_data)
+    bpy.context.collection.objects.link(rim_obj)
+    rim_obj.rotation_euler = tuple(math.radians(a) for a in DECO_LIGHTING["rim_sun_rot_deg"])
+
+
+def create_deco_persp_camera(
+    name: str,
+    dist: float,
+    target_z: float,
+    yaw_deg: float = DECO_CAMERA["default_yaw_deg"],
+    fov_deg: float = DECO_CAMERA["fov_deg"],
+    elev_deg: float = DECO_CAMERA["elev_deg"],
+    target_x: float = 0.0,
+    target_y: float = 0.0,
+):
+    """Yol kenarı bina ve cisimler için 3/4 açılı gerçek perspektifli 3D kamera."""
+    import bpy
+    from mathutils import Vector
+
+    cam_data = bpy.data.cameras.new(name)
+    cam_data.type = "PERSP"
+    cam_data.lens_unit = "FOV"
+    cam_data.angle = math.radians(fov_deg)
+    cam_obj = bpy.data.objects.new(name, cam_data)
+    bpy.context.collection.objects.link(cam_obj)
+    bpy.context.scene.camera = cam_obj
+
+    elev = math.radians(elev_deg)
+    yaw = math.radians(yaw_deg)
+    horiz = dist * math.cos(elev)
+    cam_obj.location = (
+        target_x + horiz * math.sin(yaw),
+        target_y - horiz * math.cos(yaw),
+        target_z + dist * math.sin(elev),
+    )
+    direction = Vector((target_x, target_y, target_z)) - cam_obj.location
+    cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    return cam_obj
+
+
+def create_textured_plate(
+    name: str,
+    width: float,
+    height: float,
+    loc: tuple[float, float, float],
+    image_path: Path,
+    rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    roughness: float = 0.48,
+):
+    """-Y yönüne bakan UV eşlemeli 3D tabela yüzeyi (gerçek perspektifte net yazı)."""
+    import bmesh
+    import bpy
+
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    hw, hh = width * 0.5, height * 0.5
+    v0 = bm.verts.new((-hw, 0.0, -hh))
+    v1 = bm.verts.new((hw, 0.0, -hh))
+    v2 = bm.verts.new((hw, 0.0, hh))
+    v3 = bm.verts.new((-hw, 0.0, hh))
+    face = bm.faces.new((v0, v1, v2, v3))
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    uvs = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))
+    for loop, uv in zip(face.loops, uvs):
+        loop[uv_layer].uv = uv
+    bm.to_mesh(mesh)
+    bm.free()
+
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = loc
+    obj.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+
+    mat = bpy.data.materials.new(name=f"{name}Mat")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = roughness
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.25
+
+    tex_node = nodes.new("ShaderNodeTexImage")
+    img = bpy.data.images.load(str(image_path), check_existing=True)
+    tex_node.image = img
+    links.new(tex_node.outputs["Color"], bsdf.inputs["Base Color"])
+    obj.data.materials.append(mat)
+    return obj

@@ -32,7 +32,6 @@ def atomic_copy(src: Path, dst: Path) -> None:
 
 def main() -> None:
     manifest: dict[str, Any] = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    manifest["phase"] = "Stage C (Sky, Skyline, Ground, Sidewalk & 15 Roadside Decors)"
     by_key = {a["key"]: a for a in manifest["assets"]}
 
     # 1. Sky, Skyline, Ground, Sidewalk (16 PNG)
