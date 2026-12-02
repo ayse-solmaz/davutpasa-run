@@ -12,6 +12,7 @@ import '../../services/asset_registry.dart';
 import '../../shared/constants.dart';
 import '../../shared/perspective_projector.dart';
 import '../../systems/ambient_crowd_system.dart';
+import '../../systems/chaser_system.dart';
 import '../../systems/particle_system.dart';
 import '../../systems/zone_manager.dart';
 
@@ -105,6 +106,7 @@ class WorldRenderer {
     required List<ObstacleEntity> obstacles,
     required AmbientCrowdSystem ambientCrowd,
     required ParticleSystem particles,
+    required ChaserSystem chaser,
   }) {
     final isShaking = _shakeRemaining > 0.0 && _shakeDuration > 0.0;
     if (isShaking) {
@@ -124,6 +126,7 @@ class WorldRenderer {
       collectibles: collectibles,
       obstacles: obstacles,
       ambientCrowd: ambientCrowd,
+      chaser: chaser,
     );
     particles.render(canvas, projector);
     _renderColorGradeOverlay(canvas);
@@ -709,6 +712,7 @@ class WorldRenderer {
     required List<CollectibleEntity> collectibles,
     required List<ObstacleEntity> obstacles,
     required AmbientCrowdSystem ambientCrowd,
+    required ChaserSystem chaser,
   }) {
     final fogColor = zoneManager.displayPalette.fogColor;
     final drawItems = <_DepthDrawItem>[
@@ -753,6 +757,11 @@ class WorldRenderer {
         z: player.z,
         draw: () => player.render(canvas, projector, assets),
       ),
+      if (chaser.isVisible)
+        _DepthDrawItem(
+          z: chaser.z,
+          draw: () => _renderChaser(canvas, chaser),
+        ),
     ];
 
     ambientCrowd.collectDrawEntries(
@@ -770,6 +779,33 @@ class WorldRenderer {
     for (final item in drawItems) {
       item.draw();
     }
+  }
+
+  static const List<String> _chaserFrameKeys = [
+    'env_dog_run_00',
+    'env_dog_run_01',
+  ];
+
+  /// Draws the campus dog behind the player with a 2-frame run cycle.
+  void _renderChaser(Canvas canvas, ChaserSystem chaser) {
+    final point = projector.project(lane: chaser.lane, z: chaser.z);
+    final frameIndex = (chaser.animTime * GameConstants.chaserRunFps).floor() %
+        _chaserFrameKeys.length;
+    assets.renderAnchoredEntity(
+      canvas: canvas,
+      assetKey: _chaserFrameKeys.first,
+      overrideSprite: assets.getSprite(_chaserFrameKeys[frameIndex]),
+      anchorX: point.screenX,
+      anchorY: point.screenY,
+      spriteWidth: GameConstants.chaserSpriteBaseSize,
+      spriteHeight: GameConstants.chaserSpriteBaseSize,
+      placeholderWidth: 60.0,
+      placeholderHeight: 50.0,
+      placeholderColor: const Color(0xFFD97706),
+      borderColor: const Color(0xFFFEF3C7),
+      label: 'Köpek',
+      scale: point.scale,
+    );
   }
 }
 

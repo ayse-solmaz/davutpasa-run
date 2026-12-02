@@ -19,6 +19,7 @@ import '../services/save_system.dart';
 import '../shared/constants.dart';
 import '../shared/perspective_projector.dart';
 import '../systems/ambient_crowd_system.dart';
+import '../systems/chaser_system.dart';
 import '../systems/collision_handler.dart';
 import '../systems/difficulty_curve.dart';
 import '../systems/mission_system.dart';
@@ -93,6 +94,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   final ParticleSystem _particles = ParticleSystem();
   final AmbientCrowdSystem _ambientCrowd = AmbientCrowdSystem();
   final SidePropSystem _sideProps = SidePropSystem();
+  final ChaserSystem _chaser = ChaserSystem();
   final AudioSystem _audio;
 
   late final ProgressionService _progression;
@@ -111,6 +113,9 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   int _debugVehicleShowcaseIndex = -1;
 
   AudioSystem get audioSystem => _audio;
+
+  @visibleForTesting
+  ChaserSystem get chaser => _chaser;
 
   @override
   void onGameResize(Vector2 size) {
@@ -195,6 +200,11 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _powerUps.update(clampedDt);
     _collisionHandler.update(clampedDt);
     gameState.syncStumbleRecovery(_collisionHandler.stumbleRecoveryRemaining);
+    _chaser.update(
+      clampedDt,
+      playerLane: _player.lane,
+      stumbleRecoveryRemaining: _collisionHandler.stumbleRecoveryRemaining,
+    );
     _player.setBinbinActive(_powerUps.isBinbinActive);
     _renderer.updateEffects(
       clampedDt,
@@ -352,6 +362,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       obstacles: _obstacles,
       ambientCrowd: _ambientCrowd,
       particles: _particles,
+      chaser: _chaser,
     );
   }
 
@@ -413,6 +424,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     gameState.triggerStumbleWarning(
       recoverySeconds: _collisionHandler.stumbleRecoveryRemaining,
     );
+    _chaser.startChase(playerLane: _player.lane);
   }
 
   void _flushMissionToasts() {
@@ -455,7 +467,14 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       count: 20,
     );
     _player.triggerHit();
-    gameState.triggerGameOver(hitObstacleLabel: obstacle.def.label);
+    final caughtByDog = _chaser.isChasing;
+    if (caughtByDog) {
+      _chaser.catchPlayer(playerLane: _player.lane);
+    }
+    gameState.triggerGameOver(
+      hitObstacleLabel: obstacle.def.label,
+      caughtByDog: caughtByDog,
+    );
     _progression.syncToState();
     _progression.persist();
     if (!overlays.isActive(gameOverOverlayId)) {
@@ -616,6 +635,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     _zoneManager.reset();
     _powerUps.resetRunTimers();
     _collisionHandler.reset();
+    _chaser.reset();
     _lastRecordedZoneId = _zoneManager.currentZone.id;
     _lastRecordedLoopCount = 0;
     _lastRecordedDistanceMeters = 0;
@@ -686,6 +706,7 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
       unawaited(_audio.play(SfxType.uiClick));
     }
     _resetWorld();
+    _chaser.startIntro(playerLane: _player.lane);
     _player.bindAnimations(
       assetRegistry,
       character: gameState.selectedCharacter,

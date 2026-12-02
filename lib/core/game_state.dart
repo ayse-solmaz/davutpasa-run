@@ -20,6 +20,7 @@ class GameState extends ChangeNotifier {
   double _accumulatedScore = 0.0;
   double _speed = GameConstants.baseSpeed;
   String? _lastHitObstacleLabel;
+  bool _wasCaughtByDog = false;
 
   int _runLogos = 0;
   int _walletLogos = 0;
@@ -73,6 +74,10 @@ class GameState extends ChangeNotifier {
   int get score => _accumulatedScore.floor();
   double get speed => _speed;
   String? get lastHitObstacleLabel => _lastHitObstacleLabel;
+
+  /// True when the run ended inside the stumble window, i.e. the campus dog
+  /// caught the player.
+  bool get wasCaughtByDog => _wasCaughtByDog;
 
   int get runLogos => _runLogos;
   int get walletLogos => _walletLogos;
@@ -395,12 +400,13 @@ class GameState extends ChangeNotifier {
   }
 
   /// Transitions the run into the game over state.
-  void triggerGameOver({String? hitObstacleLabel}) {
+  void triggerGameOver({String? hitObstacleLabel, bool caughtByDog = false}) {
     if (isGameOver) {
       return;
     }
     _phase = GamePhase.gameOver;
     _lastHitObstacleLabel = hitObstacleLabel;
+    _wasCaughtByDog = caughtByDog;
     _bannerOpacity = 0.0;
     _startMissionsRemaining = 0.0;
     _missionToastRemaining = 0.0;
@@ -423,6 +429,7 @@ class GameState extends ChangeNotifier {
     _accumulatedScore = 0.0;
     _speed = GameConstants.baseSpeed;
     _lastHitObstacleLabel = null;
+    _wasCaughtByDog = false;
     _runLogos = 0;
     _permanentMultiplier = permanentMultiplier;
     _activeMultiplier = permanentMultiplier;

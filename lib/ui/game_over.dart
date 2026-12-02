@@ -51,10 +51,13 @@ class GameOverOverlay extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (state.lastHitObstacleLabel != null) ...[
+                if (state.wasCaughtByDog ||
+                    state.lastHitObstacleLabel != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Çarpılan engel: ${state.lastHitObstacleLabel}',
+                    state.wasCaughtByDog
+                        ? GameConstants.chaserCaughtText
+                        : 'Çarpılan engel: ${state.lastHitObstacleLabel}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Color(0xFFFCA5A5),
