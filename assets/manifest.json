@@ -1746,6 +1746,50 @@
       "hazard_class": "LOW_JUMP"
     },
     {
+      "key": "env_dog_run_00",
+      "path": "assets/images/environment/env_dog_run_00.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (PIL)",
+      "placeholder": false,
+      "visible_w": 92,
+      "visible_h": 117,
+      "hazard_class": "DECOR"
+    },
+    {
+      "key": "env_dog_run_01",
+      "path": "assets/images/environment/env_dog_run_01.png",
+      "type": "image",
+      "category": "environment",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0,
+        "px": [
+          128,
+          256
+        ]
+      },
+      "orientation": "back",
+      "source": "original (PIL)",
+      "placeholder": false,
+      "visible_w": 92,
+      "visible_h": 117,
+      "hazard_class": "DECOR"
+    },
+    {
       "key": "env_crowd_01",
       "path": "assets/images/environment/env_crowd_01.png",
       "type": "image",
