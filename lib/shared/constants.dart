@@ -158,6 +158,18 @@ abstract final class GameConstants {
   static const double stumbleShakeDuration = 0.22;
   static const double stumbleShakeIntensity = 7.5;
 
+  // Campus dog chaser: purely visual pursuer shown at run start and during
+  // the stumble recovery window. Negative z is behind the player (toward the
+  // camera); the screen bottom sits near z = -4.
+  static const double chaserIntroSeconds = 4.0;
+  static const double chaserNearZ = -1.6;
+  static const double chaserExitZ = -6.0;
+  static const double chaserCatchZ = -0.8;
+  static const double chaserLaneFollowRate = 6.0;
+  static const double chaserSpriteBaseSize = 120.0;
+  static const double chaserRunFps = 10.0;
+  static const String chaserCaughtText = 'Kampüs köpeği yakaladı!';
+
   // Shop & Stumble Turkish UI strings
   static const String menuShopButton = 'Kampüs Mağazası';
   static const String shopTitle = 'Kampüs Mağazası';
