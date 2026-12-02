@@ -31,8 +31,8 @@ def main() -> None:
             raise RuntimeError("Empty render for env_cat_01_raw.png")
         cropped = im.crop(bbox)
 
-    # Hedef gövde yüksekliği 80 px -> 2 px dış hat sonrası ~84 px (LOW_JUMP üst sınırı 88 px!)
-    target_h = 80
+    # Hedef gövde yüksekliği 84 px -> 2 px dış hat sonrası 88 px (LOW_JUMP üst sınırı 88 px!)
+    target_h = 84
     cw, ch = cropped.size
     target_w = max(1, int(round(cw * (target_h / float(ch)))))
     resized = cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)

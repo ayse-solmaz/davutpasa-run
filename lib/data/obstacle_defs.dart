@@ -284,8 +284,8 @@ abstract final class ObstacleDefs {
     height: 40.0,
     clearanceY: 0.0,
     depth: 2.4,
-    spriteWidth: GameConstants.envLowSpriteBaseSize,
-    spriteHeight: GameConstants.envLowSpriteBaseSize,
+    spriteWidth: GameConstants.envLowSpriteBaseSize * 1.45,
+    spriteHeight: GameConstants.envLowSpriteBaseSize * 1.45,
     placeholderColor: Color(0xFFF97316),
     borderColor: Color(0xFFFFEDD5),
   );
