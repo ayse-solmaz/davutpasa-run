@@ -41,6 +41,7 @@ lib/
 │  ├─ progression_service.dart  Sistemler ↔ GameState ↔ SaveSystem köprüsü (tek geçiş noktası)
 │  ├─ render/world_renderer.dart  Gökyüzü, yol, sis, derinliğe göre sıralı çizim
 │  ├─ input/game_input.dart       Klavye ve swipe → oyun komutları
+│  ├─ input/touch_gesture_tracker.dart  Ham dokunuş → swipe ve çift dokunma (BinBin)
 │  └─ debug/game_debug.dart       Debug kısayolları (game.dart'ın `part`'ı)
 ├─ systems/                   Oyun kuralları: spawner, çarpışma, bölge, zorluk, görev, güçlendirme
 │                             süreleri, parçacık, kalabalık, yol kenarı nesneleri

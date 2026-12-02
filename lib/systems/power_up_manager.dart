@@ -93,24 +93,21 @@ class PowerUpManager {
     _binbinInventory += count;
   }
 
-  /// Consumes 1 BinBin from inventory and activates (or refreshes) the 10s shield.
+  /// Consumes 1 BinBin from inventory and activates the 10s shield.
   /// Grants brief activation invulnerability (~0.8s). Returns true if activated.
+  ///
+  /// Ignored while a shield is already up, so an accidental double tap or a
+  /// second button press does not waste a BinBin.
   bool activateBinbin() {
-    if (_binbinInventory <= 0) {
+    if (_binbinInventory <= 0 || isBinbinActive) {
       return false;
     }
     _binbinInventory -= 1;
 
-    final existing = _active[PowerUpType.binbin];
-    final duration = effectiveBinbinDuration;
-    if (existing != null && existing.totalDuration == duration) {
-      existing.refresh();
-    } else {
-      _active[PowerUpType.binbin] = ActivePowerUp(
-        type: PowerUpType.binbin,
-        totalDuration: duration,
-      );
-    }
+    _active[PowerUpType.binbin] = ActivePowerUp(
+      type: PowerUpType.binbin,
+      totalDuration: effectiveBinbinDuration,
+    );
 
     if (_invulnerabilityRemaining <
         GameConstants.binbinActivationInvulnerabilitySeconds) {

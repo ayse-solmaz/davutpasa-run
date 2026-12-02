@@ -2,6 +2,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import 'core/game.dart';
+import 'core/input/touch_gesture_tracker.dart';
 import 'shared/constants.dart';
 import 'ui/character_select.dart';
 import 'ui/game_over.dart';
@@ -40,14 +41,17 @@ class _GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<_GameScreen> with WidgetsBindingObserver {
   late final DavutpasaRunGame _game;
-  Offset _panStart = Offset.zero;
-  bool _swipeConsumed = false;
+  late final TouchGestureTracker _touch;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _game = DavutpasaRunGame();
+    _touch = TouchGestureTracker(
+      onSwipe: _game.handleSwipeDelta,
+      onDoubleTap: _game.activateBinbin,
+    );
   }
 
   @override
@@ -68,40 +72,20 @@ class _GameScreenState extends State<_GameScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _onPanStart(DragStartDetails details) {
-    _panStart = details.localPosition;
-    _swipeConsumed = false;
-  }
-
-  void _onPanUpdate(DragUpdateDetails details) {
-    if (_swipeConsumed) {
-      return;
-    }
-    final delta = details.localPosition - _panStart;
-    if (delta.distance >= GameConstants.minSwipeDistance) {
-      _game.handleSwipeDelta(delta);
-      _swipeConsumed = true;
-    }
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    _swipeConsumed = false;
-  }
-
-  void _onDoubleTap() {
-    _game.activateBinbin();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GameConstants.skyTopColor,
-      body: GestureDetector(
+      // A Listener (not a GestureDetector) so swipe and double-tap (BinBin)
+      // detection never delays taps on HUD and menu buttons.
+      body: Listener(
         behavior: HitTestBehavior.opaque,
-        onDoubleTap: _onDoubleTap,
-        onPanStart: _onPanStart,
-        onPanUpdate: _onPanUpdate,
-        onPanEnd: _onPanEnd,
+        onPointerDown: (e) =>
+            _touch.pointerDown(e.pointer, e.localPosition, e.timeStamp),
+        onPointerMove: (e) => _touch.pointerMove(e.pointer, e.localPosition),
+        onPointerUp: (e) =>
+            _touch.pointerUp(e.pointer, e.localPosition, e.timeStamp),
+        onPointerCancel: (e) => _touch.pointerCancel(e.pointer),
         child: GameWidget<DavutpasaRunGame>(
           game: _game,
           overlayBuilderMap: {

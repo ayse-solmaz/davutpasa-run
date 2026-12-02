@@ -741,8 +741,10 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
     }
   }
 
-  /// Interprets a completed or threshold-crossing swipe delta vector.
-  void handleSwipeDelta(Offset delta) => _input.handleSwipeDelta(delta);
+  /// Applies a swipe of [delta] from where the finger landed; [released] is
+  /// true when the finger has just lifted. Returns true when it was used.
+  bool handleSwipeDelta(Offset delta, {bool released = false}) =>
+      _input.handleSwipeDelta(delta, released: released);
 
   @override
   KeyEventResult onKeyEvent(
