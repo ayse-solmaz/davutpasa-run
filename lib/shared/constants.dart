@@ -162,11 +162,11 @@ abstract final class GameConstants {
   // the stumble recovery window. Negative z is behind the player (toward the
   // camera); the screen bottom sits near z = -4.
   static const double chaserIntroSeconds = 4.0;
-  static const double chaserNearZ = -1.6;
+  static const double chaserNearZ = -1.0;
   static const double chaserExitZ = -6.0;
   static const double chaserCatchZ = -0.8;
   static const double chaserLaneFollowRate = 6.0;
-  static const double chaserSpriteBaseSize = 120.0;
+  static const double chaserSpriteBaseSize = 190.0;
   static const double chaserRunFps = 10.0;
   static const String chaserCaughtText = 'Kampüs köpeği yakaladı!';
 

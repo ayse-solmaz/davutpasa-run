@@ -2,6 +2,7 @@ import 'package:davutpasa_run/core/game.dart';
 import 'package:davutpasa_run/core/game_state.dart';
 import 'package:davutpasa_run/services/audio_system.dart';
 import 'package:davutpasa_run/services/save_system.dart';
+import 'package:davutpasa_run/shared/constants.dart';
 import 'package:davutpasa_run/systems/chaser_system.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/widgets.dart' show SizedBox;
@@ -51,7 +52,7 @@ void main() {
     expect(game.chaser.isChasing, isFalse);
 
     game.update(1 / 60);
-    expect(game.chaser.z, lessThan(-1.6 + 1e-9));
+    expect(game.chaser.z, lessThan(GameConstants.chaserNearZ + 1e-9));
   });
 
   test('pause freezes the dog', () async {
