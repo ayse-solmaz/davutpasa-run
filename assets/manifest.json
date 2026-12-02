@@ -1738,10 +1738,10 @@
           256
         ]
       },
-      "orientation": "back",
+      "orientation": "front",
       "source": "original (Blender)",
       "placeholder": false,
-      "visible_w": 86,
+      "visible_w": 61,
       "visible_h": 84,
       "hazard_class": "LOW_JUMP"
     },
