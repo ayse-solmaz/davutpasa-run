@@ -41,6 +41,7 @@ class MissionSystem {
   final math.Random _random;
   final List<MissionDef> _pool;
   final List<MissionProgress> _activeMissions = [];
+  final List<String> _recentlyCompletedTitles = [];
 
   int _permanentMultiplier;
   int _multiplierGainedThisRun = 0;
@@ -49,6 +50,16 @@ class MissionSystem {
       List.unmodifiable(_activeMissions);
   int get permanentMultiplier => _permanentMultiplier;
   int get multiplierGainedThisRun => _multiplierGainedThisRun;
+
+  /// Returns and clears titles of missions completed since the last call.
+  List<String> consumeCompletedTitles() {
+    if (_recentlyCompletedTitles.isEmpty) {
+      return const [];
+    }
+    final drained = List<String>.of(_recentlyCompletedTitles);
+    _recentlyCompletedTitles.clear();
+    return drained;
+  }
 
   /// Resets single-run mission counters while preserving cumulative mission progress.
   void onRunStart() {
@@ -89,6 +100,61 @@ class MissionSystem {
     return _recordEvent(MissionEventType.jumpOverObstacles, amount: 1);
   }
 
+  /// Records sliding/ducking cleanly under a HIGH_DUCK beam.
+  bool recordDuckUnderBeam() {
+    return _recordEvent(MissionEventType.duckUnderBeam, amount: 1);
+  }
+
+  /// Records whole meters run on top of parked bus roofs.
+  bool recordBusRoofDistance(int meters) {
+    return _recordEvent(MissionEventType.busRoofDistance, amount: meters);
+  }
+
+  /// Records reaching loop index [loopCount] (1 = 2nd lap at 1600 m).
+  bool recordLoopReached(int loopCount) {
+    if (loopCount <= 0) {
+      return false;
+    }
+    return _recordThresholdEvent(MissionEventType.reachLoop, value: loopCount);
+  }
+
+  /// Records current single-run score for score-target missions.
+  bool recordRunScore(int currentScore) {
+    if (currentScore <= 0) {
+      return false;
+    }
+    return _recordThresholdEvent(MissionEventType.runScore, value: currentScore);
+  }
+
+  /// Records whole meters travelled during the run.
+  bool recordDistanceTravelled(int meters) {
+    return _recordEvent(MissionEventType.runDistance, amount: meters);
+  }
+
+  bool _recordThresholdEvent(
+    MissionEventType eventType, {
+    required int value,
+  }) {
+    var changed = false;
+    for (final mission in _activeMissions) {
+      if (mission.isCompleted || mission.def.eventType != eventType) {
+        continue;
+      }
+      final clamped = value.clamp(0, mission.def.target);
+      if (clamped > mission.progress) {
+        mission.progress = clamped;
+        if (mission.isCompleted) {
+          _recentlyCompletedTitles.add(mission.def.title);
+        }
+        changed = true;
+      }
+    }
+    if (!changed) {
+      return false;
+    }
+    return _checkMultiplierLevelUp();
+  }
+
   bool _recordEvent(
     MissionEventType eventType, {
     required int amount,
@@ -108,6 +174,9 @@ class MissionSystem {
       }
       mission.progress =
           (mission.progress + amount).clamp(0, mission.def.target);
+      if (mission.isCompleted) {
+        _recentlyCompletedTitles.add(mission.def.title);
+      }
       changed = true;
     }
 
@@ -115,6 +184,10 @@ class MissionSystem {
       return false;
     }
 
+    return _checkMultiplierLevelUp();
+  }
+
+  bool _checkMultiplierLevelUp() {
     if (_activeMissions.length == GameConstants.activeMissionCount &&
         _activeMissions.every((m) => m.isCompleted)) {
       _permanentMultiplier += 1;

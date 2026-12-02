@@ -65,7 +65,20 @@ class CharacterSelectOverlay extends StatelessWidget {
                               .getMeta(character.portraitKey)
                               ?.path,
                           isSelected: character.id == selectedId,
-                          onTap: () => game.selectCharacter(character.id),
+                          isUnlocked:
+                              game.gameState.isCharacterUnlocked(character.id),
+                          canAffordUnlock: game.gameState.walletLogos >=
+                              character.unlockCost,
+                          onTap: () {
+                            if (game.gameState
+                                .isCharacterUnlocked(character.id)) {
+                              game.selectCharacter(character.id);
+                            } else if (game.gameState.walletLogos >=
+                                character.unlockCost) {
+                              game.unlockCharacter(character.id);
+                              game.selectCharacter(character.id);
+                            }
+                          },
                         ),
                         const SizedBox(height: 10),
                       ],
@@ -105,12 +118,16 @@ class _CharacterCard extends StatelessWidget {
     required this.character,
     required this.portraitPath,
     required this.isSelected,
+    required this.isUnlocked,
+    required this.canAffordUnlock,
     required this.onTap,
   });
 
   final CharacterDef character;
   final String? portraitPath;
   final bool isSelected;
+  final bool isUnlocked;
+  final bool canAffordUnlock;
   final VoidCallback onTap;
 
   @override
@@ -199,6 +216,38 @@ class _CharacterCard extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
+                  ),
+                )
+              else if (!isUnlocked)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: canAffordUnlock
+                        ? const Color(0xFFD97706)
+                        : const Color(0xFF334155),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.lock_rounded,
+                        color: Colors.white,
+                        size: 12,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${character.unlockCost}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],

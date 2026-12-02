@@ -26,23 +26,43 @@ class HudOverlay extends StatelessWidget {
           animation: game.gameState,
           builder: (context, _) {
             final state = game.gameState;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            return Stack(
               children: [
-                _TopBar(game: game, state: state),
-                if (state.isPlaying &&
-                    (state.isBinbinActive || state.isCoffeeActive)) ...[
-                  const SizedBox(height: 8),
-                  _PowerUpBars(game: game, state: state),
-                ],
-                const Spacer(),
-                // Placed above the bottom bar to avoid overlapping the zone banner.
-                if (state.showStartMissions &&
-                    state.activeMissions.isNotEmpty) ...[
-                  _StartMissionsPreview(state: state),
-                  const SizedBox(height: 8),
-                ],
-                if (state.isPlaying) _BottomBar(game: game, state: state),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TopBar(game: game, state: state),
+                    if (state.isMissionToastVisible) ...[
+                      const SizedBox(height: 8),
+                      _MissionCompletedToast(
+                        subtitle: state.missionToastSubtitle,
+                      ),
+                    ],
+                    if (state.isPlaying &&
+                        (state.isBinbinActive || state.isCoffeeActive)) ...[
+                      const SizedBox(height: 8),
+                      _PowerUpBars(game: game, state: state),
+                    ],
+                    const Spacer(),
+                    // Placed above the bottom bar to avoid overlapping the zone banner.
+                    if (state.showStartMissions &&
+                        state.activeMissions.isNotEmpty) ...[
+                      _StartMissionsPreview(state: state),
+                      const SizedBox(height: 8),
+                    ],
+                    if (state.isPlaying) _BottomBar(game: game, state: state),
+                  ],
+                ),
+                if (state.isStumbleWarningVisible || state.isStumbleActive)
+                  Positioned.fill(
+                    child: _StumbleWarningBorder(
+                      intensity: state.isStumbleWarningVisible
+                          ? state.stumbleWarningOpacity
+                          : 0.35,
+                    ),
+                  ),
+                if (state.isResumingCountdown)
+                  _ResumeCountdownOverlay(step: state.resumeCountdownStep),
               ],
             );
           },
@@ -261,6 +281,130 @@ class _BottomBar extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Short top-center toast displayed when a mission finishes mid-run.
+class _MissionCompletedToast extends StatelessWidget {
+  const _MissionCompletedToast({required this.subtitle});
+
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xDD064E3B),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF34D399), width: 1.4),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x55000000),
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                GameConstants.missionCompletedToastTitle,
+                style: TextStyle(
+                  color: Color(0xFF6EE7B7),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (subtitle.isNotEmpty)
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Red pulsing warning border shown after a non-fatal stumble graze.
+class _StumbleWarningBorder extends StatelessWidget {
+  const _StumbleWarningBorder({required this.intensity});
+
+  final double intensity;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = intensity.clamp(0.0, 1.0);
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: const Color(0xFFEF4444).withValues(alpha: 0.78 * clamped),
+            width: 5.0 + 3.0 * clamped,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFDC2626).withValues(alpha: 0.22 * clamped),
+              blurRadius: 24,
+              spreadRadius: -4,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Centered 3-2-1 countdown badge shown briefly after resuming from pause.
+class _ResumeCountdownOverlay extends StatelessWidget {
+  const _ResumeCountdownOverlay({required this.step});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Center(
+        child: Container(
+          width: 96,
+          height: 96,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xCC0F172A),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF38BDF8), width: 3.0),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x77000000),
+                blurRadius: 18,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: Text(
+            '$step',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 48,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

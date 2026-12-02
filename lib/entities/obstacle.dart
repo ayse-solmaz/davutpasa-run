@@ -49,6 +49,9 @@ class ObstacleEntity {
   /// Tracks whether jumping over this LOW_JUMP obstacle has already been counted.
   bool jumpedOverCounted = false;
 
+  /// Tracks whether sliding under this HIGH_DUCK obstacle has already been counted.
+  bool duckedUnderCounted = false;
+
   /// Computes the preferred directional asset key for a vehicle spawned in [lane].
   static String preferredAssetKeyForLane({
     required ObstacleDef def,

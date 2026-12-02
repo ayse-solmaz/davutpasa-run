@@ -31,6 +31,13 @@ class GameState extends ChangeNotifier {
   String _selectedCharacterId = CharacterDefs.defaultId;
   bool _soundEnabled = true;
 
+  int _binbinUpgradeLevel = 1;
+  int _coffeeUpgradeLevel = 1;
+  final Set<String> _unlockedCharacterIds = {CharacterDefs.defaultId};
+
+  double _stumbleWarningRemaining = 0.0;
+  double _stumbleRecoveryRemaining = 0.0;
+
   int _binbinInventory = GameConstants.binbinStartingInventory;
   bool _isBinbinActive = false;
   double _binbinProgress = 0.0;
@@ -41,6 +48,10 @@ class GameState extends ChangeNotifier {
 
   double _startMissionsRemaining = GameConstants.startMissionPanelDuration;
   List<MissionProgress> _activeMissions = const [];
+
+  String? _missionToastSubtitle;
+  double _missionToastRemaining = 0.0;
+  double _resumeCountdownRemaining = 0.0;
 
   String _currentZoneName = ZoneDefs.orderedZones.first.name;
   String _currentZoneSubtitle = ZoneDefs.orderedZones.first.subtitle;
@@ -74,6 +85,33 @@ class GameState extends ChangeNotifier {
   CharacterDef get selectedCharacter => CharacterDefs.byId(_selectedCharacterId);
   bool get soundEnabled => _soundEnabled;
 
+  int get binbinUpgradeLevel => _binbinUpgradeLevel;
+  int get coffeeUpgradeLevel => _coffeeUpgradeLevel;
+  Set<String> get unlockedCharacterIds => Set.unmodifiable(_unlockedCharacterIds);
+
+  bool isCharacterUnlocked(String characterId) =>
+      CharacterDefs.byId(characterId).isFree ||
+      _unlockedCharacterIds.contains(characterId);
+
+  int upgradePriceForLevel(int currentLevel) =>
+      GameConstants.shopUpgradeBasePrice +
+      (currentLevel - 1) * GameConstants.shopUpgradePriceStep;
+
+  double get binbinEffectiveDuration =>
+      GameConstants.binbinDurationSeconds +
+      (_binbinUpgradeLevel - 1) * GameConstants.binbinUpgradeSecondsPerLevel;
+
+  double get coffeeEffectiveDuration =>
+      GameConstants.coffeeDurationSeconds +
+      (_coffeeUpgradeLevel - 1) * GameConstants.coffeeUpgradeSecondsPerLevel;
+
+  bool get isStumbleWarningVisible =>
+      _stumbleWarningRemaining > 0.0 && isPlaying;
+  double get stumbleWarningOpacity => (_stumbleWarningRemaining /
+          GameConstants.stumbleWarningFlashSeconds)
+      .clamp(0.0, 1.0);
+  bool get isStumbleActive => _stumbleRecoveryRemaining > 0.0 && isPlaying;
+
   int get binbinInventory => _binbinInventory;
   bool get isBinbinActive => _isBinbinActive;
   double get binbinProgress => _binbinProgress;
@@ -84,6 +122,15 @@ class GameState extends ChangeNotifier {
 
   bool get showStartMissions => _startMissionsRemaining > 0.0 && isPlaying;
   List<MissionProgress> get activeMissions => _activeMissions;
+
+  bool get isMissionToastVisible => _missionToastRemaining > 0.0 && isPlaying;
+  String get missionToastSubtitle => _missionToastSubtitle ?? '';
+
+  bool get isResumingCountdown => _resumeCountdownRemaining > 0.0 && isPlaying;
+  int get resumeCountdownStep => (_resumeCountdownRemaining /
+          GameConstants.resumeCountdownStepDuration)
+      .ceil()
+      .clamp(1, 3);
 
   String get currentZoneName => _currentZoneName;
   String get currentZoneSubtitle => _currentZoneSubtitle;
@@ -104,16 +151,74 @@ class GameState extends ChangeNotifier {
     required String selectedCharacterId,
     required bool soundEnabled,
     required List<MissionProgress> missions,
+    int binbinUpgradeLevel = 1,
+    int coffeeUpgradeLevel = 1,
+    Set<String> unlockedCharacterIds = const {CharacterDefs.defaultId},
   }) {
     _walletLogos = walletLogos;
     _highScore = highScore;
     _permanentMultiplier = permanentMultiplier;
     _activeMultiplier = permanentMultiplier;
     _binbinInventory = binbinInventory;
-    _selectedCharacterId = CharacterDefs.byId(selectedCharacterId).id;
+    _binbinUpgradeLevel =
+        binbinUpgradeLevel.clamp(1, GameConstants.shopMaxUpgradeLevel);
+    _coffeeUpgradeLevel =
+        coffeeUpgradeLevel.clamp(1, GameConstants.shopMaxUpgradeLevel);
+    _unlockedCharacterIds
+      ..clear()
+      ..add(CharacterDefs.defaultId)
+      ..addAll(unlockedCharacterIds);
+    final resolvedChar = CharacterDefs.byId(selectedCharacterId).id;
+    _selectedCharacterId = isCharacterUnlocked(resolvedChar)
+        ? resolvedChar
+        : CharacterDefs.defaultId;
     _soundEnabled = soundEnabled;
     _activeMissions = List<MissionProgress>.of(missions);
     notifyListeners();
+  }
+
+  /// Spends [amount] Club Logos from the persistent wallet if sufficient.
+  bool spendWalletLogos(int amount) {
+    if (amount <= 0 || _walletLogos < amount) {
+      return false;
+    }
+    _walletLogos -= amount;
+    notifyListeners();
+    return true;
+  }
+
+  /// Sets the permanent BinBin and 21co Coffee upgrade levels (1..5).
+  void setUpgradeLevels({
+    int? binbinLevel,
+    int? coffeeLevel,
+  }) {
+    if (binbinLevel != null) {
+      _binbinUpgradeLevel =
+          binbinLevel.clamp(1, GameConstants.shopMaxUpgradeLevel);
+    }
+    if (coffeeLevel != null) {
+      _coffeeUpgradeLevel =
+          coffeeLevel.clamp(1, GameConstants.shopMaxUpgradeLevel);
+    }
+    notifyListeners();
+  }
+
+  /// Unlocks [characterId] permanently.
+  void unlockCharacter(String characterId) {
+    _unlockedCharacterIds.add(CharacterDefs.byId(characterId).id);
+    notifyListeners();
+  }
+
+  /// Triggers the red stumble warning border & recovery window.
+  void triggerStumbleWarning({required double recoverySeconds}) {
+    _stumbleWarningRemaining = GameConstants.stumbleWarningFlashSeconds;
+    _stumbleRecoveryRemaining = recoverySeconds;
+    notifyListeners();
+  }
+
+  /// Syncs the remaining stumble recovery window from [CollisionHandler].
+  void syncStumbleRecovery(double remainingSeconds) {
+    _stumbleRecoveryRemaining = remainingSeconds < 0.0 ? 0.0 : remainingSeconds;
   }
 
   /// Updates the active selected character id.
@@ -213,6 +318,50 @@ class GameState extends ChangeNotifier {
         GameConstants.startMissionPanelDuration,
       );
     }
+    if (_missionToastRemaining > 0.0) {
+      _missionToastRemaining = (_missionToastRemaining - dt).clamp(
+        0.0,
+        GameConstants.missionToastDuration,
+      );
+      if (_missionToastRemaining <= 0.0) {
+        _missionToastSubtitle = null;
+      }
+    }
+    if (_stumbleWarningRemaining > 0.0) {
+      _stumbleWarningRemaining = (_stumbleWarningRemaining - dt).clamp(
+        0.0,
+        GameConstants.stumbleWarningFlashSeconds,
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Displays a temporary top toast when a mission completes mid-run.
+  void showMissionToast(String missionTitle) {
+    _missionToastSubtitle = missionTitle;
+    _missionToastRemaining = GameConstants.missionToastDuration;
+    notifyListeners();
+  }
+
+  /// Transitions from paused back to playing with a quick 3-2-1 countdown.
+  void startResumeCountdown() {
+    if (!isPaused) {
+      return;
+    }
+    _phase = GamePhase.playing;
+    _resumeCountdownRemaining = GameConstants.resumeCountdownDuration;
+    notifyListeners();
+  }
+
+  /// Advances the 3-2-1 resume countdown timer.
+  void tickResumeCountdown(double dt) {
+    if (_resumeCountdownRemaining <= 0.0) {
+      return;
+    }
+    _resumeCountdownRemaining = (_resumeCountdownRemaining - dt).clamp(
+      0.0,
+      GameConstants.resumeCountdownDuration,
+    );
     notifyListeners();
   }
 
@@ -221,6 +370,9 @@ class GameState extends ChangeNotifier {
     _phase = GamePhase.menu;
     _bannerOpacity = 0.0;
     _startMissionsRemaining = 0.0;
+    _missionToastRemaining = 0.0;
+    _missionToastSubtitle = null;
+    _resumeCountdownRemaining = 0.0;
     notifyListeners();
   }
 
@@ -251,6 +403,9 @@ class GameState extends ChangeNotifier {
     _lastHitObstacleLabel = hitObstacleLabel;
     _bannerOpacity = 0.0;
     _startMissionsRemaining = 0.0;
+    _missionToastRemaining = 0.0;
+    _missionToastSubtitle = null;
+    _resumeCountdownRemaining = 0.0;
     if (score > _highScore) {
       _highScore = score;
     }
@@ -280,6 +435,11 @@ class GameState extends ChangeNotifier {
     _coffeeProgress = 0.0;
     _coffeeRemaining = 0.0;
     _startMissionsRemaining = GameConstants.startMissionPanelDuration;
+    _missionToastRemaining = 0.0;
+    _missionToastSubtitle = null;
+    _resumeCountdownRemaining = 0.0;
+    _stumbleWarningRemaining = 0.0;
+    _stumbleRecoveryRemaining = 0.0;
     _activeMissions = List<MissionProgress>.of(missions);
 
     final startZone = ZoneDefs.orderedZones.first;

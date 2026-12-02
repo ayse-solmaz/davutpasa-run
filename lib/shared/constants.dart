@@ -44,6 +44,7 @@ abstract final class GameConstants {
   static const String uiIconBinbinKey = 'ui_icon_binbin';
   static const String uiIconCoffeeKey = 'ui_icon_21co';
   static const String uiIconMissionKey = 'ui_icon_mission';
+  static const String uiShopIconKey = 'ui_shop_icon';
 
   // Perspective projection constants
   static const double focal = 18.0;
@@ -97,12 +98,80 @@ abstract final class GameConstants {
   static const double maxVehicleEffectiveSpeed = 86.0;
   static const double vehicleExtraRowSpacingZ = 10.0;
 
-  // Side environment decoration props (Stage 2 denser lush roadside, non-collidable)
+  // Side environment decoration props (3-layer roadside depth, non-collidable)
   static const double sidePropLeftLane = -2.45;
   static const double sidePropRightLane = 2.45;
-  static const double sidePropSpacingZ = 10.5;
+  static const double sidePropInnerLaneMin = 2.25;
+  static const double sidePropInnerLaneMax = 2.60;
+  static const double sidePropSpacingZ = 7.5;
+
+  static const double sidePropMidLaneMin = 3.50;
+  static const double sidePropMidLaneMax = 4.30;
+  static const double sidePropMidSpacingZ = 10.0;
+
+  static const double sidePropOuterLaneMin = 5.20;
+  static const double sidePropOuterLaneMax = 6.20;
+  static const double sidePropOuterSpacingZ = 15.5;
+  static const double sidePropTasBinaOuterSpacingZ = 6.5;
+  static const double sidePropLibraryOuterSpacingZ = 8.0;
+  static const double sidePropFenceLane = 3.05;
+  static const double sidePropFenceSpacingZ = 5.2;
+
+  // Wide-viewport automatic extra outer prop bands (desktop/web landscape)
+  static const double wideViewportExtraLayer1ThresholdLanes = 6.0;
+  static const double wideViewportExtraLayer2ThresholdLanes = 9.0;
+  static const double sidePropWideBand1Lane = 5.5;
+  static const double sidePropWideBand2Lane = 7.2;
+
   static const double sidePropSpawnZ = 150.0;
   static const double sidePropDespawnZ = -10.0;
+
+  // Outer ground depth bands & grass border constants (Faz A)
+  static const double outerGrassBorderWidthLanes = 0.24;
+  static const double outerGroundExtentLanes = 16.0;
+
+  // Game feel & UI polish constants (Faz A)
+  static const double hitShakeDuration = 0.34;
+  static const double hitShakeIntensity = 12.0;
+  static const double shieldBreakShakeDuration = 0.24;
+  static const double shieldBreakShakeIntensity = 8.5;
+  static const double missionToastDuration = 2.2;
+  static const double resumeCountdownDuration = 1.5;
+  static const double resumeCountdownStepDuration = 0.5;
+  static const String missionCompletedToastTitle = 'Görev Tamamlandı! ✓';
+
+  // Campus Shop, upgrades & character unlock constants (Faz B)
+  static const int shopBinbinStockPrice = 60;
+  static const int shopMaxUpgradeLevel = 5;
+  static const int shopUpgradeBasePrice = 80;
+  static const int shopUpgradePriceStep = 60;
+  static const double binbinUpgradeSecondsPerLevel = 1.5;
+  static const double coffeeUpgradeSecondsPerLevel = 1.25;
+  static const int char02UnlockPrice = 200;
+  static const int char03UnlockPrice = 400;
+  static const int char04UnlockPrice = 600;
+  static const int char05UnlockPrice = 800;
+
+  // Stumble (side-graze forgiveness) constants (Faz B)
+  static const double stumbleRecoverySeconds = 6.0;
+  static const double stumbleWarningFlashSeconds = 1.4;
+  static const double stumbleShakeDuration = 0.22;
+  static const double stumbleShakeIntensity = 7.5;
+
+  // Shop & Stumble Turkish UI strings
+  static const String menuShopButton = 'Kampüs Mağazası';
+  static const String shopTitle = 'Kampüs Mağazası';
+  static const String shopBinbinPackTitle = '+1 BinBin Stoğu';
+  static const String shopBinbinUpgradeTitle = 'BinBin Kalkan Süresi';
+  static const String shopCoffeeUpgradeTitle = '21co Kahve Süresi';
+  static const String shopCharactersSectionTitle = 'Karakterler';
+  static const String shopUpgradesSectionTitle = 'Güçlendirmeler & Stok';
+  static const String shopBuyLabel = 'Satın Al';
+  static const String shopUpgradeLabel = 'Yükselt';
+  static const String shopUnlockLabel = 'Kilidi Aç';
+  static const String shopUnlockedBadge = 'Açık';
+  static const String shopMaxLevelBadge = 'MAKS';
+  static const String characterLockedBadge = 'Kilitli';
 
   // Depth fog, spawn fade-in, sidewalk & parallax constants (Stage 2)
   static const double fogStartZ = 42.0;

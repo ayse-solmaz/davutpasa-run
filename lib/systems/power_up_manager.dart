@@ -38,9 +38,32 @@ class PowerUpManager {
 
   final Map<PowerUpType, ActivePowerUp> _active = {};
   int _binbinInventory;
+  int _binbinUpgradeLevel = 1;
+  int _coffeeUpgradeLevel = 1;
   double _invulnerabilityRemaining = 0.0;
 
   int get binbinInventory => _binbinInventory;
+  int get binbinUpgradeLevel => _binbinUpgradeLevel;
+  int get coffeeUpgradeLevel => _coffeeUpgradeLevel;
+
+  double get effectiveBinbinDuration =>
+      GameConstants.binbinDurationSeconds +
+      (_binbinUpgradeLevel - 1) * GameConstants.binbinUpgradeSecondsPerLevel;
+
+  double get effectiveCoffeeDuration =>
+      GameConstants.coffeeDurationSeconds +
+      (_coffeeUpgradeLevel - 1) * GameConstants.coffeeUpgradeSecondsPerLevel;
+
+  void setUpgradeLevels({
+    required int binbinLevel,
+    required int coffeeLevel,
+  }) {
+    _binbinUpgradeLevel =
+        binbinLevel.clamp(1, GameConstants.shopMaxUpgradeLevel);
+    _coffeeUpgradeLevel =
+        coffeeLevel.clamp(1, GameConstants.shopMaxUpgradeLevel);
+  }
+
   bool get isBinbinActive => _active.containsKey(PowerUpType.binbin);
   bool get isCoffeeActive => _active.containsKey(PowerUpType.coffee21co);
   bool get isInvulnerable => _invulnerabilityRemaining > 0.0;
@@ -79,12 +102,13 @@ class PowerUpManager {
     _binbinInventory -= 1;
 
     final existing = _active[PowerUpType.binbin];
-    if (existing != null) {
+    final duration = effectiveBinbinDuration;
+    if (existing != null && existing.totalDuration == duration) {
       existing.refresh();
     } else {
       _active[PowerUpType.binbin] = ActivePowerUp(
         type: PowerUpType.binbin,
-        totalDuration: GameConstants.binbinDurationSeconds,
+        totalDuration: duration,
       );
     }
 
@@ -99,12 +123,13 @@ class PowerUpManager {
   /// Activates or refreshes 21co Coffee (speed boost + 2x score).
   void activateCoffee() {
     final existing = _active[PowerUpType.coffee21co];
-    if (existing != null) {
+    final duration = effectiveCoffeeDuration;
+    if (existing != null && existing.totalDuration == duration) {
       existing.refresh();
     } else {
       _active[PowerUpType.coffee21co] = ActivePowerUp(
         type: PowerUpType.coffee21co,
-        totalDuration: GameConstants.coffeeDurationSeconds,
+        totalDuration: duration,
       );
     }
   }

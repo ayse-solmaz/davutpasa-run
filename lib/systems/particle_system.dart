@@ -105,6 +105,38 @@ class ParticleSystem {
     }
   }
 
+  /// Emits a high-energy spark/debris burst on collision or BinBin shield shatter.
+  void emitImpactSparks({
+    required double lane,
+    required double z,
+    required double jumpHeight,
+    required Color primaryColor,
+    Color secondaryColor = const Color(0xFFFFFFFF),
+    int count = 16,
+  }) {
+    for (var i = 0; i < count; i++) {
+      final p = _acquire();
+      if (p == null) {
+        return;
+      }
+      final angle = (i / count) * math.pi * 2.0 + _random.nextDouble() * 0.35;
+      final speed = 1.8 + _random.nextDouble() * 2.2;
+      p
+        ..active = true
+        ..kind = _ParticleKind.sparkle
+        ..lane = lane + (_random.nextDouble() - 0.5) * 0.18
+        ..z = z + (_random.nextDouble() - 0.5) * 0.8
+        ..jumpHeight = jumpHeight + 44.0 + _random.nextDouble() * 24.0
+        ..velLane = math.cos(angle) * speed
+        ..velZ = -4.0 + (_random.nextDouble() - 0.5) * 10.0
+        ..velHeight = 110.0 + math.sin(angle) * 130.0
+        ..age = 0.0
+        ..lifetime = 0.36 + _random.nextDouble() * 0.24
+        ..baseRadius = 6.0 + _random.nextDouble() * 4.5
+        ..color = i.isEven ? primaryColor : secondaryColor;
+    }
+  }
+
   _Particle? _acquire() {
     for (final p in _pool) {
       if (!p.active) {

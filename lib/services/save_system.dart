@@ -15,6 +15,9 @@ class SaveData {
     required this.activeMissions,
     this.selectedCharacterId = CharacterDefs.defaultId,
     this.soundEnabled = true,
+    this.binbinUpgradeLevel = 1,
+    this.coffeeUpgradeLevel = 1,
+    this.unlockedCharacterIds = const {CharacterDefs.defaultId},
   });
 
   factory SaveData.initial() => const SaveData(
@@ -25,6 +28,9 @@ class SaveData {
         activeMissions: [],
         selectedCharacterId: CharacterDefs.defaultId,
         soundEnabled: true,
+        binbinUpgradeLevel: 1,
+        coffeeUpgradeLevel: 1,
+        unlockedCharacterIds: {CharacterDefs.defaultId},
       );
 
   final int walletLogos;
@@ -34,10 +40,14 @@ class SaveData {
   final List<Map<String, dynamic>> activeMissions;
   final String selectedCharacterId;
   final bool soundEnabled;
+  final int binbinUpgradeLevel;
+  final int coffeeUpgradeLevel;
+  final Set<String> unlockedCharacterIds;
 }
 
 /// Persists wallet, high score, permanent multiplier, active missions,
-/// BinBin inventory, selected character, and sound setting via [SharedPreferences].
+/// BinBin inventory, upgrade levels, unlocked characters, selected character,
+/// and sound setting via [SharedPreferences].
 class SaveSystem {
   SaveSystem({SharedPreferences? preferences}) {
     _preferences = preferences;
@@ -50,6 +60,9 @@ class SaveSystem {
   static const String _keyActiveMissions = 'davutpasa_active_missions';
   static const String _keySelectedCharacter = 'davutpasa_selected_character';
   static const String _keySoundEnabled = 'davutpasa_sound_enabled';
+  static const String _keyBinbinUpgradeLevel = 'davutpasa_binbin_upgrade_level';
+  static const String _keyCoffeeUpgradeLevel = 'davutpasa_coffee_upgrade_level';
+  static const String _keyUnlockedCharacters = 'davutpasa_unlocked_characters';
 
   SharedPreferences? _preferences;
 
@@ -69,6 +82,22 @@ class SaveSystem {
     final selectedCharacterId =
         CharacterDefs.byId(prefs.getString(_keySelectedCharacter) ?? CharacterDefs.defaultId).id;
     final soundEnabled = prefs.getBool(_keySoundEnabled) ?? true;
+    final binbinUpgradeLevel = (prefs.getInt(_keyBinbinUpgradeLevel) ?? 1)
+        .clamp(1, GameConstants.shopMaxUpgradeLevel);
+    final coffeeUpgradeLevel = (prefs.getInt(_keyCoffeeUpgradeLevel) ?? 1)
+        .clamp(1, GameConstants.shopMaxUpgradeLevel);
+    final savedUnlocked = prefs.getStringList(_keyUnlockedCharacters);
+    final unlockedCharacterIds = <String>{
+      CharacterDefs.defaultId,
+      if (savedUnlocked != null)
+        ...savedUnlocked.map((id) => CharacterDefs.byId(id).id)
+      else
+        selectedCharacterId,
+    };
+    final effectiveSelectedCharacter =
+        unlockedCharacterIds.contains(selectedCharacterId)
+            ? selectedCharacterId
+            : CharacterDefs.defaultId;
 
     final rawMissions = prefs.getString(_keyActiveMissions);
     final missions = <Map<String, dynamic>>[];
@@ -93,14 +122,24 @@ class SaveSystem {
       permanentMultiplier: permanentMultiplier < 1 ? 1 : permanentMultiplier,
       binbinInventory: binbinInventory < 0 ? 0 : binbinInventory,
       activeMissions: missions,
-      selectedCharacterId: selectedCharacterId,
+      selectedCharacterId: effectiveSelectedCharacter,
       soundEnabled: soundEnabled,
+      binbinUpgradeLevel: binbinUpgradeLevel,
+      coffeeUpgradeLevel: coffeeUpgradeLevel,
+      unlockedCharacterIds: unlockedCharacterIds,
     );
   }
 
   /// Saves all progression and setting fields to [SharedPreferences].
   Future<void> save(SaveData data) async {
     final prefs = await _getPrefs();
+    final unlocked = <String>{
+      CharacterDefs.defaultId,
+      ...data.unlockedCharacterIds,
+      if (data.selectedCharacterId != CharacterDefs.defaultId)
+        CharacterDefs.byId(data.selectedCharacterId).id,
+    }.toList()
+      ..sort();
     await Future.wait([
       prefs.setInt(_keyWalletLogos, data.walletLogos),
       prefs.setInt(_keyHighScore, data.highScore),
@@ -109,6 +148,9 @@ class SaveSystem {
       prefs.setString(_keyActiveMissions, jsonEncode(data.activeMissions)),
       prefs.setString(_keySelectedCharacter, data.selectedCharacterId),
       prefs.setBool(_keySoundEnabled, data.soundEnabled),
+      prefs.setInt(_keyBinbinUpgradeLevel, data.binbinUpgradeLevel),
+      prefs.setInt(_keyCoffeeUpgradeLevel, data.coffeeUpgradeLevel),
+      prefs.setStringList(_keyUnlockedCharacters, unlocked),
     ]);
   }
 }

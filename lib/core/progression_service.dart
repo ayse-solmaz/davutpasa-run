@@ -43,6 +43,10 @@ class ProgressionService {
         savedMissions: saved.activeMissions,
       );
       _powerUps.setBinbinInventory(saved.binbinInventory);
+      _powerUps.setUpgradeLevels(
+        binbinLevel: saved.binbinUpgradeLevel,
+        coffeeLevel: saved.coffeeUpgradeLevel,
+      );
       _audio.setEnabled(saved.soundEnabled);
       _gameState.applyLoadedSave(
         walletLogos: saved.walletLogos,
@@ -52,6 +56,9 @@ class ProgressionService {
         selectedCharacterId: saved.selectedCharacterId,
         soundEnabled: saved.soundEnabled,
         missions: _missions.activeMissions,
+        binbinUpgradeLevel: saved.binbinUpgradeLevel,
+        coffeeUpgradeLevel: saved.coffeeUpgradeLevel,
+        unlockedCharacterIds: saved.unlockedCharacterIds,
       );
     } catch (_) {
       syncToState();
@@ -68,6 +75,9 @@ class ProgressionService {
       activeMissions: _missions.serializeMissions(),
       selectedCharacterId: _gameState.selectedCharacterId,
       soundEnabled: _gameState.soundEnabled,
+      binbinUpgradeLevel: _gameState.binbinUpgradeLevel,
+      coffeeUpgradeLevel: _gameState.coffeeUpgradeLevel,
+      unlockedCharacterIds: _gameState.unlockedCharacterIds,
     );
     unawaited(_saveSystem.save(data));
   }

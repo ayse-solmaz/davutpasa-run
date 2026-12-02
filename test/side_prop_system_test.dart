@@ -8,17 +8,39 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final zone = ZoneDefs.orderedZones.first;
 
-  group('SidePropSystem', () {
-    test('seed fills the road with left/right pairs up to spawn depth', () {
+  group('SidePropSystem (3-layer staggered + wide viewport)', () {
+    test('seed fills inner, mid, and outer layers on both sides up to spawn depth', () {
       final system = SidePropSystem(random: math.Random(1))..seed(zone);
-      final pairCount = (GameConstants.sidePropSpawnZ /
-              GameConstants.sidePropSpacingZ)
-          .floor();
 
-      expect(system.props.length, pairCount * 2);
+      final leftProps = system.props.where((p) => p.lane < 0).toList();
+      final rightProps = system.props.where((p) => p.lane > 0).toList();
+      expect(leftProps, isNotEmpty);
+      expect(rightProps.length, leftProps.length);
+
+      // All 3 depth layers are populated: inner (2.25..2.60), mid (3.5..4.3), outer (5.2..6.2).
       expect(
-        system.props.where((p) => p.lane == GameConstants.sidePropLeftLane),
-        hasLength(pairCount),
+        system.props.any(
+          (p) =>
+              p.lane.abs() >= GameConstants.sidePropInnerLaneMin &&
+              p.lane.abs() <= GameConstants.sidePropInnerLaneMax,
+        ),
+        isTrue,
+      );
+      expect(
+        system.props.any(
+          (p) =>
+              p.lane.abs() >= GameConstants.sidePropMidLaneMin &&
+              p.lane.abs() <= GameConstants.sidePropMidLaneMax,
+        ),
+        isTrue,
+      );
+      expect(
+        system.props.any(
+          (p) =>
+              p.lane.abs() >= GameConstants.sidePropOuterLaneMin &&
+              p.lane.abs() <= GameConstants.sidePropOuterLaneMax,
+        ),
+        isTrue,
       );
       expect(
         system.props.every((p) => p.z <= GameConstants.sidePropSpawnZ),
@@ -26,12 +48,25 @@ void main() {
       );
     });
 
-    test('update spawns a new pair after travelling one spacing', () {
+    test('wide viewport automatically spawns extra outer backdrop bands', () {
+      final narrow = SidePropSystem(random: math.Random(2))
+        ..seed(zone, viewportWidthInLanes: 4.0);
+      final wide = SidePropSystem(random: math.Random(2))
+        ..seed(zone, viewportWidthInLanes: 11.5);
+
+      expect(wide.props.length, greaterThan(narrow.props.length));
+      expect(
+        wide.props.any(
+          (p) => p.lane.abs() >= GameConstants.sidePropWideBand2Lane - 0.5,
+        ),
+        isTrue,
+      );
+    });
+
+    test('update spawns staggered pairs after travelling one inner spacing', () {
       final system = SidePropSystem(random: math.Random(1))..seed(zone);
       final before = system.props.length;
 
-      // worldSpeed 0 keeps existing props in place, so only the spawn counter
-      // advances: exactly one new pair must appear at the spawn depth.
       system.update(
         dt: 0.0,
         worldSpeed: 0.0,
@@ -39,10 +74,10 @@ void main() {
         zone: zone,
       );
 
-      expect(system.props.length, before + 2);
+      expect(system.props.length, greaterThanOrEqualTo(before + 2));
       expect(
         system.props.where((p) => p.z == GameConstants.sidePropSpawnZ),
-        hasLength(greaterThanOrEqualTo(2)),
+        isNotEmpty,
       );
     });
 
