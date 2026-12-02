@@ -65,15 +65,15 @@ abstract final class CharacterDefs {
 
   static const CharacterDef designer = CharacterDef(
     id: 'char_04',
-    name: 'Tasarımcı',
-    roleTitle: 'Taş Bina Atölyesi',
+    name: 'Efcnn',
+    roleTitle: 'Mobilab uzmanı',
     unlockCost: GameConstants.char04UnlockPrice,
   );
 
   static const CharacterDef nightOwl = CharacterDef(
     id: 'char_05',
-    name: 'Gece Kuşu',
-    roleTitle: '21co Kahve Müdavimi',
+    name: 'Mustafa',
+    roleTitle: 'Linux kullanmayın',
     unlockCost: GameConstants.char05UnlockPrice,
   );
 
