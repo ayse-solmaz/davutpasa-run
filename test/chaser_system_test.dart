@@ -85,6 +85,19 @@ void main() {
     expect(chaser.lane, -1);
   });
 
+  test('caught pose leaps clearly onto the player', () {
+    final chaser = ChaserSystem()..startChase(playerLane: 0);
+    expect(chaser.jumpHeight, 0.0);
+
+    chaser.catchPlayer(playerLane: 0);
+    expect(chaser.jumpHeight, GameConstants.chaserCatchJumpHeight);
+    expect(GameConstants.chaserCatchJumpHeight, greaterThan(0));
+    // The catch must move visibly forward from the closest chase position.
+    expect(GameConstants.chaserCatchZ - GameConstants.chaserNearZ,
+        greaterThanOrEqualTo(0.5));
+    expect(GameConstants.chaserCatchZ, lessThan(0));
+  });
+
   test('reset hides the dog from any mode', () {
     for (final start in <void Function(ChaserSystem)>[
       (c) => c.startIntro(playerLane: 0),

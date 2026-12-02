@@ -1,5 +1,7 @@
 import 'package:davutpasa_run/core/game.dart';
 import 'package:davutpasa_run/core/game_state.dart';
+import 'package:davutpasa_run/data/obstacle_defs.dart';
+import 'package:davutpasa_run/entities/obstacle.dart';
 import 'package:davutpasa_run/services/audio_system.dart';
 import 'package:davutpasa_run/services/save_system.dart';
 import 'package:davutpasa_run/shared/constants.dart';
@@ -79,6 +81,49 @@ void main() {
 
     game.returnToMainMenu();
     expect(game.chaser.mode, ChaserMode.hidden);
+  });
+
+  ObstacleEntity barrier() => ObstacleEntity(
+        def: ObstacleDefs.highBlockBarrier,
+        lane: 0,
+        z: 0,
+      );
+
+  test('stumble starts the chase and a second graze in the window is caught',
+      () async {
+    final game = await _loadGame();
+    game.startNewRunFromMenu();
+
+    expect(game.collisionHandler.onSideGraze(barrier()), isFalse);
+    expect(game.chaser.mode, ChaserMode.chasing);
+    game.update(1 / 60);
+    expect(game.chaser.isChasing, isTrue);
+
+    expect(game.collisionHandler.onSideGraze(barrier()), isTrue);
+    expect(game.gameState.isGameOver, isTrue);
+    expect(game.gameState.wasCaughtByDog, isTrue);
+    expect(game.chaser.mode, ChaserMode.caught);
+  });
+
+  test('death during the intro is not a catch', () async {
+    final game = await _loadGame();
+    game.startNewRunFromMenu();
+    expect(game.chaser.mode, ChaserMode.intro);
+
+    game.collisionHandler.onDirectHit(barrier());
+    expect(game.gameState.isGameOver, isTrue);
+    expect(game.gameState.wasCaughtByDog, isFalse);
+    expect(game.chaser.mode, ChaserMode.intro);
+  });
+
+  test('caught dog keeps animating on the game-over screen', () async {
+    final game = await _loadGame();
+    game.startNewRunFromMenu();
+    game.collisionHandler.onSideGraze(barrier());
+    game.collisionHandler.onSideGraze(barrier());
+    final t = game.chaser.animTime;
+    game.update(1 / 60);
+    expect(game.chaser.animTime, greaterThan(t));
   });
 
   test('GameState tracks whether the dog caught the player', () {

@@ -37,6 +37,10 @@ class ChaserSystem {
   double get z => _z;
   double get animTime => _animTime;
 
+  /// Height above the road: the dog leaps onto the player when caught.
+  double get jumpHeight =>
+      _mode == ChaserMode.caught ? GameConstants.chaserCatchJumpHeight : 0.0;
+
   /// Depth for a pursuit [progress]: 1 = [GameConstants.chaserNearZ],
   /// 0 = [GameConstants.chaserExitZ] (off screen), linear in between.
   static double zForProgress(double progress) {

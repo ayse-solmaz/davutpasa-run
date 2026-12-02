@@ -164,7 +164,8 @@ abstract final class GameConstants {
   static const double chaserIntroSeconds = 4.0;
   static const double chaserNearZ = -1.0;
   static const double chaserExitZ = -6.0;
-  static const double chaserCatchZ = -0.8;
+  static const double chaserCatchZ = -0.3;
+  static const double chaserCatchJumpHeight = 40.0;
   static const double chaserLaneFollowRate = 6.0;
   static const double chaserSpriteBaseSize = 190.0;
   static const double chaserRunFps = 10.0;

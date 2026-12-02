@@ -788,7 +788,11 @@ class WorldRenderer {
 
   /// Draws the campus dog behind the player with a 2-frame run cycle.
   void _renderChaser(Canvas canvas, ChaserSystem chaser) {
-    final point = projector.project(lane: chaser.lane, z: chaser.z);
+    final point = projector.project(
+      lane: chaser.lane,
+      z: chaser.z,
+      jumpHeight: chaser.jumpHeight,
+    );
     final frameIndex = (chaser.animTime * GameConstants.chaserRunFps).floor() %
         _chaserFrameKeys.length;
     assets.renderAnchoredEntity(

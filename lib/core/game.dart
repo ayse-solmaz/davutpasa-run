@@ -117,6 +117,9 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
   @visibleForTesting
   ChaserSystem get chaser => _chaser;
 
+  @visibleForTesting
+  CollisionHandler get collisionHandler => _collisionHandler;
+
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
@@ -187,6 +190,11 @@ class DavutpasaRunGame extends FlameGame with KeyboardEvents {
 
     if (gameState.isGameOver) {
       _player.updateHitAnimation(clampedDt);
+      _chaser.update(
+        clampedDt,
+        playerLane: _player.lane,
+        stumbleRecoveryRemaining: 0.0,
+      );
       _renderer.updateEffects(clampedDt, isCoffeeActive: false);
       _particles.update(clampedDt);
       return;
