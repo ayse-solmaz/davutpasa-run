@@ -176,7 +176,7 @@ class AmbientCrowdSystem {
         : 'crowd_0${student.variant}_walk_0$frameIndex';
 
     // Soft contact blob shadow on sidewalk.
-    AssetRegistry.drawBlobShadow(
+    assets.drawDecorShadow(
       canvas: canvas,
       center: Offset(pt.screenX, pt.screenY),
       width: 44.0 * s,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
@@ -69,6 +70,9 @@ class AssetRegistry {
   final Map<String, ManifestAssetMeta> _assetMeta = {};
   final Map<String, ManifestAnimationMeta> _animationMeta = {};
   bool _isLoaded = false;
+
+  ui.Image? _decorShadowImage;
+  final Paint _decorShadowPaint = Paint()..filterQuality = FilterQuality.low;
 
   bool get isLoaded => _isLoaded;
 
@@ -166,6 +170,37 @@ class AssetRegistry {
     } catch (_) {
       // Missing or malformed manifest falls back cleanly to primitive rendering.
     }
+    await _buildDecorShadowImage();
+  }
+
+  /// Renders the [drawBlobShadow] gradient once at full strength, so
+  /// [drawDecorShadow] can stamp it instead of building a shader per call.
+  Future<void> _buildDecorShadowImage() async {
+    if (_decorShadowImage != null) {
+      return;
+    }
+    try {
+      const size = GameConstants.decorShadowTextureSize;
+      final rect = Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble());
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawRect(
+        rect,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [
+              Color(0xFF000000),
+              Color.fromRGBO(0, 0, 0, 0.45),
+              Color(0x00000000),
+            ],
+            stops: [0.0, 0.58, 1.0],
+          ).createShader(rect),
+      );
+      final picture = recorder.endRecording();
+      _decorShadowImage = await picture.toImage(size, size);
+      picture.dispose();
+    } catch (_) {
+      // Without the texture, decor shadows use the gradient shader instead.
+    }
   }
 
   /// Draws a soft radial-gradient elliptical contact shadow ("blob shadow")
@@ -192,6 +227,48 @@ class AssetRegistry {
         stops: const [0.0, 0.58, 1.0],
       ).createShader(rect);
     canvas.drawOval(rect, paint);
+  }
+
+  /// Same look as [drawBlobShadow] for the many roadside decorations, at a
+  /// fraction of the cost: stamps a pre-rendered gradient texture.
+  ///
+  /// [drawBlobShadow]'s gradient radius is half the rect's shortest side, so
+  /// the visible shadow is a disc of that diameter; the stamp reproduces it.
+  /// Shadows smaller than [GameConstants.decorShadowMinDiameter] are skipped.
+  void drawDecorShadow({
+    required Canvas canvas,
+    required Offset center,
+    required double width,
+    required double height,
+    double maxAlpha = 0.42,
+  }) {
+    final image = _decorShadowImage;
+    if (image == null) {
+      drawBlobShadow(
+        canvas: canvas,
+        center: center,
+        width: width,
+        height: height,
+        maxAlpha: maxAlpha,
+      );
+      return;
+    }
+    if (width < 2.0 || height < 1.0 || maxAlpha <= 0.01) {
+      return;
+    }
+    final diameter = math.min(width, height);
+    if (diameter < GameConstants.decorShadowMinDiameter) {
+      return;
+    }
+    const size = GameConstants.decorShadowTextureSize;
+    _decorShadowPaint.color =
+        Color.fromRGBO(0, 0, 0, maxAlpha.clamp(0.0, 0.85));
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
+      Rect.fromCenter(center: center, width: diameter, height: diameter),
+      _decorShadowPaint,
+    );
   }
 
   /// Resolves world-space base draw dimensions from manifest `width`/`height`

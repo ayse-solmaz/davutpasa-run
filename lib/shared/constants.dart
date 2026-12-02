@@ -177,6 +177,13 @@ abstract final class GameConstants {
   static const double fogStartZ = 42.0;
   static const double fogEndZ = 148.0;
   static const double maxEntityFogFactor = 0.72;
+
+  // Pre-rendered contact shadow stamped under roadside decor and the
+  // sidewalk crowd (cheaper than a gradient shader per prop per frame).
+  static const int decorShadowTextureSize = 64;
+  // Decor shadows narrower than this (in screen px) are skipped: far props
+  // are fogged and a 2 px faint dot is not visible.
+  static const double decorShadowMinDiameter = 3.0;
   static const double spawnFadeStartZ = 148.0;
   static const double spawnFadeFullZ = 112.0;
   static const double sidewalkWidthLanes = 1.15;

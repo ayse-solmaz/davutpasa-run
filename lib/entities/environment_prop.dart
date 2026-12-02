@@ -63,7 +63,7 @@ class EnvironmentPropEntity {
     );
 
     final shadowW = (hasSprite ? spriteSize.width * 0.72 : def.width * 0.9) * s;
-    AssetRegistry.drawBlobShadow(
+    assets.drawDecorShadow(
       canvas: canvas,
       center: Offset(basePoint.screenX, basePoint.screenY),
       width: shadowW,
